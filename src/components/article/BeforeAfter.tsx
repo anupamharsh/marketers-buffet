@@ -4,12 +4,12 @@ import { useId, useState } from "react";
 
 type Side = { src?: string; alt: string; label?: string };
 
-function Pane({ side, tone }: { side: Side; tone: "indigo" | "lilac" }) {
+function Pane({ side, alt = false }: { side: Side; alt?: boolean }) {
   if (side.src) return <Image src={side.src} alt={side.alt} fill sizes="(min-width: 768px) 44rem, 100vw" className="object-cover" />;
   // Placeholder until the owner adds the real images.
   return (
-    <div className={`pat grain pat-${tone} absolute inset-0 grid place-items-center p-6 text-center`} data-shape={tone === "indigo" ? "dots" : "lines"}>
-      <span className={`relative z-[1] text-sm font-medium ${tone === "indigo" ? "text-offwhite" : "text-indigo"}`}>{side.alt}</span>
+    <div className={`pat pat-indigo absolute inset-0 grid place-items-center p-6 text-center ${alt ? "!bg-indigo-2" : ""}`} data-shape="dots">
+      <span className="relative z-[1] text-sm font-medium text-offwhite">{side.alt}</span>
     </div>
   );
 }
@@ -23,13 +23,13 @@ export function BeforeAfter({ before, after }: { before: Side; after: Side }) {
   const [pos, setPos] = useState(50);
   return (
     <figure>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-line bg-surface">
-        <Pane side={after} tone="lilac" />
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] border border-line bg-surface">
+        <Pane side={after} alt />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          <Pane side={before} tone="indigo" />
+          <Pane side={before} />
         </div>
-        <span aria-hidden className="absolute inset-y-0 w-0.5 bg-offwhite shadow-[0_0_0_1px_rgb(26_11_75/0.3)]" style={{ left: `calc(${pos}% - 1px)` }}>
-          <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-offwhite text-indigo shadow-lg">
+        <span aria-hidden className="absolute inset-y-0 w-0.5 bg-offwhite" style={{ left: `calc(${pos}% - 1px)` }}>
+          <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-offwhite text-indigo">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 6l-6 6l6 6M15 6l6 6l-6 6" />
             </svg>

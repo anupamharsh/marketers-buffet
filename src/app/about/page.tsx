@@ -58,7 +58,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="panel on-dark grain bg-coal dark:bg-black" aria-labelledby="work">
+      <section className="panel on-dark bg-indigo" aria-labelledby="work">
         <div className="shell section relative z-[1] grid gap-12 lg:grid-cols-2">
           <div>
             <h2 id="work" className="t-h1 text-ink">
@@ -66,7 +66,7 @@ export default function AboutPage() {
             </h2>
             <ul className="mt-8 flex flex-wrap gap-2">
               {SKILLS.map((s) => (
-                <li key={s} className="pill !h-9 border border-white/20 !px-4 !text-[0.875rem] text-offwhite">
+                <li key={s} className="pill pill-lilac !h-9 !px-4 !text-[0.875rem]">
                   {s}
                 </li>
               ))}
@@ -77,7 +77,7 @@ export default function AboutPage() {
             <ol className="mt-6 grid gap-0 border-l border-white/15">
               {JOURNEY.map((j, i) => (
                 <li key={j} className="relative pb-8 pl-8 last:pb-0">
-                  <span aria-hidden className={`absolute -left-[7px] top-1 h-3.5 w-3.5 rounded-full ${i === JOURNEY.length - 1 ? "bg-lilac" : "border border-lilac bg-coal"}`} />
+                  <span aria-hidden className={`absolute -left-[7px] top-1 h-3.5 w-3.5 rounded-full ${i === JOURNEY.length - 1 ? "bg-lilac" : "border border-lilac bg-indigo"}`} />
                   <span className="block text-lg font-semibold text-offwhite">{j}</span>
                 </li>
               ))}
@@ -90,14 +90,14 @@ export default function AboutPage() {
         <h2 id="explore" className="t-h1 text-ink">
           Take what <span className="tail">helps.</span>
         </h2>
-        <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LINKS.map((l) => (
             <li key={l.label}>
               <Link href={l.href} className="card group !h-auto">
-                <Cover cover={{ shape: l.shape, tone: "indigo" }} className="card-cover aspect-[16/9]" />
+                <Cover cover={{ shape: l.shape, tone: "indigo" }} className="card-cover aspect-[16/6] sm:aspect-[16/9]" />
                 <span className="flex items-center justify-between px-3 pb-2 pt-4">
                   <span className="font-semibold text-ink">{l.label}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-offwhite transition-colors duration-[160ms] group-hover:bg-indigo-2 dark:bg-lilac dark:text-indigo">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-offwhite transition-colors duration-200 group-hover:bg-indigo-2 dark:bg-lilac dark:text-indigo">
                     <Icon name="arrow-right" size={16} />
                   </span>
                 </span>

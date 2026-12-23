@@ -54,13 +54,14 @@ export function NewsletterForm({ location, variant = "pill", success = "You're i
     );
   }
 
-  const pill = variant === "pill";
+  const compact = variant === "compact";
   return (
     <form onSubmit={submit} noValidate className="w-full">
-      <label htmlFor={`${id}-e`} className="sr-only">
-        Email address
+      {/* Brand guide: label above, fully round input, one button beside it */}
+      <label htmlFor={`${id}-e`} className={`mb-2 block ${compact ? "sr-only" : "t-label"}`}>
+        Email
       </label>
-      <div className={pill ? "flex items-center gap-1 rounded-full border border-line bg-white/5 p-1.5 pl-5" : "flex gap-2"}>
+      <div className="flex gap-2">
         <input
           id={`${id}-e`}
           type="email"
@@ -74,9 +75,9 @@ export function NewsletterForm({ location, variant = "pill", success = "You're i
           }}
           aria-invalid={err ? true : undefined}
           aria-describedby={err ? `${id}-err` : undefined}
-          className={pill ? "min-h-11 min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted" : "field !min-h-11 flex-1 rounded-full"}
+          className="field min-w-0 flex-1"
         />
-        <button type="submit" disabled={state === "loading"} className={`btn ${pill ? "btn-lilac" : "btn-primary"} shrink-0`}>
+        <button type="submit" disabled={state === "loading"} className="btn btn-primary shrink-0">
           {state === "loading" ? "Sending…" : "Count me in"}
         </button>
       </div>

@@ -30,7 +30,7 @@ export default function AiEdgePage() {
             id: a.slug,
             facets: [a.tag],
             text: `${a.title} ${a.line} ${a.tools.map((t) => TOOLS[t].label).join(" ")} ${blocksText(a.body)}`,
-            node: <AiEdgeCard a={a} variant="light" h={2} />,
+            node: <AiEdgeCard a={a} h={2} />,
           }))}
           empty="Nothing in that category yet. It's coming."
         />

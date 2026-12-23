@@ -2,7 +2,7 @@
 
 Personal marketing site of Anupam Harsh: blogs, automations, AI-in-marketing examples, templates (free and paid), a fortnightly newsletter, call booking and user accounts.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · General Sans (self-hosted) · Supabase (Postgres, Storage, Auth) · Brevo · Razorpay · Cal ID · Cloudflare Turnstile. Hosted on Netlify.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Manrope (brand guide) · Supabase (Postgres, Storage, Auth) · Brevo · Razorpay · Cal ID · Cloudflare Turnstile. Hosted on Netlify.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ Production check: `npx next build`, then `npx next start` (only after the build 
 
 ## Rules the code follows
 
-- Motion: only the navbar capsule change (280ms), colour hovers (160ms) and fades (240ms). Reduced motion is respected.
+- Motion (brand guide): navbar capsule (280ms), 200ms colour changes, 4px card lift, and a 12px rise + fade on scroll (240ms). Reduced motion turns all of it off.
 - Every comment waits for approval at `/admin` (emails listed in `ADMIN_EMAILS`).
 - Forms: Turnstile + 5 submissions per form per hour per IP hash and per browser ID. IPs are stored only as salted hashes.
 - Tables live in the `mb` schema, which the public Supabase API can't reach. Only server routes touch the database.

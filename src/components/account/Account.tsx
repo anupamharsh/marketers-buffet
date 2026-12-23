@@ -32,7 +32,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[22px] border border-line bg-surface p-8 text-center text-muted">{children}</p>;
+  return <p className="rounded-[18px] border border-line bg-surface p-8 text-center text-muted">{children}</p>;
 }
 
 function Row({ children }: { children: React.ReactNode }) {
@@ -187,7 +187,7 @@ export function Account() {
                     <ul className="grid gap-3">
                       {g.list.map((c) => (
                         <Row key={c.uid}>
-                          <span className="grid h-10 w-10 place-items-center rounded-full bg-lilac-soft text-indigo">
+                          <span className="grid h-10 w-10 place-items-center rounded-full bg-lilac/25 text-indigo">
                             <Icon name="user" size={18} />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -249,7 +249,7 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
     onSaved();
   }
   return (
-    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[22px] border border-line bg-surface p-6">
+    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[18px] border border-line bg-surface p-6">
       <p className="text-sm text-muted">Used to fill in your comments automatically.</p>
       {(["name", "position", "company"] as const).map((k) => (
         <label key={k} className="grid gap-1.5 text-sm font-medium capitalize text-ink">

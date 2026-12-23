@@ -38,12 +38,12 @@ export default async function TemplatePage({ params }: Props) {
       <TrackView kind="templates" slug={t.slug} title={t.name} />
       <div className="shell grid gap-12 pb-20 pt-32 md:pt-40 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
         <div className="min-w-0">
-          <Cover cover={t.cover} priority sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] rounded-[28px]" />
+          <Cover cover={t.cover} pattern="grid" priority sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] rounded-[18px]" />
           {t.previews.length ? (
             <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Previews from inside">
               {t.previews.slice(0, 4).map((p, i) => (
                 <li key={i}>
-                  <Cover cover={p} className="aspect-[4/3] rounded-[16px]" sizes="25vw" />
+                  <Cover cover={p} pattern="grid" className="aspect-[4/3] rounded-[10px]" sizes="25vw" />
                 </li>
               ))}
             </ul>
@@ -56,15 +56,15 @@ export default async function TemplatePage({ params }: Props) {
               <FormatPill key={f} f={f} />
             ))}
           </div>
-          <h1 className="mt-5 text-[clamp(2.2rem,4.6vw,3.75rem)] font-semibold leading-[1] tracking-[-0.045em] text-ink">{t.name}</h1>
+          <h1 className="mt-5 t-h1 text-ink">{t.name}</h1>
           <p className="t-lead mt-4">{t.what}</p>
           <div className="mt-6 flex items-center gap-3">
-            <p className="text-[2rem] font-semibold tracking-[-0.03em] text-ink">{free ? "Free" : formatPrice(t.price!)}</p>
+            <p className="t-h2 text-ink">{free ? "Free" : formatPrice(t.price!)}</p>
             <span className="ml-auto">
               <BookmarkButton kind="templates" slug={t.slug} title={t.name} />
             </span>
           </div>
-          <div className="mt-6 rounded-[22px] border border-line bg-surface p-5">
+          <div className="mt-6 rounded-[18px] border border-line bg-surface p-5">
             <TemplateAction slug={t.slug} name={t.name} price={t.price} />
           </div>
 
@@ -104,7 +104,7 @@ export default async function TemplatePage({ params }: Props) {
       </div>
       <Related title="More templates">
         {related.map((r) => (
-          <TemplateCard key={r.slug} t={r} variant="light" />
+          <TemplateCard key={r.slug} t={r} pattern="grid" />
         ))}
       </Related>
     </>

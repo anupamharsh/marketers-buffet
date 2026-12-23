@@ -41,7 +41,7 @@ export function DetailPage({
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-1.5">{pills}</div>
-              <h1 className="mt-6 text-[clamp(2.3rem,5.4vw,4.5rem)] font-semibold leading-[1] tracking-[-0.045em] text-ink">{title}</h1>
+              <h1 className="mt-6 t-h1 text-ink">{title}</h1>
               <p className="t-lead mt-6 max-w-2xl">{line}</p>
             </div>
             <div className="flex items-center gap-3 lg:justify-end">
@@ -49,7 +49,7 @@ export function DetailPage({
               <BookmarkButton kind={kind} slug={slug} title={title} />
             </div>
           </div>
-          <Cover cover={cover} priority sizes="(min-width: 1280px) 1180px, 100vw" className="mt-12 aspect-[21/9] rounded-[28px]" />
+          <Cover cover={cover} priority sizes="(min-width: 1280px) 1180px, 100vw" className="mt-12 aspect-[21/9] rounded-[18px]" />
         </header>
         <div className="shell mt-14 pb-16">
           <div id="article-body" className="mx-auto max-w-[44rem]">

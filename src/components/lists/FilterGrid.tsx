@@ -103,7 +103,7 @@ export function FilterGrid({
           ))}
         </ul>
       ) : (
-        <p className="mt-10 rounded-[22px] border border-line bg-surface p-8 text-center text-muted">{empty}</p>
+        <p className="mt-10 rounded-[18px] border border-line bg-surface p-8 text-center text-muted">{empty}</p>
       )}
     </>
   );

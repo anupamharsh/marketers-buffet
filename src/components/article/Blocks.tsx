@@ -18,8 +18,8 @@ function Media({ src, alt, className = "" }: { src?: string; alt: string; classN
   }
   // Placeholder until the owner uploads the real image.
   return (
-    <div role="img" aria-label={alt} className={`pat grain pat-lilac grid aspect-[16/10] place-items-center rounded-[18px] p-6 text-center ${className}`} data-shape="dots">
-      <span className="relative z-[1] text-sm font-medium text-indigo">{alt}</span>
+    <div role="img" aria-label={alt} className={`pat pat-indigo grid aspect-[16/10] place-items-center rounded-[18px] p-6 text-center ${className}`} data-shape="dots">
+      <span className="relative z-[1] text-sm font-medium text-offwhite">{alt}</span>
     </div>
   );
 }
@@ -27,7 +27,7 @@ function Media({ src, alt, className = "" }: { src?: string; alt: string; classN
 function ToolTile({ id }: { id: ToolId }) {
   const t = TOOLS[id] as { label: string; icon?: string };
   return (
-    <span className="light-scope grid h-16 w-16 place-items-center rounded-[16px] border border-line bg-white shadow-sm">
+    <span className="light-scope grid h-16 w-16 place-items-center rounded-[16px] border border-line bg-white">
       {t.icon ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={t.icon} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
@@ -96,7 +96,7 @@ function render(b: Block, i: number, page: string) {
           ) : b.url ? (
             <video src={b.url} controls preload="metadata" className="w-full rounded-[18px] border border-line" aria-label={b.title} />
           ) : (
-            <div role="img" aria-label={b.title} className="pat grain pat-indigo grid aspect-video place-items-center rounded-[18px]" data-shape="circles">
+            <div role="img" aria-label={b.title} className="pat pat-indigo grid aspect-video place-items-center rounded-[18px]" data-shape="dots">
               <span className="relative z-[1] flex items-center gap-2 text-sm font-medium text-offwhite">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-offwhite/15">▶</span>
                 {b.title}
@@ -109,7 +109,7 @@ function render(b: Block, i: number, page: string) {
     }
     case "prompt":
       return (
-        <div key={i} className="overflow-hidden rounded-[22px] border border-line bg-surface">
+        <div key={i} className="overflow-hidden rounded-[18px] border border-line bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
             <span className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Icon name="sparkles" size={16} /> Prompt
@@ -117,9 +117,9 @@ function render(b: Block, i: number, page: string) {
             </span>
             <CopyButton text={b.prompt} page={page} label="Copy prompt" variant="primary" />
           </div>
-          <pre className="whitespace-pre-wrap break-words px-5 py-4 font-sans text-[1rem] leading-relaxed text-ink">{b.prompt}</pre>
+          <pre className="whitespace-pre-wrap break-words px-5 py-4 text-[1rem] leading-relaxed text-ink">{b.prompt}</pre>
           {b.output ? (
-            <div className="border-t border-line bg-lilac-soft/60 px-5 py-4 dark:bg-white/[0.04]">
+            <div className="border-t border-line bg-lilac/25 px-5 py-4 dark:bg-lilac/10">
               <p className="t-label mb-2">Output</p>
               <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-ink">{b.output}</p>
             </div>
@@ -128,7 +128,7 @@ function render(b: Block, i: number, page: string) {
       );
     case "flow":
       return (
-        <figure key={i} className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+        <figure key={i} className="rounded-[18px] border border-line bg-surface p-5 sm:p-6">
           <ol className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {b.steps.map((s, j) => (
               <li key={j} className="flex items-center gap-3 sm:flex-1 sm:flex-col sm:text-center">
@@ -141,7 +141,7 @@ function render(b: Block, i: number, page: string) {
             ))}
           </ol>
           {b.caption ? (
-            <figcaption className="mt-5 rounded-[14px] bg-black px-4 py-3 text-[0.85rem] text-offwhite">{b.caption}</figcaption>
+            <figcaption className="mt-5 rounded-[14px] bg-indigo px-4 py-3 text-[0.85rem] text-offwhite">{b.caption}</figcaption>
           ) : null}
         </figure>
       );
@@ -161,9 +161,9 @@ function render(b: Block, i: number, page: string) {
       );
     case "code":
       return (
-        <div key={i} className="overflow-hidden rounded-[18px] bg-black text-offwhite">
+        <div key={i} className="overflow-hidden rounded-[18px] bg-indigo text-offwhite">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
-            <span className="text-xs text-[#c9c3dd]">{b.lang ?? "code"}</span>
+            <span className="text-xs text-offwhite/70">{b.lang ?? "code"}</span>
             <span className="on-dark">
               <CopyButton text={b.code} page={page} />
             </span>
@@ -206,7 +206,7 @@ function render(b: Block, i: number, page: string) {
     case "quote":
       return (
         <blockquote key={i} className="my-10 border-l-2 border-violet pl-6">
-          <p className="text-[clamp(1.4rem,2.6vw,1.9rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-ink">{rich(b.text)}</p>
+          <p className="t-h3 text-ink">{rich(b.text)}</p>
           {b.cite ? <cite className="mt-3 block text-sm not-italic text-muted">{b.cite}</cite> : null}
         </blockquote>
       );
@@ -222,7 +222,7 @@ function render(b: Block, i: number, page: string) {
     }
     case "callout":
       return (
-        <aside key={i} className="rounded-[18px] border border-line bg-lilac-soft/60 p-5 dark:bg-white/[0.04]">
+        <aside key={i} className="rounded-[18px] border border-line bg-lilac/25 p-5 dark:bg-lilac/10">
           {b.title ? <p className="font-semibold text-ink">{b.title}</p> : null}
           <p className="mt-1 text-[1rem] leading-relaxed text-muted">{rich(b.text)}</p>
         </aside>

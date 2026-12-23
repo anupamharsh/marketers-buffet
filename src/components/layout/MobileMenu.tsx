@@ -31,11 +31,11 @@ export function MobileMenu({ open, onClose, signedIn }: { open: boolean; onClose
       aria-modal="true"
       aria-label="Menu"
       hidden={!open}
-      className="on-dark grain fixed inset-0 z-[120] flex flex-col bg-indigo text-offwhite lg:hidden"
+      className="on-dark fixed inset-0 z-[120] flex flex-col bg-indigo text-offwhite lg:hidden"
     >
       <div className="shell flex h-[68px] items-center justify-between">
         <Link href="/" onClick={onClose} className="text-[1.05rem]" aria-label="Marketers Buffet, home">
-          <Logo highlight="#1A0B4B" />
+          <Logo />
         </Link>
         <span className="flex items-center gap-1.5">
           <ThemeToggle />
@@ -52,7 +52,7 @@ export function MobileMenu({ open, onClose, signedIn }: { open: boolean; onClose
                 ref={i === 0 ? first : undefined}
                 href={n.href}
                 onClick={onClose}
-                className="block py-1.5 text-[clamp(2.2rem,10vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.04em] transition-colors duration-[160ms] hover:text-lilac"
+                className="block py-1.5 text-[clamp(2.25rem,10vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.02em] transition-colors duration-200 hover:text-lilac"
               >
                 {n.label}
               </Link>
@@ -60,7 +60,7 @@ export function MobileMenu({ open, onClose, signedIn }: { open: boolean; onClose
           ))}
         </ul>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/book-a-call" onClick={onClose} className="btn btn-lilac">
+          <Link href="/book-a-call" onClick={onClose} className="btn btn-primary">
             Book a call
           </Link>
           <Link href={signedIn ? "/account" : "/signin"} onClick={onClose} className="btn btn-ghost">
@@ -68,7 +68,7 @@ export function MobileMenu({ open, onClose, signedIn }: { open: boolean; onClose
           </Link>
         </div>
       </nav>
-      <div className="shell flex items-center justify-between pb-8 text-sm text-[#c9c3dd]">
+      <div className="shell flex items-center justify-between pb-8 text-sm text-muted">
         <span>{site.tagline}</span>
         <span className="flex gap-4">
           <a href={site.instagram} target="_blank" rel="noopener noreferrer">

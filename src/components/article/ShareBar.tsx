@@ -27,7 +27,7 @@ export function ShareBar({ title, path }: { title: string; path: string }) {
   );
   return (
     <div className="sticky bottom-4 z-[40] mt-14 flex max-w-[44rem] justify-center">
-      <div role="group" aria-label="Share this page" className="flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1.5 shadow-[var(--mb-card-shadow)] backdrop-blur-md">
+      <div role="group" aria-label="Share this page" className="flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1.5 backdrop-blur-md">
         <span className="hidden px-3 text-sm font-medium text-muted sm:inline">Share</span>
         <button
           type="button"

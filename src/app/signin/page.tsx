@@ -15,7 +15,7 @@ export default function SignInPage() {
           Save posts for later, re-download anything you bought, and see your calls in one place. No passwords: use Google or a one-time code sent to your email.
         </p>
       </div>
-      <div className="w-full max-w-md rounded-[24px] border border-line bg-surface p-6 sm:p-8 lg:justify-self-end">
+      <div className="w-full max-w-md rounded-[18px] border border-line bg-surface p-6 sm:p-8 lg:justify-self-end">
         <SignIn />
       </div>
     </div>

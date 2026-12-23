@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import { site } from "@/content/site";
 import { searchIndex } from "@/content";
@@ -13,21 +13,16 @@ import { Analytics } from "@/components/layout/Analytics";
 import { Toaster } from "@/components/ui/Toaster";
 import { Fades } from "@/components/ui/Fades";
 
-// General Sans (Fontshare, ITF Free Font License: free for commercial use), self-hosted.
-const generalSans = localFont({
-  src: [
-    { path: "../fonts/GeneralSans-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/GeneralSans-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/GeneralSans-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/GeneralSans-700.woff2", weight: "700", style: "normal" },
-  ],
+// Manrope (SIL Open Font License), self-hosted by Next.js at build time. One font for everything.
+const manrope = Manrope({
+  subsets: ["latin", "latin-ext"], // latin-ext carries the rupee sign
   display: "swap",
-  variable: "--font-general",
+  variable: "--font-manrope",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Marketers Buffet · The work behind the work.", template: "%s · Marketers Buffet" },
+  title: { default: "Marketers Buffet · The work behind the work", template: "%s · Marketers Buffet" },
   description: site.description,
   applicationName: site.name,
   authors: [{ name: site.owner }],
@@ -54,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={generalSans.variable} suppressHydrationWarning>
+    <html lang="en-IN" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + CONSENT_DEFAULTS_SCRIPT }} />
       </head>

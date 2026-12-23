@@ -27,7 +27,7 @@ export function Toaster() {
   return (
     <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-[160] flex justify-center px-4">
       <div
-        className={`flex items-center gap-2.5 rounded-full bg-indigo py-2.5 pl-3 pr-5 text-[0.9rem] font-medium text-offwhite shadow-lg transition-opacity duration-[240ms] ${
+        className={`flex items-center gap-2.5 rounded-full bg-indigo py-2.5 pl-3 pr-5 text-[0.9rem] font-medium text-offwhite transition-opacity duration-[240ms] ${
           msg ? "opacity-100" : "opacity-0"
         }`}
       >

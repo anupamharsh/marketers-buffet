@@ -44,7 +44,7 @@ export function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div role="region" aria-label="Cookie preferences" className="fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[22px] border border-line bg-surface p-5 shadow-2xl sm:bottom-5 sm:left-5 sm:right-auto">
+    <div role="region" aria-label="Cookie preferences" className="fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[18px] border border-line bg-surface p-5 sm:bottom-5 sm:left-5 sm:right-auto">
       <p className="font-semibold text-ink">A quick one about cookies.</p>
       <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
         They show which pages are useful. Nothing tracks you unless you say yes.{" "}
@@ -91,7 +91,7 @@ function Toggle({ label, hint, checked, disabled, onChange }: { label: string; h
         <span className="block text-xs text-muted">{hint}</span>
       </span>
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange?.(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-[160ms] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${checked ? "bg-indigo dark:bg-lilac" : "bg-ink/20"}`}>
+      <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${checked ? "bg-indigo dark:bg-lilac" : "bg-ink/20"}`}>
         <span className={`absolute top-1 h-4 w-4 rounded-full bg-white ${checked ? "left-6" : "left-1"}`} />
       </span>
     </label>

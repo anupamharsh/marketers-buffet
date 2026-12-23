@@ -98,7 +98,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
           Thanks. Your comment will show here once it&apos;s approved.
         </p>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-8 grid gap-3 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+        <form onSubmit={submit} noValidate className="mt-8 grid gap-3 rounded-[18px] border border-line bg-surface p-5 sm:p-6">
           <p className="font-semibold text-ink">Add a comment</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5 text-sm font-medium text-ink">

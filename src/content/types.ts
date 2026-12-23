@@ -4,7 +4,8 @@
  */
 import type { ToolId } from "./tools";
 
-export type Shape = "lines" | "dots" | "circles" | "waves" | "linecircle";
+/** "dots", "grid" and "contours" are the brand patterns. The older names fall back to the dot field. */
+export type Shape = "dots" | "grid" | "contours" | "lines" | "circles" | "waves" | "linecircle";
 export type Tone = "indigo" | "lilac" | "coal";
 export type Cover = { shape: Shape; tone?: Tone; image?: { src: string; alt: string } };
 

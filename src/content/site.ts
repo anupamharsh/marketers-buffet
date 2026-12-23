@@ -8,7 +8,7 @@ export const site = {
   phoneHref: "tel:+919470983868",
   email: "marketersbuffet@gmail.com",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://marketersbuffet.netlify.app",
-  description: "Blogs, automations, AI-in-marketing examples and templates from a working marketer in India.",
+  description: "A behind-the-scenes look at how marketing really works, run by Anupam Harsh. Blogs, automations, AI in marketing and templates.",
   instagram: "https://www.instagram.com/marketersbuffet/",
   linkedin: "https://www.linkedin.com/in/anupamh/",
   tagline: "The work behind the work.",

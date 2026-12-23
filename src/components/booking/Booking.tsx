@@ -65,7 +65,7 @@ export function Booking() {
 
   if (booked) {
     return (
-      <div role="status" className="rounded-[24px] border border-line bg-surface p-8 text-center">
+      <div role="status" className="rounded-[18px] border border-line bg-surface p-8 text-center">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-lilac text-indigo">
           <Icon name="check" size={22} />
         </span>
@@ -82,7 +82,7 @@ export function Booking() {
   ];
 
   return (
-    <div className="rounded-[24px] border border-line bg-surface p-2">
+    <div className="rounded-[18px] border border-line bg-surface p-2">
       <div role="tablist" aria-label="Call type" className="grid grid-cols-2 gap-2">
         {options.map((o) => (
           <button
@@ -95,7 +95,7 @@ export function Booking() {
               setKind(o.k);
               track({ event: "call_booking_start", call_type: o.k === "intro" ? "free_intro" : "paid" });
             }}
-            className={`flex min-h-16 flex-col items-start justify-center rounded-[18px] px-4 py-3 text-left transition-colors duration-[160ms] ${
+            className={`flex min-h-16 flex-col items-start justify-center rounded-[18px] px-4 py-3 text-left transition-colors duration-200 ${
               kind === o.k ? "bg-indigo text-offwhite dark:bg-lilac dark:text-indigo" : "text-ink hover:bg-ink/[0.04]"
             }`}
           >

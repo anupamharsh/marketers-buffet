@@ -97,7 +97,7 @@ export function SearchPanel({ index }: { index: SearchItem[] }) {
         }
       }}
     >
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-[640px] overflow-hidden rounded-[24px] border border-line bg-surface shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-[640px] overflow-hidden rounded-[18px] border border-line bg-surface">
         <div className="flex items-center gap-3 border-b border-line px-5">
           <Icon name="search" size={20} className="text-muted" />
           <label htmlFor="mb-search" className="sr-only">
@@ -129,7 +129,7 @@ export function SearchPanel({ index }: { index: SearchItem[] }) {
                 <button
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r.href)}
-                  className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition-colors duration-[160ms] ${i === active ? "bg-ink/[0.05]" : ""}`}
+                  className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition-colors duration-200 ${i === active ? "bg-ink/[0.05]" : ""}`}
                 >
                   <span className="w-[5.5rem] shrink-0 text-xs font-semibold text-muted">{r.label}</span>
                   <span className="min-w-0 flex-1">

@@ -110,7 +110,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
 
   if (links) {
     return (
-      <div role="status" className="rounded-[22px] border border-line bg-surface p-5">
+      <div role="status" className="rounded-[18px] border border-line bg-surface p-5">
         <p className="flex items-center gap-2.5 font-semibold text-ink">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-lilac text-indigo">
             <Icon name="check" size={15} />

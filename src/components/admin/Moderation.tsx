@@ -62,7 +62,7 @@ export function Moderation() {
       {list === null ? (
         <p className="mt-8 text-muted">Loading…</p>
       ) : list.length === 0 ? (
-        <p className="mt-8 rounded-[22px] border border-line bg-surface p-8 text-center text-muted">Nothing {status}.</p>
+        <p className="mt-8 rounded-[18px] border border-line bg-surface p-8 text-center text-muted">Nothing {status}.</p>
       ) : (
         <ul className="mt-8 grid gap-3">
           {list.map((c) => (

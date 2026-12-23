@@ -28,7 +28,7 @@ export default function TemplatesPage() {
             id: t.slug,
             facets: [t.price === null ? "free" : "paid"],
             text: `${t.name} ${t.what} ${t.formats.join(" ")}`,
-            node: <TemplateCard t={t} variant="light" h={2} />,
+            node: <TemplateCard t={t} h={2} />,
           }))}
         />
       </section>

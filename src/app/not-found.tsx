@@ -25,7 +25,7 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-      <Cover cover={{ shape: "linecircle", tone: "indigo" }} className="aspect-square rounded-[28px]" />
+      <Cover cover={{ shape: "linecircle", tone: "indigo" }} className="aspect-square rounded-[18px]" />
     </div>
   );
 }

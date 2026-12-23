@@ -49,7 +49,7 @@ export default async function AiEdgeDetail({ params }: Props) {
     >
       <Related title="Try these next">
         {related.map((r) => (
-          <AiEdgeCard key={r.slug} a={r} variant="light" />
+          <AiEdgeCard key={r.slug} a={r} />
         ))}
       </Related>
     </DetailPage>

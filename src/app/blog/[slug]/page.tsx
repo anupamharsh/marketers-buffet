@@ -55,7 +55,7 @@ export default async function PostPage({ params }: Props) {
               <span aria-hidden>·</span>
               <span>{postMinutes(p.slug)} min read</span>
             </p>
-            <h1 className="mt-6 text-[clamp(2.3rem,5.4vw,4.5rem)] font-semibold leading-[1] tracking-[-0.045em] text-ink">{p.title}</h1>
+            <h1 className="mt-6 t-h1 text-ink">{p.title}</h1>
             <p className="t-lead mt-6 max-w-2xl">{p.hook}</p>
             <div className="mt-8 flex items-center gap-3">
               <span className="pat pat-indigo grid h-11 w-11 place-items-center rounded-full text-sm font-semibold text-offwhite" data-shape="dots">
@@ -72,7 +72,7 @@ export default async function PostPage({ params }: Props) {
               </span>
             </div>
           </div>
-          <Cover cover={p.cover} priority sizes="(min-width: 1280px) 1180px, 100vw" className="mt-12 aspect-[21/9] rounded-[28px]" />
+          <Cover cover={p.cover} priority sizes="(min-width: 1280px) 1180px, 100vw" className="mt-12 aspect-[21/9] rounded-[18px]" />
         </header>
 
         <div className="shell mt-12 grid gap-10 pb-16 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
@@ -80,7 +80,7 @@ export default async function PostPage({ params }: Props) {
             <Toc items={toc} />
           </aside>
           <div id="article-body" className="min-w-0">
-            <aside aria-labelledby="takeaways" className="mb-12 max-w-[44rem] rounded-[22px] bg-indigo p-6 text-offwhite on-dark sm:p-7">
+            <aside aria-labelledby="takeaways" className="mb-12 max-w-[44rem] rounded-[18px] bg-indigo p-6 text-offwhite on-dark sm:p-7">
               <h2 id="takeaways" className="t-label !text-lilac">
                 Key takeaways
               </h2>

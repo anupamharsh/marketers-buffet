@@ -53,12 +53,12 @@ export function Header({ searchIndex }: { searchIndex: SearchItem[] }) {
         <div
           className={`on-dark pointer-events-auto mx-auto flex items-center justify-between gap-4 text-offwhite transition-[max-width,margin,padding,border-radius,background-color,box-shadow] duration-[280ms] ease-out ${
             capsule
-              ? "mt-3 max-w-[1180px] rounded-full bg-indigo/80 px-3 py-2 shadow-[0_12px_32px_-16px_rgba(26,11,75,0.6)] ring-1 ring-white/10 backdrop-blur-[18px] [margin-inline:max(0.75rem,calc((100%-1180px)/2))] sm:px-4"
+              ? "mt-3 max-w-[1180px] rounded-full bg-indigo/80 px-3 py-2 ring-1 ring-white/10 backdrop-blur-[18px] [margin-inline:max(0.75rem,calc((100%-1180px)/2))] sm:px-4"
               : "mt-0 max-w-[1440px] rounded-none bg-transparent px-[clamp(1.25rem,5vw,4.75rem)] py-5"
           }`}
         >
           <Link href="/" aria-label="Marketers Buffet, home" className="rounded-xl px-2 py-1.5 text-[1.05rem]">
-            <Logo highlight="#1A0B4B" />
+            <Logo />
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
@@ -85,7 +85,7 @@ export function Header({ searchIndex }: { searchIndex: SearchItem[] }) {
             <Link href={session ? "/account" : "/signin"} className="icon-btn hidden lg:grid" aria-label={session ? "Your account" : "Sign in"}>
               <Icon name="user" size={17} />
             </Link>
-            <Link href="/book-a-call" className="btn btn-lilac btn-sm hidden lg:inline-flex !min-h-10">
+            <Link href="/book-a-call" className="btn btn-primary btn-sm hidden lg:inline-flex">
               Book a call
             </Link>
             <button

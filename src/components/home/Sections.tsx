@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sortedPosts } from "@/content/blog";
 import { sortedAutomations } from "@/content/automations";
 import { sortedAiEdge } from "@/content/ai-edge";
-import { templates } from "@/content/templates";
+import { formatPrice, templates } from "@/content/templates";
 import { heroPhotos } from "@/content/home";
 import { site } from "@/content/site";
 import { TOOLS, type ToolId } from "@/content/tools";
@@ -24,7 +24,7 @@ function ViewAll({ href, label = "View all" }: { href: string; label?: string })
   );
 }
 
-/* ── Hero ──────────────────────────────────────────────────────── */
+/* ── Hero (indigo opener: dot field from one edge, headline lower-left) ── */
 export function Hero() {
   const pills: { label: string; href: string; icon: TablerName }[] = [
     { label: "Blogs", href: "/blog", icon: "pencil" },
@@ -32,39 +32,41 @@ export function Hero() {
     { label: "Case studies", href: "/blog?tag=Case+study", icon: "file-text" },
     { label: "Templates", href: "/templates", icon: "template" },
   ];
+  // Owner photos go in src/content/home.ts. Until then the row stays hidden (no stock images).
+  const photos = heroPhotos.filter((p) => p.image);
   return (
-    <section className="on-dark grain relative overflow-hidden bg-[linear-gradient(180deg,#1a0b4b_0%,#22105e_60%,#2e1a6e_100%)]" aria-labelledby="hero-title">
-      <div className="shell relative z-[1] pb-16 pt-36 text-center md:pt-44">
-        <h1 id="hero-title" className="t-hero mx-auto max-w-[11ch] text-offwhite">
-          The work behind{" "}
-          <span className="text-lilac">
-            the work<span className="text-violet">.</span>
-          </span>
+    <section className="on-dark pat pat-indigo pat-drift relative" data-shape="dots" aria-labelledby="hero-title">
+      <div className="shell relative z-[1] flex min-h-[min(92vh,820px)] flex-col justify-end pb-16 pt-40 md:pb-24 md:pt-48">
+        <p className="t-label mb-6">01 — Marketers Buffet</p>
+        <h1 id="hero-title" className="t-hero max-w-[12ch] text-offwhite">
+          The work behind <span className="text-lilac">the work.</span>
         </h1>
-        <ul className="mt-10 flex flex-wrap justify-center gap-2">
+        <p className="mt-6 max-w-lg text-[1.125rem] text-muted">How marketing really works, from the inside. Written by a working marketer in India.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/blog" className="btn btn-primary">
+            Read the blog
+          </Link>
+          <Link href="/book-a-call" className="btn btn-ghost">
+            Let&apos;s talk
+          </Link>
+        </div>
+        <ul className="mt-10 flex flex-wrap gap-2">
           {pills.map((p) => (
             <li key={p.label}>
-              <Link href={p.href} className="chip !border-white/20 !min-h-10 bg-white/5 text-offwhite hover:!border-white/50">
+              <Link href={p.href} className="chip">
                 <Icon name={p.icon} size={15} />
                 {p.label}
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-[0.95rem] text-[#c9c3dd]">from a working marketer in India.</p>
-
-        {/* Photo row: owner photos go in src/content/home.ts */}
-        <div className="mx-auto mt-16 grid max-w-[1000px] grid-cols-3 items-end gap-3 sm:grid-cols-5" aria-hidden={!heroPhotos.some((p) => p.image)}>
-          {heroPhotos.map((c, i) => (
-            <Cover
-              key={i}
-              cover={c}
-              priority={i === 2}
-              sizes="20vw"
-              className={`rounded-[22px] ${i === 2 ? "aspect-[4/5] sm:aspect-[1/1.2]" : "aspect-[4/5]"} ${i === 0 || i === 4 ? "hidden sm:block" : ""}`}
-            />
-          ))}
-        </div>
+        {photos.length ? (
+          <div className="mx-auto mt-16 grid w-full max-w-[1000px] grid-cols-3 items-end gap-3 sm:grid-cols-5">
+            {photos.map((c, i) => (
+              <Cover key={i} cover={c} priority={i === 2} sizes="20vw" className="aspect-[4/5] rounded-xl" />
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -87,14 +89,14 @@ export function About() {
             Marketers Buffet is a working notebook. Everything here comes from two places: real campaigns, and the learning that never stops around them. What got tested, what flopped, what moved the number, and what&apos;s worth trying next. Take what helps. Skip what doesn&apos;t.
           </p>
         </div>
-        <ul className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {links.map((l) => (
             <li key={l.label}>
               <Link href={l.href} className="card group !h-auto">
-                <Cover cover={{ shape: l.shape, tone: "indigo" }} className="card-cover aspect-[16/9]" />
+                <Cover cover={{ shape: "dots" }} className="card-cover aspect-[16/6] sm:aspect-[16/9]" />
                 <span className="flex items-center justify-between px-3 pb-2 pt-4">
                   <span className="font-semibold text-ink">{l.label}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-offwhite transition-colors duration-[160ms] group-hover:bg-indigo-2 dark:bg-lilac dark:text-indigo">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-offwhite transition-colors duration-200 group-hover:bg-indigo-2 dark:bg-lilac dark:text-indigo">
                     <Icon name="arrow-right" size={16} />
                   </span>
                 </span>
@@ -111,7 +113,7 @@ export function About() {
 export function LatestRead() {
   const list = sortedPosts().slice(0, 3);
   return (
-    <section className="panel on-dark grain bg-coal fade dark:bg-black" aria-labelledby="latest-title">
+    <section className="panel on-dark bg-indigo fade" aria-labelledby="latest-title">
       <div className="shell section relative z-[1]">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <Heading num="02" label="Latest read" id="latest-title" lead="Latest" tail="read" />
@@ -119,7 +121,7 @@ export function LatestRead() {
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {list.map((p) => (
-            <PostCard key={p.slug} p={{ ...p, cover: { ...p.cover, tone: "lilac" } }} variant="indigo" />
+            <PostCard key={p.slug} p={p} pattern="dots" />
           ))}
         </div>
         <ViewAll href="/blog" />
@@ -138,7 +140,7 @@ function FlowVisual({ steps, caption }: { steps: ToolId[]; caption: string }) {
           return (
             <div key={t} className="flex flex-1 items-center last:flex-none">
               <figure className="flex flex-col items-center gap-2">
-                <span className="light-scope grid h-[72px] w-[72px] place-items-center rounded-[18px] border border-line bg-white shadow-sm">
+                <span className="light-scope grid h-[72px] w-[72px] place-items-center rounded-[18px] border border-line bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {tool.icon ? <img src={tool.icon} alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" /> : null}
                 </span>
@@ -149,7 +151,7 @@ function FlowVisual({ steps, caption }: { steps: ToolId[]; caption: string }) {
           );
         })}
       </div>
-      <div className="mt-4 rounded-[18px] bg-black px-5 py-4 text-[0.85rem] text-offwhite">
+      <div className="mt-4 rounded-[18px] bg-indigo px-5 py-4 text-[0.85rem] text-offwhite">
         <span className="mb-2 flex gap-1" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
           <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
@@ -164,7 +166,7 @@ function FlowVisual({ steps, caption }: { steps: ToolId[]; caption: string }) {
 export function Automations() {
   const list = sortedAutomations().slice(0, 3);
   return (
-    <section className="tex-squares fade" aria-labelledby="auto-title">
+    <section className="fade" aria-labelledby="auto-title">
       <div className="shell section">
         <Heading num="03" label="Automations" id="auto-title" lead="Marketing on" tail="autopilot." />
         <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
@@ -175,7 +177,7 @@ export function Automations() {
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {list.map((a) => (
-            <AutomationCard key={a.slug} a={a} />
+            <AutomationCard key={a.slug} a={a} pattern="dots" />
           ))}
         </div>
         <ViewAll href="/automations" />
@@ -190,35 +192,29 @@ export function AiEdgeSection() {
   const prompt = "Write 20 hooks for a long-weekend bike rental ad";
   const out = "Here are the first three:\n1. Three days off. Don't spend them in traffic.\n2. The long weekend starts when you pick up the keys.\n3. Book the bike before the city does.";
   return (
-    <section className="panel on-dark grain bg-[linear-gradient(160deg,#1a0b4b_0%,#2a1766_55%,#3b2672_100%)] fade" aria-labelledby="ai-title">
-      <span aria-hidden className="absolute -right-24 -top-24 z-0 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(217,200,255,0.25),rgba(217,200,255,0.05))]" />
+    <section className="panel on-dark bg-indigo fade" aria-labelledby="ai-title">
       <div className="shell section relative z-[1]">
         <Heading num="04" label="The AI edge" id="ai-title" lead="The AI" tail="edge." />
         <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
           <p className="max-w-md text-muted">
             Every marketer has access to the same AI tools. Very few know how to get real work out of them. Here&apos;s how I use AI for research, copy, creatives and planning, tested on real projects, and experiments.
           </p>
-          <div className="rounded-[22px] border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm">
+          <div className="rounded-[18px] border border-line bg-surface p-5">
             <p className="ml-auto w-fit rounded-2xl bg-lilac px-4 py-2.5 text-[0.85rem] font-medium text-indigo">{prompt}</p>
             <div className="mt-4 flex gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20" aria-hidden>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line" aria-hidden>
                 <Icon name="sparkles" size={15} />
               </span>
               <p className="whitespace-pre-line text-[0.85rem] leading-relaxed text-offwhite">{out}</p>
             </div>
-            <div className="mt-4 flex items-end justify-between gap-3">
-              <span className="flex gap-2" aria-hidden>
-                <Cover cover={{ shape: "dots", tone: "indigo" }} className="h-11 w-11 rounded-lg" />
-                <Cover cover={{ shape: "lines", tone: "lilac" }} className="h-11 w-11 rounded-lg" />
-                <Cover cover={{ shape: "waves", tone: "indigo" }} className="h-11 w-11 rounded-lg" />
-              </span>
+            <div className="mt-4 flex justify-end">
               <CopyButton text={prompt} page="home" />
             </div>
           </div>
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {list.map((a) => (
-            <AiEdgeCard key={a.slug} a={a} />
+            <AiEdgeCard key={a.slug} a={a} pattern="dots" />
           ))}
         </div>
         <ViewAll href="/ai-edge" />
@@ -229,33 +225,32 @@ export function AiEdgeSection() {
 
 /* ── 05 Templates ─────────────────────────────────────────────── */
 export function TemplatesSection() {
-  const fan = templates.slice(0, 3);
+  const stack = templates.slice(0, 3);
   return (
-    <section className="panel on-lilac grain bg-[linear-gradient(160deg,#d3c1fa_0%,#dccdfb_60%,#e3d8fc_100%)] fade" aria-labelledby="tpl-title">
-      <div className="shell section relative z-[1]">
+    <section className="fade" aria-labelledby="tpl-title">
+      <div className="shell section">
         <Heading num="05" label="Templates" id="tpl-title" lead="Templates and" tail="Playbooks" />
-        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
           <p className="max-w-md text-muted">
             The fastest marketers aren&apos;t starting from zero. They&apos;re starting from a proven draft. These are the exact templates and playbooks I use for briefs, campaigns and reports, so your first version is already a good one.
           </p>
-          <div className="relative mx-auto h-[220px] w-full max-w-[420px]" aria-hidden>
-            {fan.map((t, i) => (
-              <div
-                key={t.slug}
-                className="absolute top-4 w-[46%] rounded-[16px] bg-white p-2 shadow-xl"
-                style={{ left: `${[2, 27, 52][i]}%`, rotate: `${[-8, 0, 8][i]}deg`, zIndex: i === 1 ? 2 : 1, top: i === 1 ? 0 : 20 }}
-              >
-                <Cover cover={{ ...t.cover, tone: "indigo" }} className="aspect-[4/3] rounded-[10px]" />
-                <p className="mt-2 truncate px-1 text-[0.75rem] font-semibold text-indigo">{t.name}</p>
-                <span className="mx-1 mt-1.5 block h-1.5 w-4/5 rounded-full bg-indigo/10" />
-                <span className="mx-1 mb-2 mt-1 block h-1.5 w-3/5 rounded-full bg-indigo/10" />
-              </div>
+          {/* Stacked cards: one in focus, the others fade. Always straight and aligned. */}
+          <ul className="grid grid-cols-1 gap-3" aria-hidden>
+            {stack.map((t, i) => (
+              <li key={t.slug} className={`flex items-center gap-4 rounded-[18px] border border-line bg-surface p-3 ${i === 1 ? "" : "opacity-45"}`}>
+                <Cover cover={{ shape: "dots" }} className="h-14 w-14 shrink-0 rounded-[10px]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{t.name}</span>
+                  <span className="block truncate text-sm text-muted">{t.formats.join(" · ")}</span>
+                </span>
+                <span className="text-sm font-medium text-ink">{t.price === null ? "Free" : formatPrice(t.price)}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {templates.slice(0, 3).map((t) => (
-            <TemplateCard key={t.slug} t={t} />
+            <TemplateCard key={t.slug} t={t} pattern="dots" />
           ))}
         </div>
         <ViewAll href="/templates" />
@@ -267,44 +262,34 @@ export function TemplatesSection() {
 /* ── 06 Newsletter ────────────────────────────────────────────── */
 export function NewsletterSection() {
   return (
-    <section className="panel on-dark grain bg-coal fade dark:bg-black" aria-labelledby="nl-title">
-      <div className="relative z-[1] grid lg:grid-cols-2">
-        <div className="shell section !max-w-none lg:!pr-6">
-          <Heading num="06" label="Newsletter" id="nl-title" lead="What moved in marketing" tail="this fortnight." />
-        </div>
-        <div className="m-2 rounded-[22px] bg-[linear-gradient(160deg,#2a1766,#4a2e8a)] p-6 sm:p-10 lg:m-2.5">
-          <div className="pat h-full" data-shape="lines" style={{ ["--pat-ink" as string]: "rgb(217 200 255 / 0.08)" }}>
-            <div className="relative z-[1] flex h-full flex-col justify-center gap-6">
-              <p className="max-w-md text-[1.02rem] leading-relaxed text-offwhite">
-                By the time a trend hits your feed, it&apos;s already old. Get what&apos;s moving in Indian marketing first: campaigns, launches, platform updates and AI, every two weeks.
-              </p>
-              <div className="max-w-md">
-                <NewsletterForm location="home" />
-                <p className="mt-3 text-[0.8125rem] text-[#c9c3dd]">Unsubscribe in one click, no hard feelings.</p>
-              </div>
-              <div className="max-w-md rounded-[18px] border border-white/10 bg-white/[0.04] p-2" aria-hidden>
-                <div className="flex items-center gap-3 rounded-[14px] bg-white/[0.08] px-3 py-2.5">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-offwhite text-indigo">
-                    <Cloche className="h-4 w-auto" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.8rem] font-semibold text-offwhite">Marketers Buffet</span>
-                    <span className="block truncate text-[0.72rem] text-[#c9c3dd]">What moved in marketing this fortnight.</span>
-                  </span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-violet" />
-                </div>
-                {[0, 1].map((i) => (
-                  <div key={i} className="flex items-center gap-3 px-3 py-3 opacity-40">
-                    <span className="h-7 w-7 rounded-full bg-white/10" />
-                    <span className="flex-1 space-y-1.5">
-                      <span className="block h-1.5 w-1/3 rounded-full bg-white/20" />
-                      <span className="block h-1.5 w-3/4 rounded-full bg-white/10" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+    <section className="panel on-dark bg-indigo fade" aria-labelledby="nl-title">
+      <div className="shell section relative z-[1] grid gap-12 lg:grid-cols-2 lg:items-center">
+        <Heading num="06" label="Newsletter" id="nl-title" lead="What moved in marketing" tail="this fortnight." />
+        <div className="grid gap-6">
+          <p className="max-w-md text-[1.0625rem] leading-relaxed text-offwhite">
+            By the time a trend hits your feed, it&apos;s already old. Get what&apos;s moving in Indian marketing first: campaigns, launches, platform updates and AI, every two weeks.
+          </p>
+          <div className="max-w-md">
+            <NewsletterForm location="home" />
+            <p className="mt-3 text-[0.8125rem] text-muted">Unsubscribe in one click, no hard feelings.</p>
           </div>
+          {/* Stacked cards: one in focus, the others fade */}
+          <ul className="grid max-w-md grid-cols-1 gap-2" aria-hidden>
+            {[
+              { t: "Marketers Buffet", s: "What moved in marketing this fortnight.", on: true },
+              { t: "Last issue", s: "Why the best push said \u201Cwe\u2019ll wait\u201D.", on: false },
+            ].map((m) => (
+              <li key={m.t} className={`flex items-center gap-3 rounded-[18px] border border-line bg-surface px-3 py-2.5 ${m.on ? "" : "opacity-45"}`}>
+                <span className={`grid h-9 w-9 place-items-center rounded-full ${m.on ? "bg-lilac text-indigo" : "bg-offwhite/10 text-offwhite"}`}>
+                  <Cloche className="h-4 w-auto" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.85rem] font-medium text-offwhite">{m.t}</span>
+                  <span className="block truncate text-[0.75rem] text-muted">{m.s}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -330,7 +315,7 @@ export function BookCall() {
             No big promises. Just an honest chat with someone who does marketing every day. Feedback, ideas or a fresh angle: if it helps, great. First 30 minutes free.
           </p>
         </div>
-        <div className="pat relative overflow-hidden rounded-[24px] border border-line bg-surface p-6 sm:p-8" data-shape="circles" style={{ ["--pat-ink" as string]: "color-mix(in srgb, var(--mb-ink) 6%, transparent)" }}>
+        <div className="relative overflow-hidden rounded-[18px] border border-line bg-surface p-6 sm:p-8">
           <div className="relative z-[1]">
             <p className="flex flex-wrap items-center gap-2">
               <span className="text-lg font-semibold text-ink">Intro call</span>
@@ -359,11 +344,6 @@ export function BookCall() {
   );
 }
 
-/* ── Divider ──────────────────────────────────────────────────── */
-export function Dashes() {
-  return <div aria-hidden className="shell"><div className="h-3 w-full bg-[repeating-linear-gradient(-60deg,var(--mb-faint)_0_2px,transparent_2px_14px)] opacity-60 [mask:linear-gradient(90deg,#000_0_22%,transparent_22%_26%,#000_26%_36%,transparent_36%_40%,#000_40%)]" /></div>;
-}
-
 /* ── 08 Behind ────────────────────────────────────────────────── */
 export function Behind() {
   return (
@@ -378,9 +358,9 @@ export function Behind() {
 
 export function ProfileCard({ className = "", link = true }: { className?: string; link?: boolean }) {
   return (
-    <div className={`grid overflow-hidden rounded-[24px] border border-line bg-surface p-2 md:grid-cols-[1.25fr_1fr] ${className}`}>
-      <div className="pat pat-indigo grain relative flex min-h-[280px] items-end rounded-[18px] p-7 md:min-h-[380px]" data-shape="linecircle">
-        <p className="relative z-[1] text-[clamp(2.6rem,5vw,4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-offwhite">
+    <div className={`grid overflow-hidden rounded-[18px] border border-line bg-surface p-2 md:grid-cols-[1.25fr_1fr] ${className}`}>
+      <div className="pat pat-indigo relative flex min-h-[280px] items-end rounded-[10px] p-7 md:min-h-[380px]" data-shape="dots">
+        <p className="relative z-[1] t-display text-offwhite">
           Anupam
           <br />
           Harsh
