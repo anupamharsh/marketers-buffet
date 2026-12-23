@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
 import { getUser } from "@/lib/server/auth";
 import { error, readJson } from "@/lib/server/security";
-import { findItem } from "@/content";
+import { findItem } from "@/lib/server/content";
 import type { Kind } from "@/content/types";
 
 async function parse(req: Request) {
   const b = await readJson<{ kind?: unknown; slug?: unknown }>(req);
   const kind = typeof b?.kind === "string" ? (b.kind as Kind) : null;
   const slug = typeof b?.slug === "string" ? b.slug : null;
-  return kind && slug && findItem(kind, slug) ? { kind, slug } : null;
+  return kind && slug && (await findItem(kind, slug)) ? { kind, slug } : null;
 }
 
 export async function GET(req: Request) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { aiEdge, getAiEdge } from "@/content/ai-edge";
+import { getAiEdge, getAiEdgeList } from "@/lib/server/content";
 import { formatDate } from "@/lib/text";
 import { TagPill, ToolPill } from "@/components/ui/Pills";
 import { DetailPage } from "@/components/article/DetailPage";
@@ -9,13 +9,13 @@ import { AiEdgeCard } from "@/components/cards";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return aiEdge.map((a) => ({ slug: a.slug }));
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getAiEdgeList()).map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const a = getAiEdge((await params).slug);
+  const a = await getAiEdge((await params).slug);
   if (!a) return {};
   return {
     title: a.title,
@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AiEdgeDetail({ params }: Props) {
-  const a = getAiEdge((await params).slug);
+  const [a, all] = await Promise.all([getAiEdge((await params).slug), getAiEdgeList()]);
   if (!a) notFound();
-  const related = pickRelated(aiEdge, a, (x) => x.tag === a.tag);
+  const related = pickRelated(all, a, (x) => x.tag === a.tag);
   return (
     <DetailPage
       kind="ai-edge"

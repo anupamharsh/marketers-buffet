@@ -1,20 +1,13 @@
 import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
-import { getUser } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/roles";
 import { error, readJson } from "@/lib/server/security";
 
-/**
- * Comment moderation. Only signed-in users whose email is listed in
- * ADMIN_EMAILS (comma-separated, server-only env var) can use it.
- */
-async function admin(req: Request) {
-  const user = await getUser(req);
-  const allowed = (process.env.ADMIN_EMAILS || "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  return user?.email && allowed.includes(user.email.toLowerCase()) ? user : null;
-}
+/** Comment moderation: admins and editors (see lib/server/roles.ts). */
+const admin = async (req: Request) => {
+  const r = await requireStaff(req);
+  return "staff" in r ? r.staff : null;
+};
 
 const STATUSES = new Set(["pending", "approved", "rejected"]);
 const UUID = /^[0-9a-f-]{36}$/i;

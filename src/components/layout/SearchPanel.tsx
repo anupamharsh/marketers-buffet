@@ -10,7 +10,8 @@ export const OPEN_SEARCH = "mb:search";
 export const openSearch = () => window.dispatchEvent(new Event(OPEN_SEARCH));
 
 /** Search panel across blogs, automations, AI edge pages and templates. Ctrl/⌘ + K. */
-export function SearchPanel({ index }: { index: SearchItem[] }) {
+export function SearchPanel() {
+  const [index, setIndex] = useState<SearchItem[]>([]);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -33,6 +34,17 @@ export function SearchPanel({ index }: { index: SearchItem[] }) {
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  // The index comes from the same content the pages show, loaded the first time the panel opens.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!open || loaded.current) return;
+    loaded.current = true;
+    fetch("/api/search-index")
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d: { items: SearchItem[] }) => setIndex(d.items))
+      .catch(() => (loaded.current = false));
+  }, [open]);
 
   useEffect(() => {
     if (open) {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav } from "@/content/site";
-import type { SearchItem } from "@/content";
+import type { SiteInfo } from "@/lib/server/content";
 import { Logo } from "@/components/brand/Cloche";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -17,7 +17,7 @@ import { MobileMenu } from "./MobileMenu";
  * becomes a floating, see-through capsule (280ms ease-out, 18px blur).
  * Inner pages always show the capsule.
  */
-export function Header({ searchIndex }: { searchIndex: SearchItem[] }) {
+export function Header({ site }: { site: Pick<SiteInfo, "tagline" | "instagram" | "linkedin"> }) {
   const path = usePathname();
   const home = path === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -100,8 +100,8 @@ export function Header({ searchIndex }: { searchIndex: SearchItem[] }) {
           </div>
         </div>
       </header>
-      <MobileMenu open={menu} onClose={() => setMenu(false)} signedIn={Boolean(session)} />
-      <SearchPanel index={searchIndex} />
+      <MobileMenu open={menu} onClose={() => setMenu(false)} signedIn={Boolean(session)} site={site} />
+      <SearchPanel />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { templates } from "@/content/templates";
+import { getCopy, getTemplates } from "@/lib/server/content";
 import { PageIntro } from "@/components/ui/PageIntro";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { TemplateCard } from "@/components/cards";
@@ -10,11 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/templates" },
 };
 
-export default function TemplatesPage() {
+export const revalidate = 300;
+
+export default async function TemplatesPage() {
+  const [templates, copy] = await Promise.all([getTemplates(), getCopy()]);
   return (
     <>
       <PageIntro label="Templates" lead="Templates and" tail="Playbooks">
-        The fastest marketers aren&apos;t starting from zero. They&apos;re starting from a proven draft. These are the exact templates and playbooks I use for briefs, campaigns and reports, so your first version is already a good one.
+        {copy["home.templates.text"]}
       </PageIntro>
       <section className="shell pb-24" aria-label="Templates">
         <FilterGrid

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { nav, site } from "@/content/site";
+import { nav } from "@/content/site";
+import type { SiteInfo } from "@/lib/server/content";
 import { Logo } from "@/components/brand/Cloche";
 import { Icon } from "@/components/ui/Icon";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function MobileMenu({ open, onClose, signedIn }: { open: boolean; onClose: () => void; signedIn: boolean }) {
+export function MobileMenu({ open, onClose, signedIn, site }: { open: boolean; onClose: () => void; signedIn: boolean; site: Pick<SiteInfo, "tagline" | "instagram" | "linkedin"> }) {
   const first = useRef<HTMLAnchorElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;

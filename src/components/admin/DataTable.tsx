@@ -1,0 +1,126 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { formatDate } from "@/lib/text";
+import { fail, useAdminApi, type Item } from "./kit";
+
+type Col = { key: string; label: string; render?: (v: unknown, row: Item) => React.ReactNode };
+
+const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
+  subscribers: {
+    title: "Subscribers",
+    hint: "Everyone who joined the newsletter or downloaded a free template. Send newsletters from Brevo.",
+    cols: [
+      { key: "email", label: "Email" },
+      { key: "source", label: "Where from" },
+      { key: "created_at", label: "Joined", render: (v) => (v ? formatDate(String(v)) : "") },
+      { key: "unsubscribed", label: "Status", render: (v) => (v ? "Unsubscribed" : "Subscribed") },
+    ],
+  },
+  orders: {
+    title: "Orders",
+    hint: "Paid and attempted purchases from Razorpay.",
+    cols: [
+      { key: "created_at", label: "Date", render: (v) => (v ? formatDate(String(v)) : "") },
+      { key: "template_slug", label: "Template" },
+      { key: "email", label: "Buyer" },
+      { key: "rupees", label: "Amount", render: (v) => `₹${Number(v).toLocaleString("en-IN")}` },
+      { key: "status", label: "Status" },
+    ],
+  },
+  calls: {
+    title: "Booked calls",
+    hint: "Filled in by the Cal ID webhook.",
+    cols: [
+      { key: "start_at", label: "When", render: (v) => (v ? `${formatDate(String(v))} ${new Date(String(v)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "") },
+      { key: "name", label: "Name" },
+      { key: "email", label: "Email" },
+      { key: "title", label: "Call" },
+      { key: "status", label: "Status" },
+    ],
+  },
+};
+
+/** Read-only tables of customer data (admins only) with a CSV download. */
+export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" }) {
+  const { call, raw } = useAdminApi();
+  const [rows, setRows] = useState<Item[] | null>(null);
+  const [q, setQ] = useState("");
+  const cfg = COLS[what];
+
+  useEffect(() => {
+    setRows(null);
+    call(`/api/admin/data?what=${what}`)
+      .then((d) => setRows(d.rows))
+      .catch((e) => {
+        setRows([]);
+        fail(e);
+      });
+  }, [call, what]);
+
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return (rows ?? []).filter((r) => !t || Object.values(r).join(" ").toLowerCase().includes(t));
+  }, [rows, q]);
+
+  async function download() {
+    try {
+      const r = await raw(`/api/admin/data?what=${what}&format=csv`);
+      if (!r.ok) throw new Error("Couldn't export.");
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${what}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="t-h3 text-ink">{cfg.title}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">{cfg.hint}</p>
+        </div>
+        <button type="button" className="btn btn-ghost" onClick={download} disabled={!rows?.length}>
+          Download CSV
+        </button>
+      </div>
+      <input type="search" className="field max-w-xs" placeholder="Search" aria-label={`Search ${cfg.title.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />
+      {rows === null ? (
+        <p className="text-muted">Loading…</p>
+      ) : shown.length === 0 ? (
+        <p className="rounded-[18px] border border-line bg-surface p-8 text-center text-muted">Nothing here yet.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-[18px] border border-line bg-surface">
+          <table className="w-full min-w-[560px] border-collapse text-left text-[0.9rem]">
+            <caption className="sr-only">{cfg.title}</caption>
+            <thead>
+              <tr>
+                {cfg.cols.map((c) => (
+                  <th key={c.key} scope="col" className="border-b border-line px-4 py-3 font-medium text-ink">
+                    {c.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.slice(0, 500).map((r, i) => (
+                <tr key={i} className="border-b border-line last:border-0">
+                  {cfg.cols.map((c) => (
+                    <td key={c.key} className="px-4 py-2.5 text-muted">
+                      {c.render ? c.render(r[c.key], r) : String(r[c.key] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length > 500 ? <p className="p-3 text-xs text-muted">Showing the first 500. Download the CSV for all {shown.length}.</p> : null}
+        </div>
+      )}
+    </div>
+  );
+}

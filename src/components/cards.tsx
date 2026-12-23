@@ -3,8 +3,7 @@ import type { AiEdge, Automation, Post, Template } from "@/content/types";
 import { Cover, type Pattern } from "@/components/ui/Cover";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { postMinutes } from "@/content";
-import { formatPrice } from "@/content/templates";
-import { formatDate } from "@/lib/text";
+import { formatDate, formatPrice } from "@/lib/text";
 import { Card } from "@/components/ui/Card";
 import { FormatPill, TagPill, ToolPill } from "@/components/ui/Pills";
 
@@ -25,7 +24,7 @@ export function PostCard({ p, pattern, h = 3 }: { p: Post; pattern?: Pattern; h?
       meta={
         <>
           <span>{formatDate(p.date)}</span>
-          <span className="pill pill-outline">{postMinutes(p.slug)} min</span>
+          <span className="pill pill-outline">{postMinutes(p)} min</span>
         </>
       }
       button="Read"
@@ -52,7 +51,7 @@ export function FeaturedPost({ p, pattern }: { p: Post; pattern?: Pattern }) {
         <div className="mt-8 flex items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-[0.8125rem] font-medium text-muted">
             <span>{formatDate(p.date)}</span>
-            <span className="pill pill-outline">{postMinutes(p.slug)} min</span>
+            <span className="pill pill-outline">{postMinutes(p)} min</span>
           </div>
           <span className="btn btn-sm btn-ghost pointer-events-none" aria-hidden>
             Read

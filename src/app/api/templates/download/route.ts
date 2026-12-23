@@ -4,7 +4,7 @@ import { guard, isEmail, readJson, error } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
 import { addToNewsletter } from "@/lib/server/brevo";
 import { signedDownload } from "@/lib/server/storage";
-import { getTemplate } from "@/content/templates";
+import { getTemplate } from "@/lib/server/content";
 
 /**
  * Free template download. Asks for an email (skipped when signed in), adds it
@@ -12,7 +12,7 @@ import { getTemplate } from "@/content/templates";
  */
 export async function POST(req: Request) {
   const b = await readJson<{ slug?: unknown; email?: unknown; token?: unknown }>(req);
-  const t = typeof b?.slug === "string" ? getTemplate(b.slug) : undefined;
+  const t = typeof b?.slug === "string" ? await getTemplate(b.slug) : undefined;
   if (!b || !t) return error(404, "not_found", "That template doesn't exist.");
   if (t.price !== null) return error(402, "paid", "This one is paid. Use Buy now.");
 

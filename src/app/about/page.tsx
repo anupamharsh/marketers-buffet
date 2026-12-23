@@ -1,29 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SKILLS, site } from "@/content/site";
+import { getCopy, lines, siteFrom } from "@/lib/server/content";
+import { getSite } from "@/lib/server/content";
+import { rich } from "@/lib/text";
 import { Heading } from "@/components/ui/Heading";
 import { Cover } from "@/components/ui/Cover";
 import { Icon } from "@/components/ui/Icon";
 import { ProfileCard } from "@/components/home/Sections";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `Behind Marketers Buffet: ${site.owner}, ${site.role} at ${site.company}, ${site.city}.`,
-  alternates: { canonical: "/about" },
-};
+export const revalidate = 300;
 
-/* Story text from the handoff, used as written. */
-const STORY = [
-  "I studied Computer Science. On paper, I was supposed to end up writing code for a living.",
-  "But somewhere along the way, I got more curious about why people click, buy and stay than about how the system behind it works.",
-  "So I started freelancing. And when it was time to pick a full-time path in my fourth year, I chose a contract role as Marketing Specialist at Mimic Productions. I redesigned websites, wrote copy and SEO blogs, and built automations with n8n and Zapier. That's where my engineering side and my marketing side finally met.",
-  "Today, I do marketing at Royal Brothers, India's largest bike rental platform. CRM, influencer campaigns, performance ads, newsletters, personal branding: every week brings something new to try.",
-  "Along the way, I noticed a problem. I kept learning things at work and forgetting them by the next campaign. So I started writing them down.",
-  "Marketers Buffet is that notebook: what I tried, what worked, what didn't, shared so you can skip a few mistakes.",
-];
-
-// Journey timeline: the owner will add dates and details later.
-const JOURNEY = ["College", "Mimic Productions", "Royal Brothers"];
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return {
+    title: "About",
+    description: `Behind Marketers Buffet: ${site.owner}, ${site.role} at ${site.company}, ${site.city}.`,
+    alternates: { canonical: "/about" },
+  };
+}
 
 const LINKS = [
   { label: "Blog", href: "/blog", shape: "dots" as const },
@@ -32,7 +26,12 @@ const LINKS = [
   { label: "Templates", href: "/templates", shape: "waves" as const },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const copy = await getCopy();
+  const site = siteFrom(copy);
+  const STORY = copy["about.story"].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const SKILLS = lines(copy["about.skills"]);
+  const JOURNEY = lines(copy["about.journey"]);
   return (
     <>
       <header className="shell pb-12 pt-32 md:pt-40">
@@ -40,7 +39,7 @@ export default function AboutPage() {
       </header>
 
       <section className="shell" aria-label="Profile">
-        <ProfileCard link={false} />
+        <ProfileCard link={false} site={site} blurb={copy["home.behind.text"]} />
       </section>
 
       <section className="shell section grid gap-12 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="story">
@@ -52,7 +51,7 @@ export default function AboutPage() {
         <div className="prose-mb text-ink">
           {STORY.map((p, i) => (
             <p key={i} className={i === STORY.length - 1 ? "font-semibold" : ""}>
-              {p}
+              {rich(p)}
             </p>
           ))}
         </div>

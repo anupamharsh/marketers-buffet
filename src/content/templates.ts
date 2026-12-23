@@ -46,4 +46,4 @@ export const templates: Template[] = [
 ];
 
 export const getTemplate = (slug: string) => templates.find((t) => t.slug === slug);
-export const formatPrice = (p: number) => `₹${p.toLocaleString("en-IN")}`;
+export { formatPrice } from "@/lib/text";

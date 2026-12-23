@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { sortedAutomations } from "@/content/automations";
+import { getAutomations, getCopy } from "@/lib/server/content";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { blocksText } from "@/content";
 import { PageIntro } from "@/components/ui/PageIntro";
@@ -12,14 +12,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/automations" },
 };
 
-export default function AutomationsPage() {
-  const all = sortedAutomations();
+export const revalidate = 300;
+
+export default async function AutomationsPage() {
+  const [all, copy] = await Promise.all([getAutomations(), getCopy()]);
   // Filter chips only for tools that are actually used.
   const used = [...new Set(all.flatMap((a) => a.tools))] as ToolId[];
   return (
     <>
-      <PageIntro label="Automations" lead="Marketing on" tail="autopilot.">
-        Every hour you spend on repeat work is an hour your competitor spends on strategy. The gap grows every week. These are the workflows I use to stay on the right side of it.
+      <PageIntro label="Automations" lead={copy["home.automations.title1"]} tail={copy["home.automations.title2"]}>
+        {copy["home.automations.text"]}
       </PageIntro>
       <section className="shell pb-24" aria-label="Automations">
         <FilterGrid

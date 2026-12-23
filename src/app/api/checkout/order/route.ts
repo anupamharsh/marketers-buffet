@@ -3,12 +3,12 @@ import { q } from "@/lib/server/db";
 import { guard, isEmail, readJson, error } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
 import { createOrder } from "@/lib/server/razorpay";
-import { getTemplate } from "@/content/templates";
+import { getTemplate } from "@/lib/server/content";
 
 /** Step 1 of a purchase: create the Razorpay order on the server. */
 export async function POST(req: Request) {
   const b = await readJson<{ slug?: unknown; email?: unknown; token?: unknown }>(req);
-  const t = typeof b?.slug === "string" ? getTemplate(b.slug) : undefined;
+  const t = typeof b?.slug === "string" ? await getTemplate(b.slug) : undefined;
   if (!b || !t || t.price === null) return error(404, "not_found", "That template isn't for sale.");
   if (!process.env.RAZORPAY_KEY_SECRET) return error(503, "not_configured", "Payments aren't switched on yet.");
 

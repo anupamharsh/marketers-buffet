@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPost, posts } from "@/content/blog";
+import { getPost, getPosts, getSite } from "@/lib/server/content";
 import { postMinutes } from "@/content";
-import { site } from "@/content/site";
 import { formatDate, plain } from "@/lib/text";
 import { Cover } from "@/components/ui/Cover";
 import { TagPill } from "@/components/ui/Pills";
@@ -18,13 +17,14 @@ import { PostCard } from "@/components/cards";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+// New posts published from the dashboard work straight away; pages refresh every 5 minutes.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getPost((await params).slug);
+  const [p, site] = await Promise.all([getPost((await params).slug), getSite()]);
   if (!p) return {};
   const title = plain(p.title);
   const description = p.seoDescription ?? p.hook;
@@ -37,11 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
-  const p = getPost((await params).slug);
+  const [p, site, all] = await Promise.all([getPost((await params).slug), getSite(), getPosts()]);
   if (!p) notFound();
   const title = plain(p.title);
   const toc = headingsOf(p.body);
-  const related = pickRelated(posts, p, (x) => x.tag === p.tag);
+  const related = pickRelated(all, p, (x) => x.tag === p.tag);
   return (
     <>
       <ReadingProgress />
@@ -53,7 +53,7 @@ export default async function PostPage({ params }: Props) {
               <TagPill>{p.tag}</TagPill>
               <span>{formatDate(p.date)}</span>
               <span aria-hidden>·</span>
-              <span>{postMinutes(p.slug)} min read</span>
+              <span>{postMinutes(p)} min read</span>
             </p>
             <h1 className="mt-6 t-h1 text-ink">{p.title}</h1>
             <p className="t-lead mt-6 max-w-2xl">{p.hook}</p>

@@ -1,12 +1,11 @@
-import { posts } from "./blog";
-import { automations } from "./automations";
-import { aiEdge } from "./ai-edge";
-import { templates } from "./templates";
-import { TOOLS } from "./tools";
-import type { Block, Kind } from "./types";
-import { plain, readMinutes } from "@/lib/text";
+import type { Block, Kind, Post } from "./types";
+import { readMinutes } from "@/lib/text";
 
-export { posts, automations, aiEdge, templates };
+/*
+ * Pure helpers shared by the site and the admin dashboard. No content data lives
+ * here, so importing this from a client component does not pull in the starter
+ * content (that stays on the server: src/lib/server/content.ts).
+ */
 
 /** Plain text of a body, for read time and search. */
 export function blocksText(blocks: Block[]): string {
@@ -40,10 +39,7 @@ export function blocksText(blocks: Block[]): string {
     .join(" ");
 }
 
-export const postMinutes = (slug: string) => {
-  const p = posts.find((x) => x.slug === slug);
-  return p ? readMinutes(blocksText(p.body)) : 1;
-};
+export const postMinutes = (p: Pick<Post, "body">) => readMinutes(blocksText(p.body));
 
 export const KIND_PATH: Record<Kind, string> = {
   blog: "/blog",
@@ -53,39 +49,3 @@ export const KIND_PATH: Record<Kind, string> = {
 };
 
 export type SearchItem = { kind: Kind; label: string; title: string; sub: string; href: string; keywords: string };
-
-/** Site-wide search index (handoff: blogs, automations, AI edge pages and templates). */
-export function searchIndex(): SearchItem[] {
-  return [
-    ...posts.map((p) => ({ kind: "blog" as const, label: "Blog", title: plain(p.title), sub: p.hook, href: `/blog/${p.slug}`, keywords: p.tag })),
-    ...automations.map((a) => ({
-      kind: "automations" as const,
-      label: "Automation",
-      title: a.name,
-      sub: a.what,
-      href: `/automations/${a.slug}`,
-      keywords: a.tools.map((t) => TOOLS[t].label).join(" "),
-    })),
-    ...aiEdge.map((a) => ({
-      kind: "ai-edge" as const,
-      label: "AI edge",
-      title: a.title,
-      sub: a.line,
-      href: `/ai-edge/${a.slug}`,
-      keywords: `${a.tag} ${a.tools.map((t) => TOOLS[t].label).join(" ")}`,
-    })),
-    ...templates.map((t) => ({
-      kind: "templates" as const,
-      label: "Template",
-      title: t.name,
-      sub: t.what,
-      href: `/templates/${t.slug}`,
-      keywords: `${t.formats.join(" ")} ${t.price === null ? "free" : "paid"}`,
-    })),
-  ];
-}
-
-/** Lookup used by bookmarks and the account page. */
-export function findItem(kind: Kind, slug: string) {
-  return searchIndex().find((i) => i.kind === kind && i.href.endsWith(`/${slug}`));
-}

@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { sortedPosts } from "@/content/blog";
-import { sortedAutomations } from "@/content/automations";
-import { sortedAiEdge } from "@/content/ai-edge";
-import { formatPrice, templates } from "@/content/templates";
-import { heroPhotos } from "@/content/home";
-import { site } from "@/content/site";
+import type { AiEdge, Automation, Post, Template } from "@/content/types";
+import type { CopyMap } from "@/content/copy";
+import type { Photo, SiteInfo } from "@/lib/server/content";
+import { formatPrice } from "@/lib/text";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { Cover } from "@/components/ui/Cover";
 import { Heading } from "@/components/ui/Heading";
@@ -13,6 +11,9 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { AiEdgeCard, AutomationCard, PostCard, TemplateCard } from "@/components/cards";
 import { Cloche } from "@/components/brand/Cloche";
+
+/** Everything the homepage shows, loaded once by the page (database first, starter content as fallback). */
+export type HomeData = { copy: CopyMap; site: SiteInfo; photos: Photo[]; posts: Post[]; automations: Automation[]; aiEdge: AiEdge[]; templates: Template[] };
 
 function ViewAll({ href, label = "View all" }: { href: string; label?: string }) {
   return (
@@ -25,7 +26,7 @@ function ViewAll({ href, label = "View all" }: { href: string; label?: string })
 }
 
 /* ── Hero (indigo opener: dot field from one edge, headline lower-left) ── */
-export function Hero() {
+export function Hero({ d }: { d: HomeData }) {
   const pills: { label: string; href: string; icon: TablerName }[] = [
     { label: "Blogs", href: "/blog", icon: "pencil" },
     { label: "Automations", href: "/automations", icon: "bolt" },
@@ -33,15 +34,15 @@ export function Hero() {
     { label: "Templates", href: "/templates", icon: "template" },
   ];
   // Owner photos go in src/content/home.ts. Until then the row stays hidden (no stock images).
-  const photos = heroPhotos.filter((p) => p.image);
+  const photos = d.photos;
   return (
     <section className="on-dark pat pat-indigo pat-drift relative" data-shape="dots" aria-labelledby="hero-title">
       <div className="shell relative z-[1] flex min-h-[min(92vh,820px)] flex-col justify-end pb-16 pt-40 md:pb-24 md:pt-48">
         <p className="t-label mb-6">01 — Marketers Buffet</p>
         <h1 id="hero-title" className="t-hero max-w-[12ch] text-offwhite">
-          The work behind <span className="text-lilac">the work.</span>
+          {d.copy["home.hero.title1"]} <span className="text-lilac">{d.copy["home.hero.title2"]}</span>
         </h1>
-        <p className="mt-6 max-w-lg text-[1.125rem] text-muted">How marketing really works, from the inside. Written by a working marketer in India.</p>
+        <p className="mt-6 max-w-lg text-[1.125rem] text-muted">{d.copy["home.hero.line"]}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/blog" className="btn btn-primary">
             Read the blog
@@ -63,7 +64,7 @@ export function Hero() {
         {photos.length ? (
           <div className="mx-auto mt-16 grid w-full max-w-[1000px] grid-cols-3 items-end gap-3 sm:grid-cols-5">
             {photos.map((c, i) => (
-              <Cover key={i} cover={c} priority={i === 2} sizes="20vw" className="aspect-[4/5] rounded-xl" />
+              <Cover key={i} cover={{ shape: "dots", image: c }} priority={i === 2} sizes="20vw" className="aspect-[4/5] rounded-xl" />
             ))}
           </div>
         ) : null}
@@ -73,7 +74,7 @@ export function Hero() {
 }
 
 /* ── 01 About ─────────────────────────────────────────────────── */
-export function About() {
+export function About({ d }: { d: HomeData }) {
   const links = [
     { label: "Blog", href: "/blog", shape: "dots" as const },
     { label: "Automations", href: "/automations", shape: "lines" as const },
@@ -84,10 +85,8 @@ export function About() {
     <section className="section fade" aria-labelledby="about-title">
       <div className="shell">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <Heading num="01" label="About" id="about-title" lead="Made by a marketer," tail="for marketers." />
-          <p className="max-w-md text-[1.1rem] leading-relaxed text-ink">
-            Marketers Buffet is a working notebook. Everything here comes from two places: real campaigns, and the learning that never stops around them. What got tested, what flopped, what moved the number, and what&apos;s worth trying next. Take what helps. Skip what doesn&apos;t.
-          </p>
+          <Heading num="01" label="About" id="about-title" lead={d.copy["home.about.title1"]} tail={d.copy["home.about.title2"]} />
+          <p className="max-w-md text-[1.1rem] leading-relaxed text-ink">{d.copy["home.about.text"]}</p>
         </div>
         <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {links.map((l) => (
@@ -110,14 +109,14 @@ export function About() {
 }
 
 /* ── 02 Latest read ───────────────────────────────────────────── */
-export function LatestRead() {
-  const list = sortedPosts().slice(0, 3);
+export function LatestRead({ d }: { d: HomeData }) {
+  const list = d.posts.slice(0, 3);
   return (
     <section className="panel on-dark bg-indigo fade" aria-labelledby="latest-title">
       <div className="shell section relative z-[1]">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <Heading num="02" label="Latest read" id="latest-title" lead="Latest" tail="read" />
-          <p className="max-w-sm text-muted">Ideas, teardowns and lessons from the week&apos;s work.</p>
+          <p className="max-w-sm text-muted">{d.copy["home.latest.line"]}</p>
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {list.map((p) => (
@@ -163,16 +162,14 @@ function FlowVisual({ steps, caption }: { steps: ToolId[]; caption: string }) {
   );
 }
 
-export function Automations() {
-  const list = sortedAutomations().slice(0, 3);
+export function Automations({ d }: { d: HomeData }) {
+  const list = d.automations.slice(0, 3);
   return (
     <section className="fade" aria-labelledby="auto-title">
       <div className="shell section">
-        <Heading num="03" label="Automations" id="auto-title" lead="Marketing on" tail="autopilot." />
+        <Heading num="03" label="Automations" id="auto-title" lead={d.copy["home.automations.title1"]} tail={d.copy["home.automations.title2"]} />
         <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">
-            Every hour you spend on repeat work is an hour your competitor spends on strategy. The gap grows every week. These are the workflows I use to stay on the right side of it.
-          </p>
+          <p className="max-w-md text-muted">{d.copy["home.automations.text"]}</p>
           <FlowVisual steps={["meta", "sheets", "gmail"]} caption="Every Monday 9:00 → pull last week's ads → send summary" />
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
@@ -187,8 +184,8 @@ export function Automations() {
 }
 
 /* ── 04 The AI edge ───────────────────────────────────────────── */
-export function AiEdgeSection() {
-  const list = sortedAiEdge().slice(0, 3);
+export function AiEdgeSection({ d }: { d: HomeData }) {
+  const list = d.aiEdge.slice(0, 3);
   const prompt = "Write 20 hooks for a long-weekend bike rental ad";
   const out = "Here are the first three:\n1. Three days off. Don't spend them in traffic.\n2. The long weekend starts when you pick up the keys.\n3. Book the bike before the city does.";
   return (
@@ -196,9 +193,7 @@ export function AiEdgeSection() {
       <div className="shell section relative z-[1]">
         <Heading num="04" label="The AI edge" id="ai-title" lead="The AI" tail="edge." />
         <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">
-            Every marketer has access to the same AI tools. Very few know how to get real work out of them. Here&apos;s how I use AI for research, copy, creatives and planning, tested on real projects, and experiments.
-          </p>
+          <p className="max-w-md text-muted">{d.copy["home.ai.text"]}</p>
           <div className="rounded-[18px] border border-line bg-surface p-5">
             <p className="ml-auto w-fit rounded-2xl bg-lilac px-4 py-2.5 text-[0.85rem] font-medium text-indigo">{prompt}</p>
             <div className="mt-4 flex gap-3">
@@ -224,16 +219,14 @@ export function AiEdgeSection() {
 }
 
 /* ── 05 Templates ─────────────────────────────────────────────── */
-export function TemplatesSection() {
-  const stack = templates.slice(0, 3);
+export function TemplatesSection({ d }: { d: HomeData }) {
+  const stack = d.templates.slice(0, 3);
   return (
     <section className="fade" aria-labelledby="tpl-title">
       <div className="shell section">
         <Heading num="05" label="Templates" id="tpl-title" lead="Templates and" tail="Playbooks" />
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">
-            The fastest marketers aren&apos;t starting from zero. They&apos;re starting from a proven draft. These are the exact templates and playbooks I use for briefs, campaigns and reports, so your first version is already a good one.
-          </p>
+          <p className="max-w-md text-muted">{d.copy["home.templates.text"]}</p>
           {/* Stacked cards: one in focus, the others fade. Always straight and aligned. */}
           <ul className="grid grid-cols-1 gap-3" aria-hidden>
             {stack.map((t, i) => (
@@ -249,7 +242,7 @@ export function TemplatesSection() {
           </ul>
         </div>
         <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {templates.slice(0, 3).map((t) => (
+          {d.templates.slice(0, 3).map((t) => (
             <TemplateCard key={t.slug} t={t} pattern="dots" />
           ))}
         </div>
@@ -260,15 +253,13 @@ export function TemplatesSection() {
 }
 
 /* ── 06 Newsletter ────────────────────────────────────────────── */
-export function NewsletterSection() {
+export function NewsletterSection({ d }: { d: HomeData }) {
   return (
     <section className="panel on-dark bg-indigo fade" aria-labelledby="nl-title">
       <div className="shell section relative z-[1] grid gap-12 lg:grid-cols-2 lg:items-center">
-        <Heading num="06" label="Newsletter" id="nl-title" lead="What moved in marketing" tail="this fortnight." />
+        <Heading num="06" label="Newsletter" id="nl-title" lead={d.copy["home.newsletter.title1"]} tail={d.copy["home.newsletter.title2"]} />
         <div className="grid gap-6">
-          <p className="max-w-md text-[1.0625rem] leading-relaxed text-offwhite">
-            By the time a trend hits your feed, it&apos;s already old. Get what&apos;s moving in Indian marketing first: campaigns, launches, platform updates and AI, every two weeks.
-          </p>
+          <p className="max-w-md text-[1.0625rem] leading-relaxed text-offwhite">{d.copy["home.newsletter.text"]}</p>
           <div className="max-w-md">
             <NewsletterForm location="home" />
             <p className="mt-3 text-[0.8125rem] text-muted">Unsubscribe in one click, no hard feelings.</p>
@@ -305,15 +296,13 @@ const SLOTS: Record<string, string[]> = {
   Fri: ["10:00", "14:00", "16:00"],
 };
 
-export function BookCall() {
+export function BookCall({ d }: { d: HomeData }) {
   return (
     <section className="section fade" aria-labelledby="call-title">
       <div className="shell grid gap-12 lg:grid-cols-2 lg:items-center">
         <div>
-          <Heading num="07" label="Book a call" id="call-title" lead="Need a second pair" tail="of eyes?" />
-          <p className="mt-8 max-w-md text-muted">
-            No big promises. Just an honest chat with someone who does marketing every day. Feedback, ideas or a fresh angle: if it helps, great. First 30 minutes free.
-          </p>
+          <Heading num="07" label="Book a call" id="call-title" lead={d.copy["home.call.title1"]} tail={d.copy["home.call.title2"]} />
+          <p className="mt-8 max-w-md text-muted">{d.copy["home.call.text"]}</p>
         </div>
         <div className="relative overflow-hidden rounded-[18px] border border-line bg-surface p-6 sm:p-8">
           <div className="relative z-[1]">
@@ -345,29 +334,29 @@ export function BookCall() {
 }
 
 /* ── 08 Behind ────────────────────────────────────────────────── */
-export function Behind() {
+export function Behind({ d }: { d: HomeData }) {
   return (
     <section className="section fade" aria-labelledby="behind-title">
       <div className="shell">
         <Heading num="08" label="Behind" id="behind-title" lead="Behind" tail="Marketers Buffet." />
-        <ProfileCard className="mt-12" />
+        <ProfileCard className="mt-12" site={d.site} blurb={d.copy["home.behind.text"]} />
       </div>
     </section>
   );
 }
 
-export function ProfileCard({ className = "", link = true }: { className?: string; link?: boolean }) {
+export function ProfileCard({ className = "", link = true, site, blurb }: { className?: string; link?: boolean; site: SiteInfo; blurb: string }) {
   return (
     <div className={`grid overflow-hidden rounded-[18px] border border-line bg-surface p-2 md:grid-cols-[1.25fr_1fr] ${className}`}>
       <div className="pat pat-indigo relative flex min-h-[280px] items-end rounded-[10px] p-7 md:min-h-[380px]" data-shape="dots">
         <p className="relative z-[1] t-display text-offwhite">
-          Anupam
+          {site.owner.split(" ")[0]}
           <br />
-          Harsh
+          {site.owner.split(" ").slice(1).join(" ")}
         </p>
       </div>
       <div className="flex flex-col justify-center p-6 md:p-10">
-        <p className="text-[1.1rem] leading-relaxed text-ink">I do marketing every day at Royal Brothers. Marketers Buffet is where I write down what I learn.</p>
+        <p className="text-[1.1rem] leading-relaxed text-ink">{blurb}</p>
         <dl className="mt-6 divide-y divide-line border-y border-line text-[0.95rem]">
           <div className="py-3">
             <dt className="sr-only">Role</dt>

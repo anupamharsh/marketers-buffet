@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPrice, getTemplate, templates } from "@/content/templates";
+import { getTemplate, getTemplates } from "@/lib/server/content";
+import { formatPrice } from "@/lib/text";
 import { Cover } from "@/components/ui/Cover";
 import { FormatPill } from "@/components/ui/Pills";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
@@ -12,13 +13,13 @@ import { TemplateCard } from "@/components/cards";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return templates.map((t) => ({ slug: t.slug }));
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getTemplates()).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getTemplate((await params).slug);
+  const t = await getTemplate((await params).slug);
   if (!t) return {};
   return {
     title: t.name,
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TemplatePage({ params }: Props) {
-  const t = getTemplate((await params).slug);
+  const [t, templates] = await Promise.all([getTemplate((await params).slug), getTemplates()]);
   if (!t) notFound();
   const free = t.price === null;
   const related = templates.filter((x) => x.slug !== t.slug).slice(0, 3);

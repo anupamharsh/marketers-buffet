@@ -113,6 +113,44 @@ create table if not exists mb.calls (
 );
 create index if not exists calls_email_idx on mb.calls (lower(email), start_at desc);
 
+-- ── Admin dashboard content ──────────────────────────────────────
+-- Blog posts, automations, AI pages and templates. "data" holds the same JSON
+-- shape as src/content/types.ts. If a kind has no rows yet, the site falls back
+-- to the starter content in src/content/*.ts.
+create table if not exists mb.content (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('blog','automations','ai-edge','templates')),
+  slug text not null,
+  status text not null default 'draft' check (status in ('draft','published')),
+  publish_at timestamptz, -- published items with a future date go live then
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by text,
+  unique (kind, slug)
+);
+create index if not exists content_kind_idx on mb.content (kind, status);
+
+-- Editable text: site info, homepage copy, page intros, legal pages (key → value)
+create table if not exists mb.copy (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+
+-- Uploaded images (public "media" bucket)
+create table if not exists mb.media (
+  id uuid primary key default gen_random_uuid(),
+  path text not null unique,
+  url text not null,
+  alt text,
+  mime text,
+  size integer,
+  created_at timestamptz not null default now(),
+  created_by text
+);
+
 -- Daily ping target so the free Supabase project never pauses
 create table if not exists mb.keepalive (
   id integer primary key default 1,

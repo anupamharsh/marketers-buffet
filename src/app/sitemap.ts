@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
-import { aiEdge, automations, posts, templates } from "@/content";
+import { getAiEdgeList, getAutomations, getPosts, getTemplates } from "@/lib/server/content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [posts, automations, aiEdge, templates] = await Promise.all([getPosts(), getAutomations(), getAiEdgeList(), getTemplates()]);
   const u = (p: string) => `${site.url}${p}`;
   const pages = ["", "/blog", "/automations", "/ai-edge", "/templates", "/newsletter", "/book-a-call", "/about", "/privacy", "/terms", "/refunds", "/cookies"];
   return [

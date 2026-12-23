@@ -3,6 +3,9 @@ import { q } from "@/lib/server/db";
 import { getUser } from "@/lib/server/auth";
 import { error, readJson, clean } from "@/lib/server/security";
 import { addToNewsletter } from "@/lib/server/brevo";
+import { getSearchIndex, getTemplates } from "@/lib/server/content";
+import { KIND_PATH } from "@/content";
+import type { Kind } from "@/content/types";
 
 /** Everything the account page needs, in one call. */
 export async function GET(req: Request) {
@@ -22,6 +25,12 @@ export async function GET(req: Request) {
     q("select uid, title, start_at, end_at, status from mb.calls where email = lower($1) and status <> 'cancelled' order by start_at desc limit 50", [user.email ?? ""]),
   ]);
   const p = (profile[0] as Record<string, unknown> | undefined) ?? {};
+  // Titles and links come from the live content, so new and renamed items show correctly.
+  const [index, templates] = await Promise.all([getSearchIndex(), getTemplates()]);
+  const items: Record<string, { label: string; title: string; sub: string; href: string }> = {};
+  for (const i of index) items[`${i.kind}:${i.href.slice(KIND_PATH[i.kind as Kind].length + 1)}`] = { label: i.label, title: i.title, sub: i.sub, href: i.href };
+  const priceOf: Record<string, { name: string; price: number | null }> = {};
+  for (const t of templates) priceOf[t.slug] = { name: t.name, price: t.price };
   return NextResponse.json({
     ok: true,
     user: { email: user.email },
@@ -31,6 +40,8 @@ export async function GET(req: Request) {
     downloads,
     views,
     calls,
+    items,
+    templates: priceOf,
   });
 }
 

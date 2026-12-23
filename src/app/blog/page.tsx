@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { sortedPosts } from "@/content/blog";
+import { getCopy, getPosts } from "@/lib/server/content";
 import { BLOG_TAGS } from "@/content/types";
 import { blocksText } from "@/content";
 import { plain } from "@/lib/text";
@@ -13,13 +13,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogPage() {
-  const all = sortedPosts();
+export const revalidate = 300;
+
+export default async function BlogPage() {
+  const [all, copy] = await Promise.all([getPosts(), getCopy()]);
   const featured = all.find((p) => p.featured) ?? all[0];
   return (
     <>
       <PageIntro label="Blog" lead="Latest" tail="read.">
-        Ideas, teardowns and lessons from the week&apos;s work.
+        {copy["home.latest.line"]}
       </PageIntro>
       <section className="shell pb-24" aria-label="Posts">
         <FilterGrid

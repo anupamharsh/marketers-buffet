@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { legal, nav, site } from "@/content/site";
+import { legal, nav } from "@/content/site";
+import type { SiteInfo } from "@/lib/server/content";
 import { track } from "@/lib/analytics";
 import { Cloche } from "@/components/brand/Cloche";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
@@ -12,10 +13,14 @@ import { OPEN_COOKIES } from "./CookieBanner";
  * Same footer on every page. Inner pages get a small newsletter sign-up above
  * the footer links; the homepage never does.
  */
-export function Footer() {
+export function Footer({ site }: { site: SiteInfo }) {
   const path = usePathname();
   // Not on the homepage (handoff), and not on /newsletter, which is already the sign-up.
   const home = path === "/" || path === "/newsletter";
+  // Two-tone tagline: the last two words in lilac.
+  const words = site.tagline.split(" ");
+  const tagA = words.slice(0, -2).join(" ");
+  const tagB = words.slice(-2).join(" ");
   return (
     <footer className="mt-auto" aria-label="Site footer">
       {!home ? (
@@ -38,7 +43,7 @@ export function Footer() {
             <div>
               <Cloche className="h-11 w-auto text-offwhite" />
               <p className="mt-6 t-h2">
-                The work behind <span className="block text-lilac">the work.</span>
+                {tagA} <span className="block text-lilac">{tagB}</span>
               </p>
             </div>
             <div>

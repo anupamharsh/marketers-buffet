@@ -58,3 +58,6 @@ export function formatDate(iso: string) {
 export function readMinutes(text: string) {
   return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
 }
+
+/** Rupees, Indian grouping: ₹1,499 */
+export const formatPrice = (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`;

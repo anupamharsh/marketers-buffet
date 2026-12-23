@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { q } from "./db";
 import { signedDownload } from "./storage";
 import { sendEmail } from "./brevo";
-import { getTemplate } from "@/content/templates";
+import { getTemplate } from "./content";
 
 const auth = () => "Basic " + Buffer.from(`${process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
 
@@ -40,7 +40,7 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
 
 /** Signed links for every file in a template. */
 export async function templateLinks(slug: string) {
-  const t = getTemplate(slug);
+  const t = await getTemplate(slug);
   if (!t) return [];
   return Promise.all(t.files.map(async (f) => ({ label: f.label, url: await signedDownload(f.key, f.key.split("/").pop() || "download", 60 * 30) })));
 }
@@ -58,7 +58,7 @@ export async function markPaid(orderId: string, paymentId: string) {
   );
   const o = rows[0];
   if (o && o.email && !o.emailed) {
-    const t = getTemplate(o.template_slug);
+    const t = await getTemplate(o.template_slug);
     const site = process.env.NEXT_PUBLIC_SITE_URL || "";
     const sent = await sendEmail(
       o.email,

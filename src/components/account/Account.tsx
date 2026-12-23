@@ -4,10 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { authConfigured } from "@/lib/supabase-browser";
-import { findItem } from "@/content";
-import { formatPrice, getTemplate } from "@/content/templates";
 import type { Kind } from "@/content/types";
-import { formatDate } from "@/lib/text";
+import { formatDate, formatPrice } from "@/lib/text";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
 
@@ -19,6 +17,8 @@ type Me = {
   downloads: { template_slug: string; created_at: string }[];
   views: { kind: Kind; slug: string; viewed_at: string }[];
   calls: { uid: string; title: string | null; start_at: string | null; end_at: string | null; status: string }[];
+  items: Record<string, { label: string; title: string; sub: string; href: string }>;
+  templates: Record<string, { name: string; price: number | null }>;
 };
 
 const TABS = [
@@ -121,14 +121,14 @@ export function Account() {
         ) : !me ? (
           <p className="text-muted">Loading…</p>
         ) : tab === "saved" ? (
-          <ItemList items={me.bookmarks.map((b) => ({ kind: b.kind, slug: b.slug, at: b.created_at }))} empty="Nothing saved yet. Tap the bookmark on any card to keep it here." />
+          <ItemList lookup={me.items} items={me.bookmarks.map((b) => ({ kind: b.kind, slug: b.slug, at: b.created_at }))} empty="Nothing saved yet. Tap the bookmark on any card to keep it here." />
         ) : tab === "viewed" ? (
-          <ItemList items={me.views.map((v) => ({ kind: v.kind, slug: v.slug, at: v.viewed_at }))} empty="Pages you read while signed in show up here." />
+          <ItemList lookup={me.items} items={me.views.map((v) => ({ kind: v.kind, slug: v.slug, at: v.viewed_at }))} empty="Pages you read while signed in show up here." />
         ) : tab === "purchases" ? (
           me.purchases.length ? (
             <ul className="grid gap-3">
               {me.purchases.map((p) => {
-                const t = getTemplate(p.template_slug);
+                const t = me.templates[p.template_slug];
                 return (
                   <Row key={p.razorpay_order_id}>
                     <span className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ export function Account() {
           me.downloads.length ? (
             <ul className="grid gap-3">
               {me.downloads.map((d, i) => {
-                const t = getTemplate(d.template_slug);
+                const t = me.templates[d.template_slug];
                 return (
                   <Row key={`${d.template_slug}-${i}`}>
                     <span className="min-w-0 flex-1">
@@ -214,8 +214,8 @@ export function Account() {
   );
 }
 
-function ItemList({ items, empty }: { items: { kind: Kind; slug: string; at: string }[]; empty: string }) {
-  const rows = items.map((i) => ({ ...i, item: findItem(i.kind, i.slug) })).filter((i) => i.item);
+function ItemList({ items, empty, lookup }: { items: { kind: Kind; slug: string; at: string }[]; empty: string; lookup: Me["items"] }) {
+  const rows = items.map((i) => ({ ...i, item: lookup[`${i.kind}:${i.slug}`] })).filter((i) => i.item);
   if (!rows.length) return <Empty>{empty}</Empty>;
   return (
     <ul className="grid gap-3">

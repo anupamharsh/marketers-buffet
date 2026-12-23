@@ -1,0 +1,117 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import type { Kind } from "@/content/types";
+import { ContentList } from "./ContentList";
+import { DataTable } from "./DataTable";
+import { MediaLibrary } from "./MediaLibrary";
+import { Overview } from "./Overview";
+import { SiteText } from "./SiteText";
+import { Moderation } from "./Moderation";
+
+type Role = "admin" | "editor";
+type Tab = { id: string; label: string; admin?: boolean; group: string };
+
+const TABS: Tab[] = [
+  { id: "overview", label: "Overview", group: "Dashboard" },
+  { id: "blog", label: "Posts", group: "Content" },
+  { id: "automations", label: "Automations", group: "Content" },
+  { id: "ai-edge", label: "AI in marketing", group: "Content" },
+  { id: "templates", label: "Templates", group: "Content" },
+  { id: "text", label: "Site text", group: "Site" },
+  { id: "media", label: "Images", group: "Site" },
+  { id: "comments", label: "Comments", group: "People" },
+  { id: "subscribers", label: "Subscribers", admin: true, group: "People" },
+  { id: "orders", label: "Orders", admin: true, group: "People" },
+  { id: "calls", label: "Booked calls", admin: true, group: "People" },
+];
+
+/** The admin dashboard: one place to change everything on the site. */
+export function AdminApp() {
+  const { session, ready, api } = useAuth();
+  const [me, setMe] = useState<{ email: string; role: Role } | "denied" | null>(null);
+  const [tab, setTab] = useState("overview");
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && TABS.some((x) => x.id === t)) setTab(t);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    api("/api/admin/me")
+      .then(async (r) => setMe(r.ok ? await r.json() : "denied"))
+      .catch(() => setMe("denied"));
+  }, [session, api]);
+
+  const go = (id: string) => {
+    setTab(id);
+    window.history.replaceState(null, "", `/admin?tab=${id}`);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (!ready) return <p className="text-muted">Loading…</p>;
+  if (!session)
+    return (
+      <p className="text-muted">
+        <Link href="/signin?next=/admin" className="underline underline-offset-2">
+          Sign in
+        </Link>{" "}
+        with your team email to open the dashboard.
+      </p>
+    );
+  if (me === null) return <p className="text-muted">Checking your access…</p>;
+  if (me === "denied") return <p className="max-w-md text-muted">This account ({session.user.email}) isn&apos;t on the team. Ask the site owner to add your email.</p>;
+
+  const tabs = TABS.filter((t) => !t.admin || me.role === "admin");
+  const groups = [...new Set(tabs.map((t) => t.group))];
+
+  return (
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+      <nav aria-label="Dashboard sections" className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        <p className="mb-4 hidden text-xs text-muted lg:block">
+          {me.email}
+          <br />
+          <span className="capitalize">{me.role}</span>
+        </p>
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:grid lg:gap-5 lg:overflow-visible">
+          {groups.map((g) => (
+            <div key={g} className="flex shrink-0 gap-2 lg:grid lg:gap-1">
+              <span className="hidden text-xs text-muted lg:block">{g}</span>
+              {tabs
+                .filter((t) => t.group === g)
+                .map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-current={tab === t.id ? "page" : undefined}
+                    onClick={() => go(t.id)}
+                    className={`chip shrink-0 lg:w-full lg:justify-start ${tab === t.id ? "!bg-accent !text-bg !border-accent" : ""}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+            </div>
+          ))}
+        </div>
+      </nav>
+
+      <div className="min-w-0">
+        {tab === "overview" ? <Overview go={go} role={me.role} /> : null}
+        {(["blog", "automations", "ai-edge", "templates"] as Kind[]).includes(tab as Kind) ? <ContentList kind={tab as Kind} /> : null}
+        {tab === "text" ? <SiteText /> : null}
+        {tab === "media" ? <MediaLibrary /> : null}
+        {tab === "comments" ? (
+          <div className="grid grid-cols-1 gap-5">
+            <h2 className="t-h3 text-ink">Comments</h2>
+            <Moderation />
+          </div>
+        ) : null}
+        {tab === "subscribers" && me.role === "admin" ? <DataTable what="subscribers" /> : null}
+        {tab === "orders" && me.role === "admin" ? <DataTable what="orders" /> : null}
+        {tab === "calls" && me.role === "admin" ? <DataTable what="calls" /> : null}
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { sortedAiEdge } from "@/content/ai-edge";
+import { getAiEdgeList, getCopy } from "@/lib/server/content";
 import { AI_TAGS } from "@/content/types";
 import { TOOLS } from "@/content/tools";
 import { blocksText } from "@/content";
@@ -13,12 +13,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ai-edge" },
 };
 
-export default function AiEdgePage() {
-  const all = sortedAiEdge();
+export const revalidate = 300;
+
+export default async function AiEdgePage() {
+  const [all, copy] = await Promise.all([getAiEdgeList(), getCopy()]);
   return (
     <>
       <PageIntro label="AI in Marketing" lead="The AI" tail="edge.">
-        Every marketer has access to the same AI tools. Very few know how to get real work out of them. Here&apos;s how I use AI for research, copy, creatives and planning, tested on real projects, and experiments.
+        {copy["home.ai.text"]}
       </PageIntro>
       <section className="shell pb-24" aria-label="AI edge pages">
         {/* Handoff: tag filter only, no tool filter. */}

@@ -1,19 +1,19 @@
 import { notFound } from "next/navigation";
-import { getAiEdge } from "@/content/ai-edge";
 import { plain } from "@/lib/text";
-import { aiEdge } from "@/content/ai-edge";
+import { getAiEdge, getAiEdgeList } from "@/lib/server/content";
 import { ogImage } from "@/lib/og";
 
+export const revalidate = 300;
 export const alt = "Marketers Buffet AI in marketing";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export function generateStaticParams() {
-  return aiEdge.map((x) => ({ slug: x.slug }));
+export async function generateStaticParams() {
+  return (await getAiEdgeList()).map((x) => ({ slug: x.slug }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const x = getAiEdge((await params).slug);
+  const x = await getAiEdge((await params).slug);
   if (!x) notFound();
   return ogImage({ kicker: x.tag, title: plain(x.title), line: x.line });
 }
