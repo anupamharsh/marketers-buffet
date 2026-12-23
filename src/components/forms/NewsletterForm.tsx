@@ -30,7 +30,7 @@ export function NewsletterForm({ location, variant = "pill", success = "You're i
       const r = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), location, utm: getUtms(), token: ts.current?.token() }),
+        body: JSON.stringify({ email: email.trim(), location, utm: getUtms(), token: await ts.current?.wait() }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");

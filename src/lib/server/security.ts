@@ -28,19 +28,20 @@ export function deviceId(req: Request) {
   return m ? m[1] : null;
 }
 
-export async function verifyTurnstile(token: unknown, req: Request) {
+/** Returns null when the human check passes, otherwise a short reason (no secrets in it). */
+export async function verifyTurnstile(token: unknown, req: Request): Promise<string | null> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return process.env.NODE_ENV !== "production"; // allow local dev without keys
-  if (typeof token !== "string" || token.length < 10 || token.length > 4096) return false;
+  if (!secret) return process.env.NODE_ENV !== "production" ? null : "no_secret_on_server";
+  if (typeof token !== "string" || token.length < 10 || token.length > 4096) return "no_token_from_browser";
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       body: new URLSearchParams({ secret, response: token, remoteip: clientIp(req) }),
     });
-    const data = (await res.json()) as { success?: boolean };
-    return Boolean(data.success);
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[] };
+    return data.success ? null : `cloudflare:${(data["error-codes"] || ["rejected"]).join(",")}`;
   } catch {
-    return false;
+    return "cloudflare_unreachable";
   }
 }
 
@@ -66,8 +67,13 @@ export async function guard(req: Request, bucket: string, token: unknown) {
     return error(429, "rate_limited", "That's a few too many tries. Give it an hour and try again.");
   }
 
-  if (!(await verifyTurnstile(token, req))) {
-    return error(400, "bot_check_failed", "The human check didn't go through. Refresh the page and try again.");
+  const why = await verifyTurnstile(token, req);
+  if (why) {
+    console.warn("turnstile failed:", why);
+    return NextResponse.json(
+      { ok: false, error: "bot_check_failed", reason: why, message: "The human check didn't go through. Refresh the page and try again." },
+      { status: 400 },
+    );
   }
 
   await q("insert into mb.rate_events (bucket, key) select $1, unnest($2::text[])", [bucket, keys]);

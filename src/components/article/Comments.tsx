@@ -49,7 +49,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
     setState("sending");
     setErr(null);
     try {
-      const r = await api("/api/comments", { method: "POST", body: JSON.stringify({ kind, slug, ...f, token: ts.current?.token() }) });
+      const r = await api("/api/comments", { method: "POST", body: JSON.stringify({ kind, slug, ...f, token: await ts.current?.wait() }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");
       setState("done");

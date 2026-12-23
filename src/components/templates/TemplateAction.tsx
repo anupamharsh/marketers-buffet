@@ -60,7 +60,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   }
 
   async function download() {
-    const r = await api("/api/templates/download", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), token: ts.current?.token() }) });
+    const r = await api("/api/templates/download", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), token: await ts.current?.wait() }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");
     setLinks(d.links);
@@ -71,7 +71,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   async function buy() {
     const [, r] = await Promise.all([
       loadRazorpay(),
-      api("/api/checkout/order", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), token: ts.current?.token() }) }),
+      api("/api/checkout/order", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), token: await ts.current?.wait() }) }),
     ]);
     const o = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(o.message || "Something broke on our end. Try again in a moment.");

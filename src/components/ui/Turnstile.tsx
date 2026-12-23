@@ -30,7 +30,12 @@ function load() {
   return window.__mbTurnstile;
 }
 
-export type TurnstileHandle = { token: () => string; reset: () => void };
+export type TurnstileHandle = {
+  token: () => string;
+  /** Resolves with the token once the check has finished (up to ~12s), or "" if it never does. */
+  wait: () => Promise<string>;
+  reset: () => void;
+};
 
 /**
  * Cloudflare Turnstile (managed mode): invisible for most visitors, a checkbox
@@ -40,11 +45,19 @@ export const Turnstile = forwardRef<TurnstileHandle, { theme?: "light" | "dark" 
   const box = useRef<HTMLDivElement>(null);
   const id = useRef<string | null>(null);
   const tok = useRef("");
+  const err = useRef("");
 
   useImperativeHandle(ref, () => ({
     token: () => tok.current,
+    wait: async () => {
+      // No site key configured (local dev): nothing to wait for.
+      if (!SITE_KEY) return "";
+      for (let i = 0; i < 60 && !tok.current && !err.current; i++) await new Promise((r) => setTimeout(r, 200));
+      return tok.current;
+    },
     reset: () => {
       tok.current = "";
+      err.current = "";
       if (id.current) window.turnstile?.reset(id.current);
     },
   }));
@@ -59,8 +72,15 @@ export const Turnstile = forwardRef<TurnstileHandle, { theme?: "light" | "dark" 
           sitekey: SITE_KEY,
           theme,
           appearance: "interaction-only",
-          callback: (t: string) => (tok.current = t),
+          callback: (t: string) => {
+            tok.current = t;
+            err.current = "";
+          },
           "expired-callback": () => (tok.current = ""),
+          "error-callback": (code: unknown) => {
+            err.current = String(code ?? "error");
+            return true;
+          },
         });
       })
       .catch(() => {});
