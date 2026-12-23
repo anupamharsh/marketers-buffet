@@ -32,6 +32,8 @@ export function deviceId(req: Request) {
 export async function verifyTurnstile(token: unknown, req: Request): Promise<string | null> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return process.env.NODE_ENV !== "production" ? null : "no_secret_on_server";
+  if (typeof token === "string" && token.startsWith("widget-error:")) return `widget_error_${token.slice(13, 30).replace(/[^\w-]/g, "")}`;
+  if (token === "widget-timeout") return "widget_never_finished";
   if (typeof token !== "string" || token.length < 10 || token.length > 4096) return "no_token_from_browser";
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -71,7 +73,7 @@ export async function guard(req: Request, bucket: string, token: unknown) {
   if (why) {
     console.warn("turnstile failed:", why);
     return NextResponse.json(
-      { ok: false, error: "bot_check_failed", reason: why, message: "The human check didn't go through. Refresh the page and try again." },
+      { ok: false, error: "bot_check_failed", reason: why, message: `The human check didn't go through. Refresh the page and try again. (${why.replace(/^cloudflare:/, "")})` },
       { status: 400 },
     );
   }

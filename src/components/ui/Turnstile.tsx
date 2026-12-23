@@ -53,7 +53,9 @@ export const Turnstile = forwardRef<TurnstileHandle, { theme?: "light" | "dark" 
       // No site key configured (local dev): nothing to wait for.
       if (!SITE_KEY) return "";
       for (let i = 0; i < 60 && !tok.current && !err.current; i++) await new Promise((r) => setTimeout(r, 200));
-      return tok.current;
+      if (tok.current) return tok.current;
+      // Tell the server what went wrong in the browser, so it can be reported.
+      return err.current ? `widget-error:${err.current}` : "widget-timeout";
     },
     reset: () => {
       tok.current = "";
