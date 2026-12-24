@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { STICKER_PACKS } from "@/content/stickers";
 import { ShopHeader } from "@/components/stickers/ShopHeader";
 import { ShopGrid } from "@/components/stickers/ShopGrid";
+import { BuyAll } from "@/components/stickers/BuyAll";
 
 export const metadata: Metadata = {
   title: "Sticker packs",
@@ -30,6 +31,9 @@ export default function StickersPage() {
           <p className="mt-4 max-w-[460px]">14 packs, 14 stickers each, ₹39 a pack. You get print-ready files to print at home or at any print shop.</p>
           <div className="mt-7">
             <ShopGrid />
+          </div>
+          <div className="mt-10">
+            <BuyAll />
           </div>
         </div>
       </section>

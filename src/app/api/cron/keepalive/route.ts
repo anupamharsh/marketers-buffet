@@ -9,5 +9,12 @@ export async function GET(req: Request) {
   const ok = secret.length > 0 && got.length === secret.length && timingSafeEqual(Buffer.from(got), Buffer.from(secret));
   if (!ok) return NextResponse.json({ ok: false }, { status: 401 });
   const rows = await q<{ pinged_at: string }>("update mb.keepalive set pinged_at = now() where id = 1 returning pinged_at");
+  // Housekeeping (For you privacy rules): the "stuck on" line is kept 90 days at most,
+  // and day-by-day read counts only need to cover the last 28 days.
+  await q(
+    `update mb.profiles set for_you = for_you - 'stuck' - 'stuckAt'
+     where for_you ? 'stuckAt' and (for_you->>'stuckAt')::timestamptz < now() - interval '90 days'`,
+  );
+  await q("delete from mb.reads where day < current_date - 90");
   return NextResponse.json({ ok: true, pingedAt: rows[0]?.pinged_at });
 }

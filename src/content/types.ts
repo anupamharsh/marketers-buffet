@@ -3,6 +3,7 @@
  * be replaced by the CMS without touching the UI.
  */
 import type { ToolId } from "./tools";
+import type { Fit } from "./for-you";
 
 /** "dots", "grid" and "contours" are the brand patterns. The older names fall back to the dot field. */
 export type Shape = "dots" | "grid" | "contours" | "lines" | "circles" | "waves" | "linecircle";
@@ -44,6 +45,8 @@ export type Post = {
   takeaways: [string, string, string];
   body: Block[];
   seoDescription?: string;
+  /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
+  fit?: Fit;
 };
 
 export type Automation = {
@@ -54,6 +57,8 @@ export type Automation = {
   date: string;
   cover: Cover;
   body: Block[];
+  /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
+  fit?: Fit;
 };
 
 export type AiEdge = {
@@ -65,6 +70,8 @@ export type AiEdge = {
   date: string;
   cover: Cover;
   body: Block[];
+  /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
+  fit?: Fit;
 };
 
 export type Format = "PDF" | "Notion" | "Docs" | "Sheets" | "Canva" | "ZIP";
@@ -83,6 +90,8 @@ export type Template = {
   whoFor: string[];
   /** Object keys in the private "template-files" bucket */
   files: { label: string; key: string }[];
+  /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
+  fit?: Fit;
 };
 
 export type Kind = "blog" | "automations" | "ai-edge" | "templates";

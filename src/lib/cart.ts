@@ -35,6 +35,11 @@ export const cart = {
     const now = readCart();
     if (!now.some((l) => l.kind === line.kind && l.slug === line.slug)) write([...now, line]);
   },
+  /** Adds every given line that isn't in the cart yet (used by "Add all 14 packs"). */
+  addMany(lines: CartLine[]) {
+    const now = readCart();
+    write([...now, ...lines.filter((l) => !now.some((x) => x.kind === l.kind && x.slug === l.slug))].slice(0, 20));
+  },
   remove(line: CartLine) {
     write(readCart().filter((l) => !(l.kind === line.kind && l.slug === line.slug)));
   },

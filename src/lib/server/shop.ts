@@ -3,6 +3,7 @@ import { q } from "./db";
 import { getTemplate } from "./content";
 import { signedDownload } from "./storage";
 import { STICKER_PACKS } from "@/content/stickers";
+import { bundleDiscount } from "@/lib/pricing";
 
 /*
  * What can be bought, and how buyers get their files.
@@ -40,6 +41,17 @@ export async function priceItems(raw: unknown): Promise<OrderItem[] | null> {
     }
   }
   return out.length ? out : null;
+}
+
+/** Subtotal, bundle discount (all 14 sticker packs: 20% off the packs) and total, in paise. */
+export function totals(items: OrderItem[]) {
+  const subtotal = items.reduce((n, i) => n + i.amount, 0);
+  const packs = items.filter((i) => i.kind === "sticker_pack");
+  const discount = bundleDiscount(
+    packs.map((i) => i.slug),
+    packs.reduce((n, i) => n + i.amount, 0),
+  );
+  return { subtotal, discount, total: subtotal - discount };
 }
 
 /** Items in an order. Older template orders have no item rows, only template_slug. */

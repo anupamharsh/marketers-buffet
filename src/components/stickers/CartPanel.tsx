@@ -8,6 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { cart, OPEN_CART, useCart } from "@/lib/cart";
 import { checkout, type DownloadLink } from "@/lib/checkout";
 import { track } from "@/lib/analytics";
+import { STICKER_PACKS } from "@/content/stickers";
+import { BUNDLE_PERCENT, PACK_COUNT, bundleDiscount, rupees } from "@/lib/pricing";
 import { getPack } from "./data";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -50,7 +52,13 @@ export function CartPanel() {
   }, [open, busy]);
 
   const packs = lines.map((l) => getPack(l.slug)).filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const total = packs.reduce((n, p) => n + p.price, 0);
+  const subtotal = packs.reduce((n, p) => n + p.price * 100, 0);
+  const discount = bundleDiscount(
+    packs.map((p) => p.slug),
+    subtotal,
+  );
+  const total = subtotal - discount;
+  const missing = STICKER_PACKS.filter((p) => !lines.some((l) => l.slug === p.slug));
 
   async function pay(e: FormEvent) {
     e.preventDefault();
@@ -140,13 +148,39 @@ export function CartPanel() {
                 </li>
               ))}
             </ul>
-            <Link href="/stickers" onClick={() => setOpen(false)} className="link justify-self-start text-[0.95rem]">
-              Add another pack
-            </Link>
-            <p className="flex items-baseline justify-between border-t-[3px] border-indigo pt-4">
-              <span className="h4">Total</span>
-              <span className="h3">₹{total}</span>
-            </p>
+            {missing.length ? (
+              <div className="grid gap-2">
+                <p className="text-[0.95rem]">
+                  All {PACK_COUNT} packs together are {BUNDLE_PERCENT}% off.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <button type="button" disabled={busy} onClick={() => cart.addMany(missing.map((p) => ({ kind: "sticker_pack", slug: p.slug })))} className="link text-[0.95rem]">
+                    Add the other {missing.length}
+                  </button>
+                  <Link href="/stickers" onClick={() => setOpen(false)} className="link text-[0.95rem]">
+                    Pick one more pack
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+            <div className="grid gap-1 border-t-[3px] border-indigo pt-4">
+              {discount ? (
+                <>
+                  <p className="flex items-baseline justify-between text-[0.95rem]">
+                    <span>{packs.length} packs</span>
+                    <span>{rupees(subtotal)}</span>
+                  </p>
+                  <p className="flex items-baseline justify-between text-[0.95rem] font-extrabold">
+                    <span>All {PACK_COUNT} together: {BUNDLE_PERCENT}% off</span>
+                    <span>−{rupees(discount)}</span>
+                  </p>
+                </>
+              ) : null}
+              <p className="flex items-baseline justify-between">
+                <span className="h4">Total</span>
+                <span className="h3">{rupees(total)}</span>
+              </p>
+            </div>
             {!session ? (
               <label className="grid gap-1.5">
                 <span className="label">Email for your receipt and download</span>
@@ -174,7 +208,7 @@ export function CartPanel() {
               ).
             </p>
             <button type="submit" className="btn btn-main w-full" disabled={busy}>
-              {busy ? "Opening payment…" : `Pay ₹${total}`}
+              {busy ? "Opening payment…" : `Pay ${rupees(total)}`}
             </button>
             {err ? (
               <p role="alert" className="text-[0.95rem] font-bold text-[#b3320b]">

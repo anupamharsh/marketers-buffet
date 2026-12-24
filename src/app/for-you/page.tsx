@@ -1,33 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { getCandidates } from "@/lib/server/for-you";
+import { PlainHeader } from "@/components/layout/PlainHeader";
+import { ForYouApp } from "@/components/for-you/ForYouApp";
 
 export const metadata: Metadata = {
   title: "For you",
-  description: "Five quick questions, then posts and templates picked for your work.",
+  description: "Five quick, optional questions, then the posts, tools and templates that fit your work, each with the reason it was picked.",
   alternates: { canonical: "/for-you" },
-  // The questions and results come in step 3.
-  robots: { index: false },
 };
 
-/** For you: placeholder until the five questions are built (step 3). */
-export default function ForYouPage() {
+// The list of things to pick from (and how popular each one is) refreshes every hour.
+export const revalidate = 3600;
+
+/** For you (designs 11 to 16): lilac, its own small header, the questions or the picks. */
+export default async function ForYouPage() {
+  const candidates = await getCandidates();
   return (
-    <>
-      <SectionHeader
-        section={{ key: "for-you", href: "/for-you", label: "For you", tone: "yellow", character: "buff", title: "Five questions. Then it's all yours.", intro: "" }}
-        intro="Tell Buff what you work on and get the posts and templates that fit. The questions open soon."
-      />
-      <section className="band on-offwhite pad">
-        <div className="shell flex flex-wrap gap-3">
-          <Link href="/blog" className="btn btn-main">
-            Read the blog
+    <div data-own-header>
+      <section className="band on-lilac min-h-[80vh]" aria-label="For you">
+        <PlainHeader>
+          <Link href="/" className="link small">
+            Back to the homepage
           </Link>
-          <Link href="/templates" className="btn btn-second">
-            Browse templates
-          </Link>
-        </div>
+        </PlainHeader>
+        <ForYouApp candidates={candidates} />
       </section>
-    </>
+    </div>
   );
 }

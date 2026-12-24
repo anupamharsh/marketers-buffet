@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { shouldAskAfterSignIn } from "@/lib/for-you-store";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { authConfigured, supabase } from "@/lib/supabase-browser";
@@ -15,7 +16,7 @@ function safeNext(v: string | null) {
 export function SignIn() {
   const id = useId();
   const router = useRouter();
-  const { session, ready } = useAuth();
+  const { session, ready, api } = useAuth();
   const [next, setNext] = useState("/account");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -31,9 +32,20 @@ export function SignIn() {
     if (e) setErr(e.slice(0, 200));
   }, []);
 
+  // Once after sign up (For you, HANDOFF.md): if this person was never asked and has
+  // no answers, show the questions instead of the account page. A specific `next`
+  // (a pack, a template, checkout) always wins.
   useEffect(() => {
-    if (ready && session) router.replace(next);
-  }, [ready, session, next, router]);
+    if (!ready || !session) return;
+    let live = true;
+    (async () => {
+      const ask = next === "/account" && (await shouldAskAfterSignIn(session.user.id, api));
+      if (live) router.replace(ask ? "/for-you" : next);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [ready, session, next, router, api]);
 
   if (!authConfigured()) {
     return <p className="rounded-[22px] border-[3px] border-indigo bg-white p-5">Sign-in isn&apos;t switched on yet. Check back soon.</p>;

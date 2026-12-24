@@ -3,7 +3,7 @@ import { q } from "@/lib/server/db";
 import { guard, isEmail, readJson, error } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
 import { createOrder } from "@/lib/server/razorpay";
-import { priceItems } from "@/lib/server/shop";
+import { priceItems, totals } from "@/lib/server/shop";
 
 /**
  * Step 1 of a purchase: price the cart on the server and create the gateway order.
@@ -22,17 +22,17 @@ export async function POST(req: Request) {
   const blocked = await guard(req, "checkout", b.token);
   if (blocked) return blocked;
 
-  const amount = items.reduce((n, i) => n + i.amount, 0);
+  const { total: amount, discount } = totals(items);
   const first = items[0];
-  const order = await createOrder(amount, `${first.slug}-${Date.now()}`, { items: items.map((i) => `${i.kind}:${i.slug}`).join(",").slice(0, 250) });
+  const order = await createOrder(amount, `${first.slug}-${Date.now()}`, { items: items.map((i) => `${i.kind}:${i.slug}`).join(",").slice(0, 250), discount: String(discount) });
   const single = items.length === 1 && first.kind === "template" ? first.slug : null;
   const rows = await q<{ id: string }>(
-    `insert into mb.orders (razorpay_order_id, template_slug, amount, currency, email, user_id) values ($1,$2,$3,'INR',$4,$5) returning id`,
-    [order.id, single, amount, email, user?.id ?? null],
+    `insert into mb.orders (razorpay_order_id, template_slug, amount, discount, currency, email, user_id) values ($1,$2,$3,$4,'INR',$5,$6) returning id`,
+    [order.id, single, amount, discount, email, user?.id ?? null],
   );
   for (const i of items) {
     await q("insert into mb.order_items (order_id, kind, slug, name, amount) values ($1,$2,$3,$4,$5)", [rows[0].id, i.kind, i.slug, i.name, i.amount]);
   }
-  const name = items.length === 1 ? first.name : `${items.length} items`;
+  const name = discount ? `All ${items.length} sticker packs` : items.length === 1 ? first.name : `${items.length} items`;
   return NextResponse.json({ ok: true, orderId: order.id, amount, currency: "INR", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, email, name });
 }

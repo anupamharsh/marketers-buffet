@@ -1,5 +1,6 @@
 import "server-only";
 import { TOOLS, type ToolId } from "@/content/tools";
+import { cleanFit } from "@/content/for-you";
 import { AI_TAGS, BLOG_TAGS, type AiEdge, type Automation, type Block, type Cover, type Format, type Kind, type Post, type Shape, type Template } from "@/content/types";
 
 /*
@@ -182,6 +183,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         featured: o.featured === true || undefined,
         takeaways: [t[0] ?? "", t[1] ?? "", t[2] ?? ""],
         body: blocks(o.body),
+        fit: cleanFit(o.fit),
         seoDescription: str(o.seoDescription, 300) || undefined,
       };
     }
@@ -194,6 +196,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         date: date(o.date),
         cover: cover(o.cover),
         body: blocks(o.body),
+        fit: cleanFit(o.fit),
       };
     case "ai-edge": {
       const tag = AI_TAGS.includes(o.tag as (typeof AI_TAGS)[number]) ? (o.tag as AiEdge["tag"]) : AI_TAGS[0];
@@ -206,6 +209,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         date: date(o.date),
         cover: cover(o.cover),
         body: blocks(o.body),
+        fit: cleanFit(o.fit),
       };
     }
     case "templates": {
@@ -232,6 +236,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         inside: lines(o.inside, 12, 200),
         whoFor: lines(o.whoFor, 8, 200),
         files,
+        fit: cleanFit(o.fit),
       };
     }
   }

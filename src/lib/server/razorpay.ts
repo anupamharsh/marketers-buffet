@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { q } from "./db";
 import { sendEmail } from "./brevo";
 import { itemsOfOrder } from "./shop";
+import { BUNDLE_PERCENT, rupees } from "@/lib/pricing";
 
 const auth = () => "Basic " + Buffer.from(`${process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
 
@@ -42,10 +43,10 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
  * both arrive) and emails the buyer once a sender is configured.
  */
 export async function markPaid(orderId: string, paymentId: string) {
-  const rows = await q<{ template_slug: string | null; email: string | null; emailed: boolean; amount: number }>(
+  const rows = await q<{ template_slug: string | null; email: string | null; emailed: boolean; amount: number; discount: number }>(
     `update mb.orders set status = 'paid', razorpay_payment_id = $2, paid_at = coalesce(paid_at, now())
      where razorpay_order_id = $1 and status in ('created','failed','paid')
-     returning template_slug, email, emailed, amount`,
+     returning template_slug, email, emailed, amount, discount`,
     [orderId, paymentId],
   );
   const o = rows[0];
@@ -53,14 +54,15 @@ export async function markPaid(orderId: string, paymentId: string) {
     const items = await itemsOfOrder(orderId);
     const site = process.env.NEXT_PUBLIC_SITE_URL || "";
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    const list = items.map((i) => `<li>${esc(i.name)}: ₹${i.amount / 100}</li>`).join("");
+    const list = items.map((i) => `<li>${esc(i.name)}: ${rupees(i.amount)}</li>`).join("");
     const subject = items.length === 1 ? `Your download: ${items[0].name}` : `Your downloads: ${items.length} items`;
     const sent = await sendEmail(
       o.email,
       subject,
       `<p>Thanks for your order.</p>
        <ul>${list}</ul>
-       <p>Total paid: ₹${o.amount / 100}.</p>
+       ${o.discount ? `<p>All ${items.length} packs together: ${BUNDLE_PERCENT}% off (−${rupees(o.discount)}).</p>` : ""}
+       <p>Total paid: ${rupees(o.amount)}.</p>
        <p>Download any time from your account: <a href="${site}/account?tab=purchases">${site}/account</a> (sign in with this email). Each link you get there works for 30 minutes, and you can get a fresh one whenever you need it.</p>
        <p>Receipt: order ${orderId}, payment ${paymentId}. Business: Marketers Buffet.</p>
        <p>These are digital downloads, so there are no refunds once downloaded. If a file is broken, reply to this email and we'll fix it.</p>`,

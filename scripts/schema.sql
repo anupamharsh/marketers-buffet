@@ -171,6 +171,28 @@ create table if not exists mb.order_items (
 );
 create index if not exists order_items_order_idx on mb.order_items (order_id);
 create index if not exists order_items_slug_idx on mb.order_items (kind, slug);
+-- For you (step 3).
+-- Anonymous read counts per day, for "most read in the last 28 days". No user, IP or cookie stored.
+create table if not exists mb.reads (
+  day date not null default current_date,
+  kind text not null,
+  slug text not null,
+  n integer not null default 1,
+  primary key (day, kind, slug)
+);
+-- Answers in groups for the dashboard ("For you answers in groups"): counts only, never the free text.
+create table if not exists mb.for_you_counts (
+  day date not null default current_date,
+  question text not null,
+  answer text not null,
+  n integer not null default 1,
+  primary key (day, question, answer)
+);
+-- Signed-in answers live on the profile. for_you_asked: the one prompt after sign up was shown.
+alter table mb.profiles add column if not exists for_you jsonb;
+alter table mb.profiles add column if not exists for_you_asked boolean not null default false;
+-- Bundle discount on the order (paise). orders.amount is what was charged, after the discount.
+alter table mb.orders add column if not exists discount integer not null default 0;
 
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;

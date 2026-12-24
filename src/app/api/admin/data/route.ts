@@ -32,7 +32,7 @@ export async function GET(req: Request) {
 
   const queries: Record<string, string> = {
     subscribers: "select email, source, unsubscribed, brevo_synced, created_at from mb.subscribers order by created_at desc limit 5000",
-    orders: "select o.razorpay_order_id as order_id, coalesce((select string_agg(i.name, ', ' order by i.id) from mb.order_items i where i.order_id = o.id), o.template_slug) as items, o.amount / 100 as rupees, o.email, o.status, o.created_at, o.paid_at from mb.orders o order by o.created_at desc limit 2000",
+    orders: "select o.razorpay_order_id as order_id, coalesce((select string_agg(i.name, ', ' order by i.id) from mb.order_items i where i.order_id = o.id), o.template_slug) as items, o.amount / 100.0 as rupees, o.discount / 100.0 as discount, o.email, o.status, o.created_at, o.paid_at from mb.orders o order by o.created_at desc limit 2000",
     calls: "select title, name, email, start_at, status from mb.calls order by start_at desc nulls last limit 1000",
   };
   if (what && what in queries) {

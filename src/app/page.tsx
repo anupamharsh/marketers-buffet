@@ -1,5 +1,6 @@
 import { Banner } from "@/components/home/Banner";
 import { AboutSection, AiSection, AutomationsSection, BlogSection, MasterclassSection, NewsletterAndCall, TemplatesSection, type HomeData } from "@/components/home/Sections";
+import { getFits } from "@/lib/server/for-you";
 import { StickerFooter } from "@/components/stickers/StickerFooter";
 import { getAiEdgeList, getAutomations, getCopy, getPosts, getTemplates, photosFrom, siteFrom } from "@/lib/server/content";
 
@@ -10,7 +11,8 @@ export const revalidate = 300;
    Templates, Masterclasses, Newsletter + Book a call, About, then the sticker footer (design 06). */
 export default async function Home() {
   const [copy, posts, automations, aiEdge, templates] = await Promise.all([getCopy(), getPosts(), getAutomations(), getAiEdgeList(), getTemplates()]);
-  const d: HomeData = { copy, site: siteFrom(copy), photos: photosFrom(copy), posts, automations, aiEdge, templates };
+  const fits = await getFits([...posts.map((p) => `blog:${p.slug}`), ...templates.map((t) => `templates:${t.slug}`)]);
+  const d: HomeData = { copy, site: siteFrom(copy), photos: photosFrom(copy), posts, automations, aiEdge, templates, fits };
   return (
     <>
       <Banner title1={copy["home.hero.title1"]} title2={copy["home.hero.title2"]} line={copy["home.hero.line"]} />

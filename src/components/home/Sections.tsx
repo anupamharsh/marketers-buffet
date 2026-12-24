@@ -7,9 +7,11 @@ import { Character } from "@/components/brand/Character";
 import { Tail } from "@/components/ui/Tail";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { AiEdgeRow, AutomationRows, PostCard, TemplateCard } from "@/components/cards";
+import { PicksOrder } from "@/components/for-you/PicksOrder";
+import type { Fit } from "@/content/for-you";
 
 /** Everything the homepage shows, loaded once by the page (database first, starter content as fallback). */
-export type HomeData = { copy: CopyMap; site: SiteInfo; photos: Photo[]; posts: Post[]; automations: Automation[]; aiEdge: AiEdge[]; templates: Template[] };
+export type HomeData = { copy: CopyMap; site: SiteInfo; photos: Photo[]; posts: Post[]; automations: Automation[]; aiEdge: AiEdge[]; templates: Template[]; fits: Record<string, { fit: Fit; words: string; popular: number }> };
 
 /* Section by section, in the order of design 01. Each section: one flat colour,
    5px indigo line below, one character, a dry one-line intro. */
@@ -39,11 +41,13 @@ export function BlogSection({ d }: { d: HomeData }) {
           </div>
         </div>
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
-          {d.posts.slice(0, 3).map((p, i) => (
-            <li key={p.slug}>
-              <PostCard p={p} i={i} />
-            </li>
-          ))}
+          <PicksOrder keys={d.posts.map((p) => `blog:${p.slug}`)} fits={d.fits} show={3}>
+            {d.posts.map((p, i) => (
+              <li key={p.slug}>
+                <PostCard p={p} i={i} />
+              </li>
+            ))}
+          </PicksOrder>
         </ul>
       </div>
       <Tail tone="lilac" />
@@ -131,11 +135,13 @@ export function TemplatesSection({ d }: { d: HomeData }) {
           </div>
         </div>
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
-          {d.templates.slice(0, 3).map((t, i) => (
+          <PicksOrder keys={d.templates.map((t) => `templates:${t.slug}`)} fits={d.fits} show={3}>
+            {d.templates.map((t, i) => (
             <li key={t.slug}>
               <TemplateCard t={t} i={i} />
             </li>
-          ))}
+            ))}
+          </PicksOrder>
         </ul>
         <div className="mt-6 text-right">
           <Link href="/templates" className="link">

@@ -12,6 +12,7 @@ import { Comments } from "@/components/article/Comments";
 import { TrackView } from "@/components/article/TrackView";
 import { Related, pickRelated } from "@/components/article/Related";
 import { EndBand } from "@/components/article/EndBand";
+import { getFits } from "@/lib/server/for-you";
 import { PostCard, dateLine } from "@/components/cards";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -41,7 +42,9 @@ export default async function PostPage({ params }: Props) {
   if (!p) notFound();
   const title = plain(p.title);
   const toc = headingsOf(p.body);
-  const related = pickRelated(all, p, (x) => x.tag === p.tag);
+  // A pool of 6; the reader's For you answers (if any) choose the best 3.
+  const related = pickRelated(all, p, (x) => x.tag === p.tag, 6);
+  const fits = await getFits(related.map((r) => `blog:${r.slug}`));
   return (
     <>
       <TrackView kind="blog" slug={p.slug} title={title} />
@@ -96,7 +99,7 @@ export default async function PostPage({ params }: Props) {
           </div>
         </div>
       </article>
-      <Related title="Read next" tone="lilac">
+      <Related title="Read next" tone="lilac" order={{ keys: related.map((r) => `blog:${r.slug}`), fits }}>
         {related.map((r, i) => (
           <PostCard key={r.slug} p={r} i={i} meta />
         ))}

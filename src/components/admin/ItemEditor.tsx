@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TOOLS } from "@/content/tools";
 import { AI_TAGS, BLOG_TAGS, type Kind } from "@/content/types";
 import { KIND_PATH } from "@/content";
+import { GOALS, STAGES, STARTER_FIT, TOPICS } from "@/content/for-you";
 import { Blocks } from "@/components/article/Blocks";
 import { FaceArt } from "@/components/ui/FaceArt";
 import { toast } from "@/components/ui/Toaster";
@@ -121,7 +122,7 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
     loaded.current = true;
     call(`/api/admin/content?kind=${kind}&slug=${encodeURIComponent(target)}`)
       .then((d) => {
-        setData({ ...fresh(kind), ...d.data });
+        setData({ ...fresh(kind), ...d.data, fit: d.data?.fit ?? STARTER_FIT[`${kind}:${target}`] });
         if (initial) {
           setStatus(d.status);
           setPublishAt(toLocal(d.publishAt));
@@ -439,6 +440,23 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
         </Panel>
       ) : null}
 
+      <Panel title="For you">
+        <p className="mb-4 text-sm text-indigo/65">Decides who sees this first on the For you page, the homepage cards and the related posts. Everything is optional.</p>
+        <div className="grid grid-cols-1 gap-4">
+          <Field label="What it's about" group>
+            <Chips options={TOPICS.map((t) => ({ value: t.id, label: t.label }))} value={data.fit?.topics || []} onChange={(topics) => set({ fit: { ...(data.fit || {}), topics } })} />
+          </Field>
+          <Field label="Helps people who want to" group>
+            <Chips options={GOALS.map((g) => ({ value: g.id, label: g.label }))} value={data.fit?.goals || []} onChange={(goals) => set({ fit: { ...(data.fit || {}), goals } })} />
+          </Field>
+          <Field label="Good for" group>
+            <Chips options={STAGES.map((x) => ({ value: x.id, label: x.label }))} value={data.fit?.who || []} onChange={(who) => set({ fit: { ...(data.fit || {}), who } })} />
+          </Field>
+          <Field label="Minutes needed" hint={kind === "blog" ? "Leave empty to use the read time." : "How long it takes to read and use."} className="max-w-xs">
+            <TextInput type="number" min={1} max={600} inputMode="numeric" value={data.fit?.minutes ? String(data.fit.minutes) : ""} onChange={(v) => set({ fit: { ...(data.fit || {}), minutes: v ? Number(v) : undefined } })} />
+          </Field>
+        </div>
+      </Panel>
       <Panel title="Publishing">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Status">

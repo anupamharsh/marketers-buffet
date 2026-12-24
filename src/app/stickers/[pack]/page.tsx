@@ -1,9 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { STICKER_PACKS } from "@/content/stickers";
 import { ShopHeader } from "@/components/stickers/ShopHeader";
 import { BuyPack } from "@/components/stickers/BuyPack";
+import { TrackView } from "@/components/article/TrackView";
+import { BUNDLE, BUNDLE_PERCENT, PACK_COUNT, rupees } from "@/lib/pricing";
 import { getPack, mm, packTone, TILE_TONES } from "@/components/stickers/data";
 
 type Props = { params: Promise<{ pack: string }> };
@@ -50,6 +53,7 @@ export default async function PackPage({ params }: Props) {
   const hiddenTone = tone === "lilac" ? "mint" : "lilac";
   return (
     <div data-own-header>
+      <TrackView kind="stickers" slug={p.slug} title={p.name} />
       <section className={`band on-${tone}`} aria-labelledby="pack-title">
         <ShopHeader back={{ href: "/stickers", label: "All sticker packs" }} />
         <div className="shell grid items-center gap-10 pb-14 pt-6 md:grid-cols-2 md:gap-12 md:pb-16">
@@ -70,6 +74,13 @@ export default async function PackPage({ params }: Props) {
               <BuyPack slug={p.slug} name={p.name} price={p.price} />
             </div>
             <p className="mt-5 max-w-[420px] text-[0.95rem]">14 stickers, as a digital download. No refunds once downloaded. Print them at home or at any print shop.</p>
+            <p className="mt-3 max-w-[420px] text-[0.95rem] font-bold">
+              Or{" "}
+              <Link href="/stickers#bundle" className="link">
+                get all {PACK_COUNT} packs for {rupees(BUNDLE.price)}
+              </Link>
+              , {BUNDLE_PERCENT}% off.
+            </p>
           </div>
         </div>
       </section>
