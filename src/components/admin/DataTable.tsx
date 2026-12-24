@@ -21,7 +21,7 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
     hint: "Paid and attempted purchases from Razorpay.",
     cols: [
       { key: "created_at", label: "Date", render: (v) => (v ? formatDate(String(v)) : "") },
-      { key: "template_slug", label: "Template" },
+      { key: "items", label: "Items" },
       { key: "email", label: "Buyer" },
       { key: "rupees", label: "Amount", render: (v) => `₹${Number(v).toLocaleString("en-IN")}` },
       { key: "status", label: "Status" },

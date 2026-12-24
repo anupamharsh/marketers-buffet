@@ -13,7 +13,7 @@ type Me = {
   user: { email: string | null };
   profile: { name: string; position: string; company: string; newsletter: boolean };
   bookmarks: { kind: Kind; slug: string; created_at: string }[];
-  purchases: { template_slug: string; amount: number; paid_at: string; razorpay_order_id: string }[];
+  purchases: { kind: "template" | "sticker_pack"; slug: string; name: string | null; amount: number; paid_at: string; razorpay_order_id: string }[];
   downloads: { template_slug: string; created_at: string }[];
   views: { kind: Kind; slug: string; viewed_at: string }[];
   calls: { uid: string; title: string | null; start_at: string | null; end_at: string | null; status: string }[];
@@ -74,8 +74,8 @@ export function Account() {
     window.history.replaceState(null, "", `/account?tab=${t}`);
   };
 
-  async function redownload(slug: string) {
-    const r = await api("/api/me/download", { method: "POST", body: JSON.stringify({ slug }) });
+  async function redownload(slug: string, kind: "template" | "sticker_pack" = "template") {
+    const r = await api("/api/me/download", { method: "POST", body: JSON.stringify({ slug, kind }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.links?.length) return toast(d.message || "Couldn't get the file. Try again.");
     window.location.assign(d.links[0].url);
@@ -128,18 +128,19 @@ export function Account() {
           me.purchases.length ? (
             <ul className="grid gap-3">
               {me.purchases.map((p) => {
-                const t = me.templates[p.template_slug];
+                const pack = p.kind === "sticker_pack";
+                const name = p.name ?? me.templates[p.slug]?.name ?? p.slug;
                 return (
-                  <Row key={p.razorpay_order_id}>
+                  <Row key={`${p.razorpay_order_id}-${p.kind}-${p.slug}`}>
                     <span className="min-w-0 flex-1">
-                      <Link href={`/templates/${p.template_slug}`} className="link font-semibold">
-                        {t?.name ?? p.template_slug}
+                      <Link href={pack ? `/stickers/${p.slug}` : `/templates/${p.slug}`} className="link font-semibold">
+                        {name}
                       </Link>
                       <span className="block text-sm">
                         {formatPrice(p.amount / 100)} · {p.paid_at ? formatDate(p.paid_at) : ""} · Order {p.razorpay_order_id}
                       </span>
                     </span>
-                    <button type="button" className="btn btn-main btn-sm" onClick={() => redownload(p.template_slug)}>
+                    <button type="button" className="btn btn-main btn-sm" onClick={() => redownload(p.slug, p.kind)}>
                       Download
                     </button>
                   </Row>
@@ -148,7 +149,7 @@ export function Account() {
             </ul>
           ) : (
             <Empty>
-              No purchases yet. <Link href="/templates" className="link">Browse templates</Link>.
+              No purchases yet. Browse <Link href="/templates" className="link">templates</Link> or <Link href="/stickers" className="link">sticker packs</Link>.
             </Empty>
           )
         ) : tab === "downloads" ? (

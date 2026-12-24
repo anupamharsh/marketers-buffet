@@ -73,7 +73,7 @@ export default async function PostPage({ params }: Props) {
               {p.takeaways.some(Boolean) ? (
                 <aside aria-labelledby="takeaways" className="mt-8 max-w-[680px] rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:p-6">
                   <h2 id="takeaways" className="label">
-                    In short
+                    Key takeaways
                   </h2>
                   <ol className="mt-3 grid gap-2.5">
                     {p.takeaways.filter(Boolean).map((t, i) => (

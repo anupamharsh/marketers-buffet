@@ -1,12 +1,13 @@
 import { Banner } from "@/components/home/Banner";
-import { AboutSection, AiSection, AutomationsSection, BlogSection, FooterIntro, MasterclassSection, NewsletterAndCall, TemplatesSection, type HomeData } from "@/components/home/Sections";
+import { AboutSection, AiSection, AutomationsSection, BlogSection, MasterclassSection, NewsletterAndCall, TemplatesSection, type HomeData } from "@/components/home/Sections";
+import { StickerFooter } from "@/components/stickers/StickerFooter";
 import { getAiEdgeList, getAutomations, getCopy, getPosts, getTemplates, photosFrom, siteFrom } from "@/lib/server/content";
 
 // Rebuilt at least every 5 minutes, and straight away when something is saved in the admin dashboard.
 export const revalidate = 300;
 
 /* Homepage, in the order of design 01: Banner, Blog, Automations, AI in Marketing,
-   Templates, Masterclasses, Newsletter + Book a call, About, then the footer. */
+   Templates, Masterclasses, Newsletter + Book a call, About, then the sticker footer (design 06). */
 export default async function Home() {
   const [copy, posts, automations, aiEdge, templates] = await Promise.all([getCopy(), getPosts(), getAutomations(), getAiEdgeList(), getTemplates()]);
   const d: HomeData = { copy, site: siteFrom(copy), photos: photosFrom(copy), posts, automations, aiEdge, templates };
@@ -20,7 +21,7 @@ export default async function Home() {
       <MasterclassSection d={d} />
       <NewsletterAndCall d={d} />
       <AboutSection d={d} />
-      <FooterIntro d={d} />
+      <StickerFooter title={copy["home.footer.title"]} text={copy["home.footer.text"]} />
     </>
   );
 }

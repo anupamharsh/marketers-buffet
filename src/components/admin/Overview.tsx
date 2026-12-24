@@ -76,7 +76,7 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
           <ul className="grid grid-cols-1 gap-2 text-sm">
             {(d.recent as Item[]).map((o) => (
               <li key={o.order_id} className="flex flex-wrap justify-between gap-2 border-b border-indigo/12 pb-2 last:border-0">
-                <span className="">{o.template_slug}</span>
+                <span className="">{o.items}</span>
                 <span className="text-indigo/65">
                   ₹{Number(o.rupees).toLocaleString("en-IN")} · {o.email} · {o.paid_at ? formatDate(o.paid_at) : ""}
                 </span>

@@ -240,70 +240,74 @@
     font-size: 1rem;
     border-radius: 22px;
   }
+  /* Button colours come from the nearest section colour (the --main-* and --second-*
+     variables set by .on-* below), so a card inside a section follows its own background.
+     Never blue on yellow, never blue on orange. */
   .btn-second {
-    background: #ffffff;
+    background: var(--second-bg, #ffffff);
     color: #1a0b4b;
   }
-  /* Main button by background. Never blue on yellow, never blue on orange. */
   .btn-main {
-    background: #2b4bea;
-    color: #ffffff;
-  }
-  .on-yellow .btn-main {
-    background: #ff9ad5;
-    color: #1a0b4b;
-  }
-  .on-pink .btn-main,
-  .on-blue .btn-main,
-  .on-indigo .btn-main {
-    background: #ffc72c;
-    color: #1a0b4b;
-  }
-  .on-lilac .btn-main,
-  .on-mint .btn-main,
-  .on-white .btn-main,
-  .on-offwhite .btn-main {
-    background: #2b4bea;
-    color: #ffffff;
-  }
-  /* On white and off-white, the second button is pink */
-  .on-white .btn-second,
-  .on-offwhite .btn-second {
-    background: #ff9ad5;
+    background: var(--main-bg, #2b4bea);
+    color: var(--main-fg, #ffffff);
   }
 
   /* Section colour helpers set the background and the button rules together */
   .on-yellow {
     background: #ffc72c;
     color: #1a0b4b;
+    --main-bg: #ff9ad5;
+    --main-fg: #1a0b4b;
+    --second-bg: #ffffff;
   }
   .on-pink {
     background: #ff9ad5;
     color: #1a0b4b;
+    --main-bg: #ffc72c;
+    --main-fg: #1a0b4b;
+    --second-bg: #ffffff;
   }
   .on-lilac {
     background: #d9c8ff;
     color: #1a0b4b;
+    --main-bg: #2b4bea;
+    --main-fg: #ffffff;
+    --second-bg: #ffffff;
   }
   .on-mint {
     background: #9fe8c0;
     color: #1a0b4b;
+    --main-bg: #2b4bea;
+    --main-fg: #ffffff;
+    --second-bg: #ffffff;
   }
   .on-blue {
     background: #2b4bea;
     color: #ffffff;
+    --main-bg: #ffc72c;
+    --main-fg: #1a0b4b;
+    --second-bg: #ffffff;
   }
   .on-indigo {
     background: #1a0b4b;
     color: #ffffff;
+    --main-bg: #ffc72c;
+    --main-fg: #1a0b4b;
+    --second-bg: #ffffff;
   }
   .on-offwhite {
     background: #f7f5f0;
     color: #1a0b4b;
+    --main-bg: #2b4bea;
+    --main-fg: #ffffff;
+    --second-bg: #ff9ad5;
   }
   .on-white {
     background: #ffffff;
     color: #1a0b4b;
+    --main-bg: #2b4bea;
+    --main-fg: #ffffff;
+    --second-bg: #ff9ad5;
   }
 
   /* Inputs: white, no outline, fully round */

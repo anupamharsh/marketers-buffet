@@ -1,9 +1,8 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { q } from "./db";
-import { signedDownload } from "./storage";
 import { sendEmail } from "./brevo";
-import { getTemplate } from "./content";
+import { itemsOfOrder } from "./shop";
 
 const auth = () => "Basic " + Buffer.from(`${process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
 
@@ -38,35 +37,33 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
   return safeEqualHex(expected, signature);
 }
 
-/** Signed links for every file in a template. */
-export async function templateLinks(slug: string) {
-  const t = await getTemplate(slug);
-  if (!t) return [];
-  return Promise.all(t.files.map(async (f) => ({ label: f.label, url: await signedDownload(f.key, f.key.split("/").pop() || "download", 60 * 30) })));
-}
-
 /**
  * Marks an order paid (idempotent: the checkout callback and the webhook can
  * both arrive) and emails the buyer once a sender is configured.
  */
 export async function markPaid(orderId: string, paymentId: string) {
-  const rows = await q<{ template_slug: string; email: string | null; emailed: boolean }>(
+  const rows = await q<{ template_slug: string | null; email: string | null; emailed: boolean; amount: number }>(
     `update mb.orders set status = 'paid', razorpay_payment_id = $2, paid_at = coalesce(paid_at, now())
      where razorpay_order_id = $1 and status in ('created','failed','paid')
-     returning template_slug, email, emailed`,
+     returning template_slug, email, emailed, amount`,
     [orderId, paymentId],
   );
   const o = rows[0];
   if (o && o.email && !o.emailed) {
-    const t = await getTemplate(o.template_slug);
+    const items = await itemsOfOrder(orderId);
     const site = process.env.NEXT_PUBLIC_SITE_URL || "";
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const list = items.map((i) => `<li>${esc(i.name)}: ₹${i.amount / 100}</li>`).join("");
+    const subject = items.length === 1 ? `Your download: ${items[0].name}` : `Your downloads: ${items.length} items`;
     const sent = await sendEmail(
       o.email,
-      `Your download: ${t?.name ?? "template"}`,
-      `<p>Thanks for buying <strong>${t?.name ?? "the template"}</strong>.</p>
-       <p>Download it any time from your account: <a href="${site}/account?tab=purchases">${site}/account</a> (sign in with this email).</p>
+      subject,
+      `<p>Thanks for your order.</p>
+       <ul>${list}</ul>
+       <p>Total paid: ₹${o.amount / 100}.</p>
+       <p>Download any time from your account: <a href="${site}/account?tab=purchases">${site}/account</a> (sign in with this email). Each link you get there works for 30 minutes, and you can get a fresh one whenever you need it.</p>
        <p>Receipt: order ${orderId}, payment ${paymentId}. Business: Marketers Buffet.</p>
-       <p>No refunds on digital downloads. If a file is broken, reply to this email and we'll fix it.</p>`,
+       <p>These are digital downloads, so there are no refunds once downloaded. If a file is broken, reply to this email and we'll fix it.</p>`,
     );
     if (sent) await q("update mb.orders set emailed = true where razorpay_order_id = $1", [orderId]);
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readJson, error } from "@/lib/server/security";
-import { markPaid, templateLinks, verifyPaymentSignature } from "@/lib/server/razorpay";
+import { markPaid, verifyPaymentSignature } from "@/lib/server/razorpay";
+import { itemsOfOrder, linksFor } from "@/lib/server/shop";
 
 /** Step 2: the browser reports success; we verify the signature before unlocking files. */
 export async function POST(req: Request) {
@@ -13,5 +14,5 @@ export async function POST(req: Request) {
   }
   const order = await markPaid(orderId, paymentId);
   if (!order) return error(404, "not_found", "Order not found.");
-  return NextResponse.json({ ok: true, links: await templateLinks(order.template_slug) });
+  return NextResponse.json({ ok: true, links: await linksFor(await itemsOfOrder(orderId)) });
 }

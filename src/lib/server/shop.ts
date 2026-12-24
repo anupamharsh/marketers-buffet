@@ -1,0 +1,83 @@
+import "server-only";
+import { q } from "./db";
+import { getTemplate } from "./content";
+import { signedDownload } from "./storage";
+import { STICKER_PACKS } from "@/content/stickers";
+
+/*
+ * What can be bought, and how buyers get their files.
+ * Prices always come from here (the server), never from the browser.
+ * Payment-gateway code stays in razorpay.ts, so swapping the gateway later
+ * doesn't touch this file.
+ */
+export type ItemKind = "template" | "sticker_pack";
+export type CartItem = { kind: ItemKind; slug: string };
+export type OrderItem = CartItem & { name: string; amount: number /* paise */ };
+
+export const MAX_ITEMS = 20;
+
+/** The private storage key of a sticker pack zip (uploaded by scripts/stickers-upload.mjs). */
+const packKey = (slug: string) => `sticker-packs/${slug}.zip`;
+
+/** Checks a cart from the browser and prices it. Unknown or free items are rejected; repeats are merged. */
+export async function priceItems(raw: unknown): Promise<OrderItem[] | null> {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_ITEMS) return null;
+  const seen = new Set<string>();
+  const out: OrderItem[] = [];
+  for (const r of raw as Record<string, unknown>[]) {
+    const kind = r?.kind;
+    const slug = typeof r?.slug === "string" ? r.slug : "";
+    if ((kind !== "template" && kind !== "sticker_pack") || !slug || seen.has(`${kind}:${slug}`)) continue;
+    seen.add(`${kind}:${slug}`);
+    if (kind === "sticker_pack") {
+      const p = STICKER_PACKS.find((x) => x.slug === slug);
+      if (!p) return null;
+      out.push({ kind, slug, name: `${p.name} sticker pack`, amount: p.price * 100 });
+    } else {
+      const t = await getTemplate(slug);
+      if (!t || t.price === null) return null;
+      out.push({ kind, slug, name: t.name, amount: t.price * 100 });
+    }
+  }
+  return out.length ? out : null;
+}
+
+/** Items in an order. Older template orders have no item rows, only template_slug. */
+export async function itemsOfOrder(orderId: string): Promise<OrderItem[]> {
+  const rows = await q<{ kind: ItemKind; slug: string; name: string; amount: number }>(
+    `select i.kind, i.slug, i.name, i.amount from mb.order_items i join mb.orders o on o.id = i.order_id where o.razorpay_order_id = $1 order by i.id`,
+    [orderId],
+  );
+  if (rows.length) return rows;
+  const old = await q<{ template_slug: string | null; amount: number }>("select template_slug, amount from mb.orders where razorpay_order_id = $1", [orderId]);
+  const t = old[0]?.template_slug ? await getTemplate(old[0].template_slug) : undefined;
+  return t ? [{ kind: "template", slug: t.slug, name: t.name, amount: old[0].amount }] : [];
+}
+
+/** Fresh signed download links (30 minutes) for the given items. */
+export async function linksFor(items: CartItem[]) {
+  const out: { label: string; url: string }[] = [];
+  for (const i of items) {
+    if (i.kind === "sticker_pack") {
+      const p = STICKER_PACKS.find((x) => x.slug === i.slug);
+      if (p) out.push({ label: `${p.name} sticker pack (zip)`, url: await signedDownload(packKey(p.slug), `marketers-buffet-${p.slug}-stickers.zip`, 60 * 30) });
+    } else {
+      const t = await getTemplate(i.slug);
+      if (t) for (const f of t.files) out.push({ label: f.label, url: await signedDownload(f.key, f.key.split("/").pop() || "download", 60 * 30) });
+    }
+  }
+  return out;
+}
+
+/** True when this person has a paid order containing the item (by account or by the email they paid with). */
+export async function owns(item: CartItem, user: { id: string; email: string | null }) {
+  const rows = await q(
+    `select 1 from mb.orders o
+     where o.status = 'paid' and (o.user_id = $3 or lower(o.email) = lower($4))
+       and (exists (select 1 from mb.order_items i where i.order_id = o.id and i.kind = $1 and i.slug = $2)
+            or ($1 = 'template' and o.template_slug = $2))
+     limit 1`,
+    [item.kind, item.slug, user.id, user.email ?? ""],
+  );
+  return rows.length > 0;
+}

@@ -3,27 +3,36 @@ import { q } from "@/lib/server/db";
 import { guard, isEmail, readJson, error } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
 import { createOrder } from "@/lib/server/razorpay";
-import { getTemplate } from "@/lib/server/content";
+import { priceItems } from "@/lib/server/shop";
 
-/** Step 1 of a purchase: create the Razorpay order on the server. */
+/**
+ * Step 1 of a purchase: price the cart on the server and create the gateway order.
+ * Body: { items: [{ kind: "template" | "sticker_pack", slug }], email?, token }
+ * (the older { slug } body for a single template still works).
+ */
 export async function POST(req: Request) {
-  const b = await readJson<{ slug?: unknown; email?: unknown; token?: unknown }>(req);
-  const t = typeof b?.slug === "string" ? await getTemplate(b.slug) : undefined;
-  if (!b || !t || t.price === null) return error(404, "not_found", "That template isn't for sale.");
+  const b = await readJson<{ items?: unknown; slug?: unknown; email?: unknown; token?: unknown }>(req);
+  if (!b) return error(400, "invalid", "Bad request");
+  const items = await priceItems(Array.isArray(b.items) ? b.items : typeof b.slug === "string" ? [{ kind: "template", slug: b.slug }] : null);
+  if (!items) return error(404, "not_found", "Something in your cart isn't for sale any more. Refresh and try again.");
   if (!process.env.RAZORPAY_KEY_SECRET) return error(503, "not_configured", "Payments aren't switched on yet.");
-
   const user = await getUser(req);
   const email = user?.email ?? (isEmail(b.email) ? b.email.trim().toLowerCase() : null);
   if (!email) return error(422, "invalid_email", "Add your email so we can send your receipt and download.");
-
   const blocked = await guard(req, "checkout", b.token);
   if (blocked) return blocked;
 
-  const amount = t.price * 100;
-  const order = await createOrder(amount, `${t.slug}-${Date.now()}`, { template: t.slug });
-  await q(
-    `insert into mb.orders (razorpay_order_id, template_slug, amount, currency, email, user_id) values ($1,$2,$3,'INR',$4,$5)`,
-    [order.id, t.slug, amount, email, user?.id ?? null],
+  const amount = items.reduce((n, i) => n + i.amount, 0);
+  const first = items[0];
+  const order = await createOrder(amount, `${first.slug}-${Date.now()}`, { items: items.map((i) => `${i.kind}:${i.slug}`).join(",").slice(0, 250) });
+  const single = items.length === 1 && first.kind === "template" ? first.slug : null;
+  const rows = await q<{ id: string }>(
+    `insert into mb.orders (razorpay_order_id, template_slug, amount, currency, email, user_id) values ($1,$2,$3,'INR',$4,$5) returning id`,
+    [order.id, single, amount, email, user?.id ?? null],
   );
-  return NextResponse.json({ ok: true, orderId: order.id, amount, currency: "INR", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, email, name: t.name });
+  for (const i of items) {
+    await q("insert into mb.order_items (order_id, kind, slug, name, amount) values ($1,$2,$3,$4,$5)", [rows[0].id, i.kind, i.slug, i.name, i.amount]);
+  }
+  const name = items.length === 1 ? first.name : `${items.length} items`;
+  return NextResponse.json({ ok: true, orderId: order.id, amount, currency: "INR", keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID, email, name });
 }

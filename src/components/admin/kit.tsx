@@ -91,7 +91,7 @@ export function Panel({ title, children, actions, className = "" }: { title?: st
     <section className={`rounded-[14px] border border-indigo/12 bg-white p-5 sm:p-6 ${className}`}>
       {title || actions ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title ? <h2 className="t-card">{title}</h2> : <span />}
+          {title ? <h2 className="text-[1.125rem] font-extrabold">{title}</h2> : <span />}
           {actions}
         </div>
       ) : null}

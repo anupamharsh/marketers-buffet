@@ -157,6 +157,20 @@ create table if not exists mb.keepalive (
   pinged_at timestamptz not null default now()
 );
 insert into mb.keepalive (id) values (1) on conflict (id) do nothing;
+-- One order can hold several items (sticker packs now, e-books later), so small
+-- ₹39 orders can be combined. Old template orders keep template_slug and have no rows here.
+alter table mb.orders alter column template_slug drop not null;
+create table if not exists mb.order_items (
+  id bigserial primary key,
+  order_id uuid not null references mb.orders (id) on delete cascade,
+  kind text not null check (kind in ('template','sticker_pack')),
+  slug text not null,
+  name text not null,
+  amount integer not null, -- paise
+  created_at timestamptz not null default now()
+);
+create index if not exists order_items_order_idx on mb.order_items (order_id);
+create index if not exists order_items_slug_idx on mb.order_items (kind, slug);
 
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;

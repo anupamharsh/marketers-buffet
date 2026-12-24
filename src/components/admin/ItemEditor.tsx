@@ -371,6 +371,7 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
 
       {kind === "blog" ? (
         <Panel title="Key takeaways (3 short points)">
+          <p className="mb-3 text-sm text-indigo/65">Shown in a box under the intro of the post. Leave all three empty to hide the box.</p>
           <div className="grid grid-cols-1 gap-3">
             {[0, 1, 2].map((n) => (
               <Field key={n} label={`Point ${n + 1}`}>

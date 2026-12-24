@@ -14,9 +14,13 @@ export async function GET(req: Request) {
   const [profile, bookmarks, purchases, downloads, views, sub, calls] = await Promise.all([
     q("select name, position, company, newsletter from mb.profiles where user_id = $1", [user.id]),
     q("select kind, slug, created_at from mb.bookmarks where user_id = $1 order by created_at desc", [user.id]),
+    // One row per item bought. Older template orders have no item rows, so they fall back to template_slug.
     q(
-      `select template_slug, amount, paid_at, razorpay_order_id from mb.orders
-       where status = 'paid' and (user_id = $1 or lower(email) = lower($2)) order by paid_at desc`,
+      `select coalesce(i.kind, 'template') as kind, coalesce(i.slug, o.template_slug) as slug, i.name,
+              coalesce(i.amount, o.amount) as amount, o.paid_at, o.razorpay_order_id
+       from mb.orders o left join mb.order_items i on i.order_id = o.id
+       where o.status = 'paid' and (o.user_id = $1 or lower(o.email) = lower($2))
+       order by o.paid_at desc, i.id`,
       [user.id, user.email ?? ""],
     ),
     q("select template_slug, created_at from mb.downloads where user_id = $1 or lower(email) = lower($2) order by created_at desc limit 50", [user.id, user.email ?? ""]),

@@ -228,18 +228,3 @@ export function AboutSection({ d }: { d: HomeData }) {
     </section>
   );
 }
-
-/* ── Top of the footer (homepage only): headline and sticker line. Sits directly on the
-   indigo footer. The sticker wall itself goes here in step 2. ── */
-export function FooterIntro({ d }: { d: HomeData }) {
-  return (
-    <section className="on-indigo" aria-labelledby="footer-title">
-      <div className="shell grid gap-6 pt-14 md:grid-cols-[1fr_auto] md:items-end md:pt-20">
-        <h2 id="footer-title" className="h2">
-          {d.copy["home.footer.title"]}
-        </h2>
-        <p className="max-w-[340px] text-[0.95rem]">{d.copy["home.footer.text"]}</p>
-      </div>
-    </section>
-  );
-}

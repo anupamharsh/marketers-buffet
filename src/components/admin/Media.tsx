@@ -86,7 +86,7 @@ export function MediaPicker({ open, onClose, onPick, multiple = false }: { open:
     <div className="fixed inset-0 z-[170] flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:py-12" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Choose an image" className="w-full max-w-3xl rounded-[14px] border border-indigo/12 bg-offwhite p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="t-card">Choose an image</h2>
+          <h2 className="text-[1.125rem] font-extrabold">Choose an image</h2>
           <button type="button" className="adm-btn adm-btn-quiet !w-10 !p-0" onClick={onClose} aria-label="Close">
             <Icon name="x" size={18} />
           </button>

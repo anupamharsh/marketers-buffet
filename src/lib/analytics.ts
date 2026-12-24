@@ -11,7 +11,11 @@ export type MBEvent =
   | { event: "site_search"; search_term: string }
   | { event: "prompt_copy"; page: string }
   | { event: "share"; platform: string }
-  | { event: "social_click"; platform: "instagram" | "linkedin" };
+  | { event: "social_click"; platform: "instagram" | "linkedin" }
+  | { event: "sticker_tap"; pack: string; sticker: string; action: "stick" | "peel" }
+  | { event: "sticker_filter"; filter: string }
+  | { event: "add_to_cart"; item: string; price: number }
+  | { event: "purchase"; items: string; value: number };
 
 declare global {
   interface Window {
