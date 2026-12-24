@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const x = await getAutomation((await params).slug);
   if (!x) notFound();
-  return ogImage({ kicker: "Automation", title: plain(x.name), line: x.what });
+  return ogImage({ kicker: "Automation", title: plain(x.name), line: x.what, tone: "mint" });
 }

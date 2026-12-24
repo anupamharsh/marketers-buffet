@@ -3,15 +3,27 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { track, getUtms } from "@/lib/analytics";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
-import { Icon } from "@/components/ui/Icon";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * Newsletter signup. "pill" = email field and button in one capsule (homepage
- * and newsletter page); "compact" = small footer version on inner pages.
+ * Email signup (design 01): "Your email" label above a white round field, the
+ * main button beside it. The main button colour follows the section (.on-*).
+ * Also used for the masterclass waitlist (location "masterclass_waitlist").
  */
-export function NewsletterForm({ location, variant = "pill", success = "You're in. See you in your inbox soon." }: { location: string; variant?: "pill" | "compact"; success?: string }) {
+export function NewsletterForm({
+  location,
+  success = "You're in. See you in your inbox soon.",
+  button = "Count me in",
+  label = "Your email",
+}: {
+  location: string;
+  success?: string;
+  button?: string;
+  label?: string;
+  /** @deprecated kept so older call sites still type-check */
+  variant?: "pill" | "compact";
+}) {
   const id = useId();
   const ts = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
@@ -45,29 +57,23 @@ export function NewsletterForm({ location, variant = "pill", success = "You're i
 
   if (state === "done") {
     return (
-      <p role="status" className="flex items-center gap-2.5 font-semibold text-ink">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-lilac text-indigo">
-          <Icon name="check" size={15} />
-        </span>
+      <p role="status" className="h4">
         {success}
       </p>
     );
   }
 
-  const compact = variant === "compact";
   return (
     <form onSubmit={submit} noValidate className="w-full">
-      {/* Brand guide: label above, fully round input, one button beside it */}
-      <label htmlFor={`${id}-e`} className={`mb-2 block ${compact ? "sr-only" : "t-label"}`}>
-        Email
+      <label htmlFor={`${id}-e`} className="label mb-2 block">
+        {label}
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <input
           id={`${id}-e`}
           type="email"
           inputMode="email"
           autoComplete="email"
-          placeholder="you@company.com"
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -77,13 +83,13 @@ export function NewsletterForm({ location, variant = "pill", success = "You're i
           aria-describedby={err ? `${id}-err` : undefined}
           className="field min-w-0 flex-1"
         />
-        <button type="submit" disabled={state === "loading"} className="btn btn-primary shrink-0">
-          {state === "loading" ? "Sending…" : "Count me in"}
+        <button type="submit" disabled={state === "loading"} className="btn btn-main shrink-0">
+          {state === "loading" ? "Sending…" : button}
         </button>
       </div>
       <Turnstile ref={ts} />
       {err ? (
-        <p id={`${id}-err`} role="alert" className="mt-2 text-sm font-medium text-danger">
+        <p id={`${id}-err`} role="alert" className="mt-2 text-[0.95rem] font-bold">
           {err}
         </p>
       ) : null}

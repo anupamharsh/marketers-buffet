@@ -20,17 +20,17 @@ function PhotosField({ value, onChange }: { value: string; onChange: (v: string)
     <div className="grid grid-cols-1 gap-3">
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {photos.map((p, n) => (
-          <li key={p.src} className="grid grid-cols-1 gap-2 rounded-xl border border-line p-3">
+          <li key={p.src} className="grid grid-cols-1 gap-2 rounded-xl border border-indigo/12 p-3">
             <img src={p.src} alt={p.alt} className="aspect-[4/5] w-full max-w-[160px] rounded-lg object-cover" />
             <TextInput value={p.alt} max={200} placeholder="Describe the photo" onChange={(alt) => set(photos.map((x, k) => (k === n ? { ...x, alt } : x)))} />
             <span className="flex gap-2">
-              <button type="button" className="btn btn-sm btn-ghost" disabled={n === 0} onClick={() => set(move(photos, n, n - 1))}>
+              <button type="button" className="adm-btn adm-btn-quiet" disabled={n === 0} onClick={() => set(move(photos, n, n - 1))}>
                 ← Earlier
               </button>
-              <button type="button" className="btn btn-sm btn-ghost" disabled={n === photos.length - 1} onClick={() => set(move(photos, n, n + 1))}>
+              <button type="button" className="adm-btn adm-btn-quiet" disabled={n === photos.length - 1} onClick={() => set(move(photos, n, n + 1))}>
                 Later →
               </button>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => set(photos.filter((_, k) => k !== n))}>
+              <button type="button" className="adm-btn adm-btn-quiet" onClick={() => set(photos.filter((_, k) => k !== n))}>
                 Remove
               </button>
             </span>
@@ -38,7 +38,7 @@ function PhotosField({ value, onChange }: { value: string; onChange: (v: string)
         ))}
       </ul>
       {photos.length < 5 ? (
-        <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => setOpen(true)}>
+        <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => setOpen(true)}>
           + Add photos
         </button>
       ) : null}
@@ -62,16 +62,16 @@ function Control({ f, value, onChange }: { f: CopyField; value: string; onChange
       return (
         <div className="grid grid-cols-1 gap-2">
           <TextArea value={value} rows={14} max={20000} mono onChange={onChange} />
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-indigo/65">
             <span>
               <code>## Heading</code> · <code>- bullet</code> · blank line for a new paragraph · <code>**bold**</code> · <code>[text](link)</code> · <code>{"{email}"}</code> = contact email
             </span>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPreview((p) => !p)}>
+            <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setPreview((p) => !p)}>
               {preview ? "Hide preview" : "Preview"}
             </button>
           </div>
           {preview ? (
-            <div className="prose-mb rounded-xl border border-line bg-bg p-5 text-ink">
+            <div className="reading rounded-xl border border-indigo/12 bg-offwhite p-5">
               <Markdownish text={value} email="you@example.com" />
             </div>
           ) : null}
@@ -120,25 +120,25 @@ export function SiteText() {
     }
   }
 
-  if (!values) return <p className="text-muted">Loading…</p>;
+  if (!values) return <p className="text-indigo/65">Loading…</p>;
 
   return (
     <div className="grid grid-cols-1 gap-5">
       <div>
-        <h2 className="t-h3 text-ink">Site text</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted">Change the words on the site: homepage, page intros, your story, contact details and the legal pages. Clear a box and save to go back to the original text.</p>
+        <h2 className="text-[1.125rem] font-extrabold">Site text</h2>
+        <p className="mt-1 max-w-2xl text-sm text-indigo/65">Change the words on the site: homepage, page intros, your story, contact details and the legal pages. Clear a box and save to go back to the original text.</p>
       </div>
       <div role="group" aria-label="Text groups" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
         {COPY_GROUPS.map((g) => (
-          <button key={g} type="button" className="chip shrink-0" aria-pressed={group === g} onClick={() => setGroup(g)}>
+          <button key={g} type="button" className="adm-chip shrink-0" aria-pressed={group === g} onClick={() => setGroup(g)}>
             {g}
-            {changed(g).length ? <span className="ml-1 h-2 w-2 rounded-full bg-violet" aria-label="has unsaved changes" /> : null}
+            {changed(g).length ? <span className="ml-1 h-2 w-2 rounded-full bg-blue" aria-label="has unsaved changes" /> : null}
           </button>
         ))}
       </div>
       <Panel
         actions={
-          <button type="button" className="btn btn-primary" disabled={busy || !dirty.length} onClick={save}>
+          <button type="button" className="adm-btn" disabled={busy || !dirty.length} onClick={save}>
             {busy ? "Saving…" : dirty.length ? `Save ${dirty.length} change${dirty.length > 1 ? "s" : ""}` : "Saved"}
           </button>
         }

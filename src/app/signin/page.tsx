@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { SignIn } from "@/components/account/SignIn";
+import { Character } from "@/components/brand/Character";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false }, alternates: { canonical: "/signin" } };
 
+/** Sign in: off-white, Buff beside the text, the sign-in card on the right. */
 export default function SignInPage() {
   return (
-    <div className="shell grid gap-12 pb-24 pt-32 md:pt-40 lg:grid-cols-2 lg:items-center">
-      <div>
-        <p className="t-label mb-5">Account</p>
-        <h1 className="t-h1 text-ink">
-          Sign <span className="tail">in.</span>
-        </h1>
-        <p className="mt-6 max-w-md text-[1.05rem] leading-relaxed text-muted">
-          Save posts for later, re-download anything you bought, and see your calls in one place. No passwords: use Google or a one-time code sent to your email.
-        </p>
+    <section className="band on-offwhite">
+      <div className="shell grid items-center gap-12 pb-20 pt-28 md:pt-32 lg:grid-cols-2">
+        <div>
+          <p className="label">Account</p>
+          <h1 className="h1 mt-2">Sign in.</h1>
+          <p className="mt-5 max-w-[440px]">Save posts for later, download anything you bought again, and see your calls in one place. No passwords: use Google or a one-time code sent to your email.</p>
+          <div className="mt-8 w-[130px] md:w-[150px]">
+            <Character id="buff" />
+          </div>
+        </div>
+        <div className="card w-full max-w-[460px] !bg-white p-6 sm:p-8 lg:justify-self-end">
+          <SignIn />
+        </div>
       </div>
-      <div className="w-full max-w-md rounded-[18px] border border-line bg-surface p-6 sm:p-8 lg:justify-self-end">
-        <SignIn />
-      </div>
-    </div>
+    </section>
   );
 }

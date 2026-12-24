@@ -81,26 +81,26 @@ export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" }
     <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="t-h3 text-ink">{cfg.title}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">{cfg.hint}</p>
+          <h2 className="text-[1.125rem] font-extrabold">{cfg.title}</h2>
+          <p className="mt-1 max-w-2xl text-sm text-indigo/65">{cfg.hint}</p>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={download} disabled={!rows?.length}>
+        <button type="button" className="adm-btn adm-btn-quiet" onClick={download} disabled={!rows?.length}>
           Download CSV
         </button>
       </div>
-      <input type="search" className="field max-w-xs" placeholder="Search" aria-label={`Search ${cfg.title.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />
+      <input type="search" className="adm-field max-w-xs" placeholder="Search" aria-label={`Search ${cfg.title.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />
       {rows === null ? (
-        <p className="text-muted">Loading…</p>
+        <p className="text-indigo/65">Loading…</p>
       ) : shown.length === 0 ? (
-        <p className="rounded-[18px] border border-line bg-surface p-8 text-center text-muted">Nothing here yet.</p>
+        <p className="rounded-[14px] border border-indigo/12 bg-white p-8 text-center text-indigo/65">Nothing here yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-[18px] border border-line bg-surface">
+        <div className="overflow-x-auto rounded-[14px] border border-indigo/12 bg-white">
           <table className="w-full min-w-[560px] border-collapse text-left text-[0.9rem]">
             <caption className="sr-only">{cfg.title}</caption>
             <thead>
               <tr>
                 {cfg.cols.map((c) => (
-                  <th key={c.key} scope="col" className="border-b border-line px-4 py-3 font-medium text-ink">
+                  <th key={c.key} scope="col" className="border-b border-indigo/12 px-4 py-3 font-medium">
                     {c.label}
                   </th>
                 ))}
@@ -108,9 +108,9 @@ export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" }
             </thead>
             <tbody>
               {shown.slice(0, 500).map((r, i) => (
-                <tr key={i} className="border-b border-line last:border-0">
+                <tr key={i} className="border-b border-indigo/12 last:border-0">
                   {cfg.cols.map((c) => (
-                    <td key={c.key} className="px-4 py-2.5 text-muted">
+                    <td key={c.key} className="px-4 py-2.5 text-indigo/65">
                       {c.render ? c.render(r[c.key], r) : String(r[c.key] ?? "")}
                     </td>
                   ))}
@@ -118,7 +118,7 @@ export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" }
               ))}
             </tbody>
           </table>
-          {shown.length > 500 ? <p className="p-3 text-xs text-muted">Showing the first 500. Download the CSV for all {shown.length}.</p> : null}
+          {shown.length > 500 ? <p className="p-3 text-xs text-indigo/65">Showing the first 500. Download the CSV for all {shown.length}.</p> : null}
         </div>
       )}
     </div>

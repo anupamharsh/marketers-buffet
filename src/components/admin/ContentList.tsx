@@ -87,26 +87,26 @@ export function ContentList({ kind }: { kind: Kind }) {
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="t-h3 text-ink">{names.plural}</h2>
-        <button type="button" className="btn btn-primary" onClick={() => setEdit({ slug: null })}>
+        <h2 className="text-[1.125rem] font-extrabold">{names.plural}</h2>
+        <button type="button" className="adm-btn" onClick={() => setEdit({ slug: null })}>
           + New {names.one}
         </button>
       </div>
 
       {!imported && rows?.length ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-surface p-4">
-          <p className="max-w-xl text-sm text-muted">These are the starter {names.plural.toLowerCase()} the site launched with. Import them to edit, hide or delete them. Nothing changes on the site until you do.</p>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={importStarter}>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-indigo/12 bg-white p-4">
+          <p className="max-w-xl text-sm text-indigo/65">These are the starter {names.plural.toLowerCase()} the site launched with. Import them to edit, hide or delete them. Nothing changes on the site until you do.</p>
+          <button type="button" className="adm-btn adm-btn-quiet" onClick={importStarter}>
             Import to the dashboard
           </button>
         </div>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <input type="search" className="field max-w-xs" placeholder={`Search ${names.plural.toLowerCase()}`} aria-label={`Search ${names.plural.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" className="adm-field max-w-xs" placeholder={`Search ${names.plural.toLowerCase()}`} aria-label={`Search ${names.plural.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />
         <div role="group" aria-label="Filter by status" className="flex gap-2">
           {(["all", "published", "draft"] as const).map((f) => (
-            <button key={f} type="button" className="chip !min-h-9 capitalize" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} type="button" className="adm-chip !min-h-9 capitalize" aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {f}
             </button>
           ))}
@@ -114,35 +114,35 @@ export function ContentList({ kind }: { kind: Kind }) {
       </div>
 
       {rows === null ? (
-        <p className="text-muted">Loading…</p>
+        <p className="text-indigo/65">Loading…</p>
       ) : shown.length === 0 ? (
-        <p className="rounded-[18px] border border-line bg-surface p-8 text-center text-muted">{rows.length ? "Nothing matches." : `No ${names.plural.toLowerCase()} yet. Add the first one.`}</p>
+        <p className="rounded-[14px] border border-indigo/12 bg-white p-8 text-center text-indigo/65">{rows.length ? "Nothing matches." : `No ${names.plural.toLowerCase()} yet. Add the first one.`}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-2">
           {shown.map((r) => (
-            <li key={r.slug} className="flex flex-wrap items-center gap-3 rounded-[18px] border border-line bg-surface p-4">
+            <li key={r.slug} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-indigo/12 bg-white p-4">
               <span className="min-w-0 flex-1">
-                <button type="button" className="block max-w-full truncate text-left font-medium text-ink hover:underline" onClick={() => setEdit({ slug: r.slug })}>
+                <button type="button" className="block max-w-full truncate text-left font-medium hover:underline" onClick={() => setEdit({ slug: r.slug })}>
                   {r.title}
                 </button>
-                <span className="block truncate text-sm text-muted">
+                <span className="block truncate text-sm text-indigo/65">
                   {[r.sub, r.date ? formatDate(r.date) : "", kind === "templates" ? (r.price ? formatPrice(r.price) : "Free") : ""].filter(Boolean).join(" · ")}
                 </span>
               </span>
               {statusPill(r.status, r.publishAt)}
               <span className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEdit({ slug: r.slug })}>
+                <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setEdit({ slug: r.slug })}>
                   Edit
                 </button>
                 {r.status === "published" ? (
-                  <Link href={`${KIND_PATH[kind]}/${r.slug}`} target="_blank" className="btn btn-sm btn-ghost">
+                  <Link href={`${KIND_PATH[kind]}/${r.slug}`} target="_blank" className="adm-btn adm-btn-quiet">
                     View
                   </Link>
                 ) : null}
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEdit({ slug: null, from: r.slug })}>
+                <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setEdit({ slug: null, from: r.slug })}>
                   Duplicate
                 </button>
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => remove(r)}>
+                <button type="button" className="adm-btn adm-btn-quiet" onClick={() => remove(r)}>
                   Delete
                 </button>
               </span>

@@ -1,41 +1,39 @@
 import type { Metadata } from "next";
-import { getAutomations, getCopy } from "@/lib/server/content";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { blocksText } from "@/content";
-import { PageIntro } from "@/components/ui/PageIntro";
+import { getAutomations } from "@/lib/server/content";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { AutomationCard } from "@/components/cards";
 
 export const metadata: Metadata = {
   title: "Automations",
-  description: "Marketing on autopilot: the workflows I use so repeat work runs itself.",
+  description: "Small systems that take repeat work off your plate, with the steps written down.",
   alternates: { canonical: "/automations" },
 };
-
 export const revalidate = 300;
 
 export default async function AutomationsPage() {
-  const [all, copy] = await Promise.all([getAutomations(), getCopy()]);
-  // Filter chips only for tools that are actually used.
+  const all = await getAutomations();
   const used = [...new Set(all.flatMap((a) => a.tools))] as ToolId[];
   return (
     <>
-      <PageIntro label="Automations" lead={copy["home.automations.title1"]} tail={copy["home.automations.title2"]}>
-        {copy["home.automations.text"]}
-      </PageIntro>
-      <section className="shell pb-24" aria-label="Automations">
-        <FilterGrid
-          label="Filter automations by tool"
-          param="tool"
-          filters={used.map((t) => ({ value: t, label: TOOLS[t].label }))}
-          items={all.map((a) => ({
-            id: a.slug,
-            facets: a.tools,
-            text: `${a.name} ${a.what} ${blocksText(a.body)}`,
-            node: <AutomationCard a={a} h={2} />,
-          }))}
-          empty="No automations use that tool yet."
-        />
+      <SectionHeader section="automations" />
+      <section className="on-offwhite pad" aria-label="Automations">
+        <div className="shell">
+          <FilterGrid
+            label="Filter automations by tool"
+            param="tool"
+            filters={used.map((t) => ({ value: t, label: TOOLS[t].label }))}
+            items={all.map((a, i) => ({
+              id: a.slug,
+              facets: a.tools,
+              text: `${a.name} ${a.what} ${blocksText(a.body)}`,
+              node: <AutomationCard a={a} i={i} h={2} />,
+            }))}
+            empty="No automations use that tool yet. Cog is asleep."
+          />
+        </div>
       </section>
     </>
   );

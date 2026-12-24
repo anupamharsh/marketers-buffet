@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const x = await getAiEdge((await params).slug);
   if (!x) notFound();
-  return ogImage({ kicker: x.tag, title: plain(x.title), line: x.line });
+  return ogImage({ kicker: x.tag, title: plain(x.title), line: x.line, tone: "blue" });
 }

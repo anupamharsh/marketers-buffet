@@ -1,44 +1,42 @@
 import type { Metadata } from "next";
-import { Heading } from "@/components/ui/Heading";
-import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { getCopy } from "@/lib/server/content";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { NewsletterForm } from "@/components/forms/NewsletterForm";
 
 export const metadata: Metadata = {
   title: "Newsletter",
-  description: "What moved in Indian marketing this fortnight: campaigns, launches, platform updates and AI, every two weeks.",
+  description: "What moved in marketing, every two weeks, in five minutes. Campaigns, launches, platform updates and AI.",
   alternates: { canonical: "/newsletter" },
 };
 
-const FACTS = ["Every two weeks", "5-minute read", "Free"];
+const FACTS = [
+  { title: "Every two weeks", text: "One short letter, twice a month." },
+  { title: "Five minutes", text: "What moved in marketing, short enough for one chai." },
+  { title: "Free", text: "No spam in the satchel. Unsubscribe in one click." },
+];
 
-/* Handoff: no past issues page. */
 export const revalidate = 300;
 
+/** Newsletter: Kabu header on lilac with the sign-up form, then three plain facts. */
 export default async function NewsletterPage() {
   const copy = await getCopy();
   return (
-    <div className="pb-24 pt-24 md:pt-28">
-      <section className="panel on-dark bg-indigo" aria-labelledby="nl-title">
-        <div className="shell section relative z-[1] grid gap-12 lg:grid-cols-2 lg:items-center">
-          <Heading as="h1" label="Newsletter" id="nl-title" lead={copy["home.newsletter.title1"]} tail={copy["home.newsletter.title2"]} />
-          <div className="grid gap-6">
-            <p className="max-w-md text-[1.0625rem] leading-relaxed text-offwhite">
-              {copy["home.newsletter.text"]}
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {FACTS.map((f) => (
-                <li key={f} className="pill pill-lilac">
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <div className="max-w-md">
-              <NewsletterForm location="newsletter_page" />
-              <p className="mt-3 text-[0.8125rem] text-muted">Unsubscribe in one click, no hard feelings.</p>
-            </div>
-          </div>
+    <>
+      <SectionHeader section="newsletter" title={copy["home.newsletter.title1"]} intro={copy["home.newsletter.text"]}>
+        <div id="signup" className="max-w-[440px]">
+          <NewsletterForm location="newsletter_page" />
         </div>
+      </SectionHeader>
+      <section className="band on-offwhite pad" aria-label="What you get">
+        <ul className="shell grid gap-5 md:grid-cols-3">
+          {FACTS.map((f, i) => (
+            <li key={f.title} className={`card p-6 ${["!bg-white", "!bg-mint", "!bg-paleyellow"][i]}`}>
+              <h2 className="h4">{f.title}</h2>
+              <p className="mt-2">{f.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
-    </div>
+    </>
   );
 }

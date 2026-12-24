@@ -51,26 +51,26 @@ export function AdminApp() {
     window.scrollTo({ top: 0 });
   };
 
-  if (!ready) return <p className="text-muted">Loading…</p>;
+  if (!ready) return <p className="text-indigo/65">Loading…</p>;
   if (!session)
     return (
-      <p className="text-muted">
+      <p className="text-indigo/65">
         <Link href="/signin?next=/admin" className="underline underline-offset-2">
           Sign in
         </Link>{" "}
         with your team email to open the dashboard.
       </p>
     );
-  if (me === null) return <p className="text-muted">Checking your access…</p>;
-  if (me === "denied") return <p className="max-w-md text-muted">This account ({session.user.email}) isn&apos;t on the team. Ask the site owner to add your email.</p>;
+  if (me === null) return <p className="text-indigo/65">Checking your access…</p>;
+  if (me === "denied") return <p className="max-w-md text-indigo/65">This account ({session.user.email}) isn&apos;t on the team. Ask the site owner to add your email.</p>;
 
   const tabs = TABS.filter((t) => !t.admin || me.role === "admin");
   const groups = [...new Set(tabs.map((t) => t.group))];
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-      <nav aria-label="Dashboard sections" className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-        <p className="mb-4 hidden text-xs text-muted lg:block">
+      <nav aria-label="Dashboard sections" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+        <p className="mb-4 hidden text-xs text-indigo/65 lg:block">
           {me.email}
           <br />
           <span className="capitalize">{me.role}</span>
@@ -78,7 +78,7 @@ export function AdminApp() {
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:grid lg:gap-5 lg:overflow-visible">
           {groups.map((g) => (
             <div key={g} className="flex shrink-0 gap-2 lg:grid lg:gap-1">
-              <span className="hidden text-xs text-muted lg:block">{g}</span>
+              <span className="hidden text-xs text-indigo/65 lg:block">{g}</span>
               {tabs
                 .filter((t) => t.group === g)
                 .map((t) => (
@@ -87,7 +87,7 @@ export function AdminApp() {
                     type="button"
                     aria-current={tab === t.id ? "page" : undefined}
                     onClick={() => go(t.id)}
-                    className={`chip shrink-0 lg:w-full lg:justify-start ${tab === t.id ? "!bg-accent !text-bg !border-accent" : ""}`}
+                    className={`adm-chip shrink-0 lg:w-full lg:justify-start ${tab === t.id ? "!bg-indigo !text-white !border-indigo" : ""}`}
                   >
                     {t.label}
                   </button>
@@ -104,7 +104,7 @@ export function AdminApp() {
         {tab === "media" ? <MediaLibrary /> : null}
         {tab === "comments" ? (
           <div className="grid grid-cols-1 gap-5">
-            <h2 className="t-h3 text-ink">Comments</h2>
+            <h2 className="text-[1.125rem] font-extrabold">Comments</h2>
             <Moderation />
           </div>
         ) : null}

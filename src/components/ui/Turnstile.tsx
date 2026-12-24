@@ -41,7 +41,7 @@ export type TurnstileHandle = {
  * Cloudflare Turnstile (managed mode): invisible for most visitors, a checkbox
  * only when someone looks suspicious. Renders nothing if no site key is set.
  */
-export const Turnstile = forwardRef<TurnstileHandle, { theme?: "light" | "dark" | "auto" }>(function Turnstile({ theme = "auto" }, ref) {
+export const Turnstile = forwardRef<TurnstileHandle, { theme?: "light" | "dark" | "auto" }>(function Turnstile({ theme = "light" }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const id = useRef<string | null>(null);
   const tok = useRef("");

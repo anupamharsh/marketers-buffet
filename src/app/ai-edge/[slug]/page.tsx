@@ -40,16 +40,16 @@ export default async function AiEdgeDetail({ params }: Props) {
       body={a.body}
       pills={
         <>
-          <TagPill tone="lilac">{a.tag}</TagPill>
+          <TagPill tone="dark">{a.tag}</TagPill>
           {a.tools.map((t) => (
             <ToolPill key={t} id={t} />
           ))}
         </>
       }
     >
-      <Related title="Try these next">
-        {related.map((r) => (
-          <AiEdgeCard key={r.slug} a={r} />
+      <Related title="Try these next" tone="blue">
+        {related.map((r, i) => (
+          <AiEdgeCard key={r.slug} a={r} i={i} />
         ))}
       </Related>
     </DetailPage>

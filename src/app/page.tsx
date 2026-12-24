@@ -1,24 +1,26 @@
-import { About, AiEdgeSection, Automations, Behind, BookCall, Hero, LatestRead, NewsletterSection, TemplatesSection, type HomeData } from "@/components/home/Sections";
+import { Banner } from "@/components/home/Banner";
+import { AboutSection, AiSection, AutomationsSection, BlogSection, FooterIntro, MasterclassSection, NewsletterAndCall, TemplatesSection, type HomeData } from "@/components/home/Sections";
 import { getAiEdgeList, getAutomations, getCopy, getPosts, getTemplates, photosFrom, siteFrom } from "@/lib/server/content";
 
 // Rebuilt at least every 5 minutes, and straight away when something is saved in the admin dashboard.
 export const revalidate = 300;
 
-/* Homepage, in the order of the design. Sections alternate indigo and off-white. */
+/* Homepage, in the order of design 01: Banner, Blog, Automations, AI in Marketing,
+   Templates, Masterclasses, Newsletter + Book a call, About, then the footer. */
 export default async function Home() {
   const [copy, posts, automations, aiEdge, templates] = await Promise.all([getCopy(), getPosts(), getAutomations(), getAiEdgeList(), getTemplates()]);
   const d: HomeData = { copy, site: siteFrom(copy), photos: photosFrom(copy), posts, automations, aiEdge, templates };
   return (
     <>
-      <Hero d={d} />
-      <About d={d} />
-      <LatestRead d={d} />
-      <Automations d={d} />
-      <AiEdgeSection d={d} />
+      <Banner title1={copy["home.hero.title1"]} title2={copy["home.hero.title2"]} line={copy["home.hero.line"]} />
+      <BlogSection d={d} />
+      <AutomationsSection d={d} />
+      <AiSection d={d} />
       <TemplatesSection d={d} />
-      <NewsletterSection d={d} />
-      <BookCall d={d} />
-      <Behind d={d} />
+      <MasterclassSection d={d} />
+      <NewsletterAndCall d={d} />
+      <AboutSection d={d} />
+      <FooterIntro d={d} />
     </>
   );
 }

@@ -43,9 +43,9 @@ export default async function AutomationPage({ params }: Props) {
         <ToolPill key={t} id={t} />
       ))}
     >
-      <Related title="More automations">
-        {related.map((r) => (
-          <AutomationCard key={r.slug} a={r} />
+      <Related title="More automations" tone="mint">
+        {related.map((r, i) => (
+          <AutomationCard key={r.slug} a={r} i={i} />
         ))}
       </Related>
     </DetailPage>

@@ -38,61 +38,61 @@ export function Moderation() {
     toast({ approve: "Approved. It's live.", reject: "Rejected.", delete: "Deleted.", block: "Blocked." }[action]);
   }
 
-  if (!ready) return <p className="text-muted">Loading…</p>;
+  if (!ready) return <p className="text-indigo/65">Loading…</p>;
   if (!session)
     return (
-      <p className="text-muted">
+      <p className="text-indigo/65">
         <Link href="/signin?next=/admin" className="underline underline-offset-2">
           Sign in
         </Link>{" "}
         with an admin email.
       </p>
     );
-  if (denied) return <p className="text-muted">This account isn&apos;t an admin.</p>;
+  if (denied) return <p className="text-indigo/65">This account isn&apos;t an admin.</p>;
 
   return (
     <div>
       <div role="group" aria-label="Status" className="flex flex-wrap gap-2">
         {STATUSES.map((s) => (
-          <button key={s} type="button" className="chip capitalize" aria-pressed={status === s} onClick={() => setStatus(s)}>
+          <button key={s} type="button" className="adm-chip capitalize" aria-pressed={status === s} onClick={() => setStatus(s)}>
             {s}
           </button>
         ))}
       </div>
       {list === null ? (
-        <p className="mt-8 text-muted">Loading…</p>
+        <p className="mt-8 text-indigo/65">Loading…</p>
       ) : list.length === 0 ? (
-        <p className="mt-8 rounded-[18px] border border-line bg-surface p-8 text-center text-muted">Nothing {status}.</p>
+        <p className="mt-8 rounded-[14px] border border-indigo/12 bg-white p-8 text-center text-indigo/65">Nothing {status}.</p>
       ) : (
         <ul className="mt-8 grid grid-cols-1 gap-3">
           {list.map((c) => (
-            <li key={c.id} className="rounded-[18px] border border-line bg-surface p-5">
+            <li key={c.id} className="rounded-[14px] border border-indigo/12 bg-white p-5">
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                <span className="font-semibold text-ink">{c.name}</span>
-                <span className="text-muted">{[c.position, c.company].filter(Boolean).join(" · ")}</span>
-                <span className="ml-auto text-muted">{formatDate(c.created_at)}</span>
+                <span className="font-semibold">{c.name}</span>
+                <span className="text-indigo/65">{[c.position, c.company].filter(Boolean).join(" · ")}</span>
+                <span className="ml-auto text-indigo/65">{formatDate(c.created_at)}</span>
               </p>
               <p className="mt-1 text-xs">
-                <Link href={`${KIND_PATH[c.kind]}/${c.slug}`} className="link text-muted" target="_blank">
+                <Link href={`${KIND_PATH[c.kind]}/${c.slug}`} className="link text-indigo/65" target="_blank">
                   {KIND_PATH[c.kind]}/{c.slug}
                 </Link>
               </p>
-              <p className="mt-3 whitespace-pre-line break-words text-ink">{c.body}</p>
+              <p className="mt-3 whitespace-pre-line break-words">{c.body}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {c.status !== "approved" ? (
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => act(c.id, "approve")}>
+                  <button type="button" className="adm-btn" onClick={() => act(c.id, "approve")}>
                     Approve
                   </button>
                 ) : null}
                 {c.status !== "rejected" ? (
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => act(c.id, "reject")}>
+                  <button type="button" className="adm-btn adm-btn-quiet" onClick={() => act(c.id, "reject")}>
                     {c.status === "approved" ? "Hide" : "Reject"}
                   </button>
                 ) : null}
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => act(c.id, "delete")}>
+                <button type="button" className="adm-btn adm-btn-quiet" onClick={() => act(c.id, "delete")}>
                   Delete
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => act(c.id, "block")}>
+                <button type="button" className="adm-btn adm-btn-danger" onClick={() => act(c.id, "block")}>
                   Block commenter
                 </button>
               </div>

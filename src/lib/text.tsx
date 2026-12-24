@@ -50,9 +50,11 @@ export function slugify(s: string) {
 }
 
 /** Dates are always DD/MM/YY. Accepts an ISO date (YYYY-MM-DD). */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "12 Nov 2026" (functional spec, launch fixes: no more "12/11/26"). */
 export function formatDate(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-");
-  return `${d}/${m}/${y.slice(2)}`;
+  return `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${y}`;
 }
 
 export function readMinutes(text: string) {

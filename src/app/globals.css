@@ -1,141 +1,65 @@
 @import "tailwindcss";
 
-/* `dark:` utilities follow the .dark class on <html>. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* ──────────────────────────────────────────────────────────────
-   Marketers Buffet design tokens (Brand guide, Vol. 01, 2026)
-   Colours: indigo #1A0B4B · off-white #F4F4F2 · near-black #111111
-            lilac #D9C8FF · violet #A66CFF (small accents) · blue #2B4BEA (links on off-white)
-   Type: Manrope only. Medium for headings, Regular for reading.
+   Marketers Buffet design tokens: HANDOFF.md + tokens.css (24 Dec 2026)
+   This is the only brand source. One look, no dark mode.
+   Manrope only. Flat colour sections, indigo outlines on cards and drawings,
+   no outline on buttons. Motion: button hover, character lift, Buff AI circle,
+   the floating ghost. Nothing else moves.
    ────────────────────────────────────────────────────────────── */
 @theme {
-  --color-indigo: #1a0b4b;
-  --color-indigo-2: #24145c; /* cards one step lighter on indigo */
-  --color-lilac: #d9c8ff;
-  --color-violet: #a66cff;
+  --color-yellow: #ffc72c;
   --color-blue: #2b4bea;
-  --color-offwhite: #f4f4f2;
-  --color-coal: #111111;
-  --color-black: #111111;
+  --color-pink: #ff9ad5;
+  --color-orange: #ff6a3d;
+  --color-indigo: #1a0b4b;
+  --color-lilac: #d9c8ff;
+  --color-mint: #9fe8c0;
+  --color-offwhite: #f7f5f0;
+  --color-paleyellow: #ffe28f;
+  --color-darkpurple: #3a2a73;
+  --color-white: #ffffff;
 
-  --font-sans: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
-}
-
-/* Theme-aware colours. "inline" makes utilities read the --mb-* values at the element itself,
-   so an indigo section (.on-dark) can switch them for everything inside it. */
-@theme inline {
-  --color-bg: var(--mb-bg);
-  --color-surface: var(--mb-surface);
-  --color-ink: var(--mb-ink);
-  --color-muted: var(--mb-muted);
-  --color-faint: var(--mb-faint);
-  --color-line: var(--mb-line);
-  --color-accent: var(--mb-accent);
-  --color-danger: var(--mb-danger);
-}
-
-:root {
-  color-scheme: light;
-  --mb-bg: #f4f4f2;
-  --mb-surface: #ffffff;
-  --mb-ink: #111111;
-  --mb-muted: rgb(17 17 17 / 0.7); /* secondary text: the main colour at 70%, never grey */
-  --mb-faint: #1a0b4b; /* second half of two-tone headlines */
-  --mb-line: rgb(17 17 17 / 0.1);
-  --mb-accent: #1a0b4b;
-  --mb-link: #2b4bea;
-  --mb-danger: #9b2c1f;
-  --mb-focus: #1a0b4b;
-  --mb-card-shadow: none;
-}
-.dark {
-  color-scheme: dark;
-  --mb-bg: #111111;
-  --mb-surface: #1c1c1c;
-  --mb-ink: #f4f4f2;
-  --mb-muted: rgb(244 244 242 / 0.7);
-  --mb-faint: #d9c8ff;
-  --mb-line: rgb(217 200 255 / 0.14);
-  --mb-accent: #d9c8ff;
-  --mb-link: #d9c8ff;
-  --mb-danger: #f4a896;
-  --mb-focus: #d9c8ff;
-}
-
-/* Indigo sections (same in both themes). Cards sit one step lighter with a 1px lilac line at 12%. */
-.on-dark {
-  --mb-bg: #1a0b4b;
-  --mb-surface: #24145c;
-  --mb-ink: #f4f4f2;
-  --mb-muted: rgb(244 244 242 / 0.7);
-  --mb-faint: #d9c8ff;
-  --mb-line: rgb(217 200 255 / 0.12);
-  --mb-accent: #d9c8ff;
-  --mb-link: #d9c8ff;
-  --mb-focus: #d9c8ff;
-  color: var(--mb-ink);
-}
-
-/* Light islands: white tiles on indigo sections stay light in both themes */
-.light-scope {
-  --mb-bg: #f4f4f2;
-  --mb-surface: #ffffff;
-  --mb-ink: #111111;
-  --mb-muted: rgb(17 17 17 / 0.7);
-  --mb-faint: #1a0b4b;
-  --mb-line: rgb(17 17 17 / 0.1);
-  --mb-accent: #1a0b4b;
-  --mb-focus: #1a0b4b;
-  color: var(--mb-ink);
-}
-.dark .light-scope .btn-primary,
-.on-dark .light-scope .btn-primary {
-  background: #1a0b4b;
-  color: #f4f4f2;
-}
-
-.theme-switching,
-.theme-switching * {
-  transition: none !important;
+  --font-sans: var(--font-manrope), Manrope, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* ── Base ─────────────────────────────────────────────────────── */
 @layer base {
   html {
-    background: var(--mb-bg);
-    color: var(--mb-ink);
+    background: #f7f5f0;
+    color: #1a0b4b;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scroll-padding-top: 96px;
   }
   body {
     font-family: var(--font-sans);
-    font-size: 1.125rem; /* body 18, Regular, 1.6 */
-    font-weight: 400;
-    line-height: 1.6;
+    /* Body: 16 to 18px, weight 600, line height 1.55 */
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1.55;
     overflow-x: clip;
   }
-  /* Headings: Medium, sentence case, left-aligned, no italics */
   h1,
   h2,
-  h3,
-  h4 {
-    font-weight: 500;
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
+    text-wrap: balance;
   }
-  em,
-  i,
-  cite {
-    font-style: normal;
+  h4 {
+    font-weight: 800;
   }
   ::selection {
-    background: #d9c8ff;
+    background: #ffe28f;
     color: #1a0b4b;
   }
+  /* Keyboard focus: 4px orange ring */
   :focus-visible {
-    outline: 2px solid var(--mb-focus);
+    outline: 4px solid #ff6a3d;
     outline-offset: 3px;
-    border-radius: 8px;
   }
   img,
   svg {
@@ -149,414 +73,340 @@
   select {
     font: inherit;
   }
+  /* Manrope only, code included (handoff launch rule) */
+  pre,
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-sans);
+  }
 }
 
-/* Component classes sit in a layer so Tailwind utilities (lg:hidden, pl-10…) can override them. */
 @layer components {
-  /* ── Layout: 12 columns, 1200px max, 80px margins (20px on mobile) ── */
+  /* ── Layout: 1280px content, 20px side space on phone, 48px on desktop ── */
   .shell {
     width: 100%;
-    max-width: 1360px;
+    max-width: calc(1280px + 2 * clamp(20px, 4vw, 48px));
     margin-inline: auto;
-    padding-inline: clamp(1.25rem, 5.5vw, 5rem);
+    padding-inline: clamp(20px, 4vw, 48px);
   }
-  /* Rounded section panels inset from the page edge */
-  .panel {
-    margin-inline: clamp(0.5rem, 1.4vw, 1.25rem);
-    border-radius: clamp(20px, 2.4vw, 32px);
-    overflow: hidden;
+  /* Sections: full width, one flat colour, 5px indigo line below. 56 to 84px inside. */
+  .band {
     position: relative;
-    isolation: isolate;
+    border-bottom: 5px solid #1a0b4b;
   }
-  /* Sections sit 96–128px apart on desktop, 64 on mobile */
-  .section {
-    padding-block: clamp(4rem, 9vw, 8rem);
+  .pad {
+    padding-block: clamp(56px, 6vw, 84px);
   }
 
-  /* ── Type (desktop / mobile) ─────────────────────────────────── */
-  /* Web heroes: 96/52 Bold, -4% */
-  .t-hero {
-    font-weight: 700;
-    font-size: clamp(3.25rem, 8.6vw, 6rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
+  /* ── Type ─────────────────────────────────────────────────────── */
+  .h1 {
+    font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
   }
-  /* Display 80/44 Medium, -2% */
-  .t-display {
-    font-weight: 500;
-    font-size: clamp(2.75rem, 6.2vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
+  .h2 {
+    font-size: clamp(2rem, 3.75vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
   }
-  /* H1 56/36 Medium, -2% */
-  .t-h1 {
-    font-weight: 500;
-    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
-    line-height: 1.06;
-    letter-spacing: -0.02em;
-  }
-  /* H2 40/28 Medium, -2% */
-  .t-h2 {
-    font-weight: 500;
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-  }
-  /* H3 28/22 Medium, -1% (card titles use the smaller .t-card) */
-  .t-h3 {
-    font-weight: 500;
+  .h3 {
     font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-weight: 800;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
   }
-  .t-card {
+  .h4 {
+    font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .lead {
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
     font-weight: 500;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    line-height: 1.5;
   }
-  .t-lead {
-    font-weight: 400;
-    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-    line-height: 1.6;
-    color: var(--mb-muted);
+  /* Small text, menu and labels: 16px, weight 700 */
+  .small {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
   }
-  /* Label 12–13 Regular */
-  .t-label {
-    font-weight: 400;
-    font-size: 0.8125rem;
-    line-height: 1.2;
-    color: var(--mb-muted);
-  }
-  /* Two-tone: first part in the text colour, second in indigo (light) or lilac (dark) */
-  .tail {
-    color: var(--mb-faint);
+  .label {
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1.4;
   }
 
-  /* Long-form article column: 65 to 75 characters a line */
-  .prose-mb {
-    max-width: 44rem;
-    font-size: 1.125rem;
+  /* Blog reading column: 680px, 17 to 19px, weight 400, 1.7 */
+  .reading {
+    max-width: 680px;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    font-weight: 400;
     line-height: 1.7;
   }
-  .prose-mb > * + * {
-    margin-top: 1.2em;
+  .reading > * + * {
+    margin-top: 1.15em;
   }
-  .prose-mb h2 {
-    font-weight: 500;
-    font-size: clamp(1.75rem, 3.2vw, 2.25rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    margin-top: 2.2em;
-    scroll-margin-top: 7rem;
+  .reading h2 {
+    font-size: clamp(1.75rem, 2.9vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    word-spacing: 0;
+    margin-top: 1.9em;
+    scroll-margin-top: 110px;
   }
-  .prose-mb h3 {
-    font-weight: 500;
-    font-size: 1.375rem;
+  .reading h3 {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.01em;
-    margin-top: 1.8em;
-    scroll-margin-top: 7rem;
+    margin-top: 1.6em;
+    scroll-margin-top: 110px;
   }
-  /* Links: blue on off-white (lilac on dark). Underlined so they don't rely on colour alone. */
-  .prose-mb a {
-    color: var(--mb-link);
+  .reading strong {
+    font-weight: 800;
+  }
+  .reading a {
+    color: #2b4bea;
+    font-weight: 700;
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    transition: text-decoration-thickness 200ms ease;
-  }
-  .prose-mb a:hover {
+    text-underline-offset: 0.18em;
     text-decoration-thickness: 2px;
   }
-  .prose-mb strong {
-    font-weight: 600;
-  }
-  .prose-mb ul {
+  .reading ul {
     list-style: disc;
-    padding-left: 1.25em;
+    padding-left: 1.2em;
   }
-  .prose-mb ol {
+  .reading ol {
     list-style: decimal;
-    padding-left: 1.25em;
+    padding-left: 1.2em;
   }
-  .prose-mb li + li {
-    margin-top: 0.45em;
+  .reading li + li {
+    margin-top: 0.5em;
   }
-  .prose-mb li::marker {
-    color: var(--color-violet);
+  .reading li::marker {
+    color: #1a0b4b;
   }
 
-  /* ── Patterns (brand guide: one per page, 6–12% strength) ───────
-     data-shape picks the pattern:
-       dots      dot field, fades in from one edge (openers, posts, covers)
-       grid      1px lines on a 32px square, fading towards the headline (template cards)
-       contours  soft dashed curves running off the edge (playbook covers)
-     Never behind body text, tilted or at full strength. */
-  .pat {
-    position: relative;
-    isolation: isolate;
+  /* ── Cards: off-white, 4px indigo outline, 28px corners ───────── */
+  .card {
+    background: #f7f5f0;
+    border: 4px solid #1a0b4b;
+    border-radius: 28px;
     overflow: hidden;
   }
-  .pat-indigo {
-    background: #1a0b4b;
-    --pat-ink: rgb(217 200 255 / 0.2);
-  }
-  .pat::before {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .pat[data-shape="dots"]::before {
-    background-image: radial-gradient(circle, var(--pat-ink) 1.5px, transparent 2px);
-    background-size: 16px 16px;
-    -webkit-mask-image: linear-gradient(100deg, transparent 12%, #000 100%);
-    mask-image: linear-gradient(100deg, transparent 12%, #000 100%);
-  }
-  .pat[data-shape="grid"]::before {
-    --pat-ink: rgb(217 200 255 / 0.12);
-    background-image: linear-gradient(var(--pat-ink) 1px, transparent 1px), linear-gradient(90deg, var(--pat-ink) 1px, transparent 1px);
-    background-size: 32px 32px;
-    -webkit-mask-image: linear-gradient(135deg, transparent 8%, #000 100%);
-    mask-image: linear-gradient(135deg, transparent 8%, #000 100%);
-  }
-  .pat[data-shape="contours"]::before {
-    background: rgb(217 200 255 / 0.3);
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><g fill='none' stroke='black' stroke-width='1.4' stroke-dasharray='4 8'><circle cx='400' cy='0' r='70'/><circle cx='400' cy='0' r='110'/><circle cx='400' cy='0' r='150'/><circle cx='400' cy='0' r='190'/><circle cx='400' cy='0' r='230'/><circle cx='400' cy='0' r='270'/><circle cx='400' cy='0' r='310'/><circle cx='400' cy='0' r='350'/><circle cx='400' cy='0' r='390'/></g></svg>") right top / auto 120% no-repeat;
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><g fill='none' stroke='black' stroke-width='1.4' stroke-dasharray='4 8'><circle cx='400' cy='0' r='70'/><circle cx='400' cy='0' r='110'/><circle cx='400' cy='0' r='150'/><circle cx='400' cy='0' r='190'/><circle cx='400' cy='0' r='230'/><circle cx='400' cy='0' r='270'/><circle cx='400' cy='0' r='310'/><circle cx='400' cy='0' r='350'/><circle cx='400' cy='0' r='390'/></g></svg>") right top / auto 120% no-repeat;
-  }
-  /* The dot field alone can drift a few pixels (12–14s). Off for reduced motion. */
-  .pat-drift::before {
-    animation: mb-drift 13s ease-in-out infinite alternate;
-  }
-  @keyframes mb-drift {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(-8px, 5px, 0);
-    }
+  /* Soft box: no line, 28px corners */
+  .soft {
+    border-radius: 28px;
   }
 
-  /* ── Cards: straight, aligned, same height in a row ───────────
-     White with a 10% line on off-white; #24145C with a 1px lilac line at 12% on indigo.
-     No shadows. Corners 18px on the website. */
-  .card {
-    --r: 18px;
-    border-radius: var(--r);
-    background: var(--mb-surface);
-    border: 1px solid var(--mb-line);
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    transition:
-      transform 200ms ease-out,
-      border-color 200ms ease;
-  }
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--mb-ink) 28%, transparent);
-  }
-  .card-cover {
-    border-radius: calc(var(--r) - 8px);
-  }
-  .card-body {
-    padding: 16px 16px 12px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  /* ── Buttons: 48px tall pills. One primary per section. ─────── */
+  /* ── Buttons: no outline. 54px tall, 27px corners, 17px at 800. ──
+     Main colour depends on the background (see .on-* below). */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 48px;
-    padding: 0 1.5rem;
-    border-radius: 9999px;
-    font-weight: 500;
-    font-size: 0.9375rem;
+    min-height: 54px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 27px;
+    font-size: 1.0625rem;
+    font-weight: 800;
     line-height: 1;
     white-space: nowrap;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease;
-  }
-  .btn-sm {
-    min-height: 40px;
-    padding: 0 1.1rem;
-    font-size: 0.875rem;
-  }
-  /* Primary: indigo on off-white, lilac pill with indigo text on indigo */
-  .btn-primary {
-    background: #1a0b4b;
-    color: #f4f4f2;
-  }
-  .btn-primary:hover {
-    background: #24145c;
-  }
-  .dark .btn-primary,
-  .on-dark .btn-primary,
-  .btn-lilac {
-    background: #d9c8ff;
     color: #1a0b4b;
+    text-decoration: none;
+    transition: filter 160ms ease;
   }
-  .dark .btn-primary:hover,
-  .on-dark .btn-primary:hover,
-  .btn-lilac:hover {
-    background: #cbb6fb;
-  }
-  /* Secondary: a thin 1px outline in the text colour */
-  .btn-ghost {
-    border: 1px solid var(--mb-ink);
-    color: var(--mb-ink);
-    background: transparent;
-  }
-  .btn-ghost:hover {
-    background: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  .btn:hover {
+    filter: brightness(0.93);
   }
   .btn[disabled] {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
+    filter: none;
   }
-
-  /* Round icon button (search, theme, profile, bookmark) */
-  .icon-btn {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px;
-    border: 1px solid var(--mb-line);
-    color: var(--mb-ink);
-    transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 200ms ease;
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 1rem;
+    border-radius: 22px;
   }
-  .icon-btn:hover {
-    border-color: color-mix(in srgb, var(--mb-ink) 45%, transparent);
-  }
-  .icon-btn[aria-pressed="true"] {
-    background: var(--mb-accent);
-    color: var(--mb-bg);
-    border-color: var(--mb-accent);
-  }
-  .on-dark .icon-btn[aria-pressed="true"] {
+  .btn-second {
+    background: #ffffff;
     color: #1a0b4b;
   }
+  /* Main button by background. Never blue on yellow, never blue on orange. */
+  .btn-main {
+    background: #2b4bea;
+    color: #ffffff;
+  }
+  .on-yellow .btn-main {
+    background: #ff9ad5;
+    color: #1a0b4b;
+  }
+  .on-pink .btn-main,
+  .on-blue .btn-main,
+  .on-indigo .btn-main {
+    background: #ffc72c;
+    color: #1a0b4b;
+  }
+  .on-lilac .btn-main,
+  .on-mint .btn-main,
+  .on-white .btn-main,
+  .on-offwhite .btn-main {
+    background: #2b4bea;
+    color: #ffffff;
+  }
+  /* On white and off-white, the second button is pink */
+  .on-white .btn-second,
+  .on-offwhite .btn-second {
+    background: #ff9ad5;
+  }
 
-  /* Tags */
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    height: 26px;
-    padding: 0 0.7rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
+  /* Section colour helpers set the background and the button rules together */
+  .on-yellow {
+    background: #ffc72c;
+    color: #1a0b4b;
   }
-  .pill-outline {
-    border: 1px solid var(--mb-line);
-    color: var(--mb-ink);
+  .on-pink {
+    background: #ff9ad5;
+    color: #1a0b4b;
   }
-  .pill-lilac {
+  .on-lilac {
     background: #d9c8ff;
     color: #1a0b4b;
   }
-  .dark .pill-lilac,
-  .on-dark .pill-lilac {
-    background: rgb(217 200 255 / 0.16);
-    color: #d9c8ff;
-  }
-  .dark .light-scope .pill-lilac,
-  .on-dark .light-scope .pill-lilac {
-    background: #d9c8ff;
+  .on-mint {
+    background: #9fe8c0;
     color: #1a0b4b;
   }
-  .pill-tool img {
-    width: 13px;
-    height: 13px;
-    object-fit: contain;
+  .on-blue {
+    background: #2b4bea;
+    color: #ffffff;
   }
-
-  /* Filter chips */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding: 0 1.1rem;
-    border-radius: 9999px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    border: 1px solid var(--mb-line);
-    color: var(--mb-ink);
-    transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease;
+  .on-indigo {
+    background: #1a0b4b;
+    color: #ffffff;
   }
-  .chip:hover {
-    border-color: color-mix(in srgb, var(--mb-ink) 45%, transparent);
+  .on-offwhite {
+    background: #f7f5f0;
+    color: #1a0b4b;
   }
-  .chip[aria-pressed="true"] {
-    background: var(--mb-accent);
-    border-color: var(--mb-accent);
-    color: var(--mb-bg);
-  }
-  .on-dark .chip[aria-pressed="true"] {
+  .on-white {
+    background: #ffffff;
     color: #1a0b4b;
   }
 
-  /* Inputs: same as cards, fully round, label above */
+  /* Inputs: white, no outline, fully round */
   .field {
     width: 100%;
-    min-height: 48px;
-    padding: 0 1.25rem;
-    border-radius: 9999px;
-    background: var(--mb-surface);
-    border: 1px solid var(--mb-line);
-    color: var(--mb-ink);
-    transition: border-color 200ms ease;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 27px;
+    background: #ffffff;
+    color: #1a0b4b;
+    font-weight: 600;
   }
   textarea.field {
-    padding: 0.9rem 1.25rem;
-    min-height: 128px;
-    border-radius: 22px;
+    padding: 16px 22px;
+    min-height: 140px;
+    border-radius: 24px;
     resize: vertical;
   }
   .field::placeholder {
-    color: var(--mb-muted);
-    opacity: 0.8;
+    color: rgb(26 11 75 / 0.55);
+    font-weight: 500;
   }
-  .field:focus {
-    outline: none;
-    border-color: var(--mb-accent);
+  .field:focus-visible {
+    outline: 4px solid #ff6a3d;
+    outline-offset: 2px;
   }
   .field[aria-invalid="true"] {
-    border-color: var(--mb-danger);
+    box-shadow: inset 0 0 0 3px #ff6a3d;
+  }
+  /* On off-white pages, inputs need a light line to be visible */
+  .on-offwhite .field,
+  .field-lined {
+    box-shadow: inset 0 0 0 2px rgb(26 11 75 / 0.18);
   }
 
-  /* Links: blue on off-white, underline on hover */
+  /* Pills / chips: no outline */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    background: #ffffff;
+    color: #1a0b4b;
+    transition: filter 160ms ease;
+  }
+  .pill:hover {
+    filter: brightness(0.95);
+  }
+  .pill[aria-pressed="true"] {
+    background: #1a0b4b;
+    color: #ffffff;
+  }
+  /* Small pill for tools, tags and formats inside headers and cards */
+  .pill-sm {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 0.875rem;
+    font-weight: 800;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
   .link {
     text-decoration: underline;
-    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
     text-underline-offset: 4px;
-    transition: text-decoration-color 200ms ease;
+    font-weight: 700;
   }
-  .link:hover,
-  .link[aria-current="page"] {
+  .link-quiet {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 160ms ease;
+  }
+  .link-quiet:hover,
+  .link-quiet[aria-current="page"] {
     text-decoration-color: currentColor;
+  }
+
+  /* Speech tail: a small drawn tail that joins a section to the next one */
+  .tail {
+    position: absolute;
+    bottom: -5px;
+    transform: translateY(100%);
+    width: 72px;
+    height: 46px;
+    z-index: 2;
+    pointer-events: none;
   }
 
   .skip-link {
@@ -565,49 +415,132 @@
     top: -100px;
     z-index: 200;
     padding: 0.75rem 1.1rem;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #1a0b4b;
-    color: #f4f4f2;
-    font-weight: 500;
+    color: #ffffff;
+    font-weight: 800;
   }
   .skip-link:focus {
     top: 1rem;
   }
-
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* The 404 page draws its own small header (design 09) */
+  body:has([data-own-header]) .site-header {
+    display: none;
+  }
+
+  /* Ghost float on the 404 page (the only looping motion besides Buff AI) */
+  .float {
+    animation: mb-float 3.6s ease-in-out infinite;
+  }
+  @keyframes mb-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  /* ── Admin: plain and sober. Same colours, thin light lines, 10 to 16px corners ── */
+  .adm-card {
+    background: #ffffff;
+    border: 1px solid rgb(26 11 75 / 0.12);
+    border-radius: 14px;
+  }
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    background: #2b4bea;
+    color: #ffffff;
+    transition: filter 160ms ease;
+  }
+  .adm-btn:hover {
+    filter: brightness(0.93);
+  }
+  .adm-btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .adm-btn-quiet {
+    background: rgb(26 11 75 / 0.06);
+    color: #1a0b4b;
+  }
+  .adm-btn-danger {
+    background: rgb(255 106 61 / 0.14);
+    color: #b3320b;
+  }
+  .adm-field {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid rgb(26 11 75 / 0.18);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1a0b4b;
+    font-weight: 500;
+  }
+  textarea.adm-field {
+    padding: 10px 12px;
+    min-height: 110px;
+    resize: vertical;
+  }
+  .adm-field:focus-visible {
+    outline: 3px solid #ff6a3d;
+    outline-offset: 1px;
+  }
+  .adm-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgb(26 11 75 / 0.16);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: #ffffff;
+    color: #1a0b4b;
+  }
+  .adm-chip[aria-pressed="true"],
+  .adm-chip[aria-current="page"] {
+    background: #1a0b4b;
+    border-color: #1a0b4b;
+    color: #ffffff;
+  }
+  .adm-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
 }
 
-/* ── Motion: slow and subtle. Text and cards rise 12px and fade in
-   (240ms, ease-out). Elements start visible without JS. ───────── */
-.js .fade {
-  opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  transition:
-    opacity 240ms ease-out,
-    transform 240ms ease-out;
-}
-.js .fade.is-in {
-  opacity: 1;
-  transform: none;
-}
-
+/* Reduced motion: nothing floats, roams or lifts */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.001ms !important;
     animation: none !important;
-  }
-  .js .fade {
-    opacity: 1;
-    transform: none;
-  }
-  .card:hover {
-    transform: none;
+    transition-duration: 0.001ms !important;
   }
 }

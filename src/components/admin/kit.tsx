@@ -31,24 +31,24 @@ export function Field({ label, hint, children, className = "", group = false }: 
   const Wrap = group ? "div" : "label";
   return (
     <Wrap className={`grid grid-cols-1 content-start gap-1.5 ${className}`} {...(group ? { role: "group", "aria-label": label } : {})}>
-      <span className="text-sm font-medium text-ink">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       {children}
-      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
+      {hint ? <span className="text-xs text-indigo/65">{hint}</span> : null}
     </Wrap>
   );
 }
 
 export function TextInput({ value, onChange, placeholder, max, ...rest }: { value: string; onChange: (v: string) => void; placeholder?: string; max?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
-  return <input {...rest} className="field" value={value ?? ""} maxLength={max} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
+  return <input {...rest} className="adm-field" value={value ?? ""} maxLength={max} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
 }
 
 export function TextArea({ value, onChange, rows = 4, placeholder, max, mono = false }: { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; max?: number; mono?: boolean }) {
-  return <textarea className={`field ${mono ? "font-mono text-[0.85rem]" : ""}`} rows={rows} value={value ?? ""} maxLength={max} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
+  return <textarea className={`adm-field ${mono ? "text-[0.85rem]" : ""}`} rows={rows} value={value ?? ""} maxLength={max} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
 }
 
 export function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
-    <select className="field appearance-none bg-[length:16px] pr-10" value={value} onChange={(e) => onChange(e.target.value)}>
+    <select className="adm-field appearance-none bg-[length:16px] pr-10" value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -60,10 +60,10 @@ export function Select({ value, onChange, options }: { value: string; onChange: 
 
 export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl border border-line px-4 py-2.5">
+    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl border border-indigo/12 px-4 py-2.5">
       <span>
-        <span className="block text-sm font-medium text-ink">{label}</span>
-        {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
+        <span className="block text-sm font-medium">{label}</span>
+        {hint ? <span className="block text-xs text-indigo/65">{hint}</span> : null}
       </span>
       <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#1a0b4b]" />
     </label>
@@ -77,7 +77,7 @@ export function Chips({ options, value, onChange }: { options: { value: string; 
       {options.map((o) => {
         const on = value.includes(o.value);
         return (
-          <button key={o.value} type="button" className="chip !min-h-9 !px-3 text-sm" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}>
+          <button key={o.value} type="button" className="adm-chip !min-h-9 !px-3 text-sm" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}>
             {o.label}
           </button>
         );
@@ -88,10 +88,10 @@ export function Chips({ options, value, onChange }: { options: { value: string; 
 
 export function Panel({ title, children, actions, className = "" }: { title?: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[18px] border border-line bg-surface p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-[14px] border border-indigo/12 bg-white p-5 sm:p-6 ${className}`}>
       {title || actions ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title ? <h2 className="t-card text-ink">{title}</h2> : <span />}
+          {title ? <h2 className="t-card">{title}</h2> : <span />}
           {actions}
         </div>
       ) : null}
@@ -103,7 +103,7 @@ export function Panel({ title, children, actions, className = "" }: { title?: st
 export const statusPill = (status: string, publishAt?: string | null) => {
   const scheduled = status === "published" && publishAt && Date.parse(publishAt) > Date.now();
   const label = scheduled ? "Scheduled" : status === "published" ? "Published" : "Draft";
-  return <span className={`pill ${label === "Published" ? "pill-lilac" : "pill-outline"}`}>{label}</span>;
+  return <span className={`adm-pill ${label === "Published" ? "bg-mint" : "bg-indigo/[0.07]"}`}>{label}</span>;
 };
 
 /** Move an array item up or down. */

@@ -6,7 +6,7 @@ import { TOOLS } from "@/content/tools";
 import { AI_TAGS, BLOG_TAGS, type Kind } from "@/content/types";
 import { KIND_PATH } from "@/content";
 import { Blocks } from "@/components/article/Blocks";
-import { Cover } from "@/components/ui/Cover";
+import { FaceArt } from "@/components/ui/FaceArt";
 import { toast } from "@/components/ui/Toaster";
 import { BlockEditor } from "./BlockEditor";
 import { Chips, fail, Field, Panel, Select, slugify, TextArea, TextInput, Toggle, useAdminApi, type Item } from "./kit";
@@ -14,11 +14,6 @@ import { ImageField } from "./Media";
 
 const TOOL_OPTIONS = Object.entries(TOOLS).map(([value, t]) => ({ value, label: t.label }));
 const FORMATS = ["PDF", "Notion", "Docs", "Sheets", "Canva", "ZIP"].map((v) => ({ value: v, label: v }));
-const PATTERNS = [
-  { value: "dots", label: "Dot field" },
-  { value: "grid", label: "Fine grid" },
-  { value: "contours", label: "Dashed contours" },
-];
 const today = () => new Date().toISOString().slice(0, 10);
 
 const TITLES: Record<Kind, { one: string; field: "title" | "name" }> = {
@@ -51,16 +46,14 @@ const toLocal = (iso: string | null) => {
 
 function CoverField({ value, onChange, label = "Cover" }: { value: Item; onChange: (v: Item) => void; label?: string }) {
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-xl border border-line p-3">
-      <span className="text-sm font-medium text-ink">{label}</span>
+    <div className="grid grid-cols-1 gap-3 rounded-xl border border-indigo/12 p-3">
+      <span className="text-sm font-medium">{label}</span>
       <div className="grid items-start gap-3 sm:grid-cols-[1fr_200px]">
         <div className="grid grid-cols-1 gap-3">
-          <Field label="Pattern (used when there is no image)">
-            <Select value={value.shape || "dots"} onChange={(shape) => onChange({ ...value, shape })} options={PATTERNS} />
-          </Field>
-          <ImageField label="Image (optional, replaces the pattern)" value={value.image ? { src: value.image.src, alt: value.image.alt } : {}} onChange={(v) => onChange({ ...value, image: v.src ? { src: v.src, alt: v.alt } : undefined })} />
+          <p className="text-sm text-indigo/65">Without an image, the card shows a character face on colour.</p>
+          <ImageField label="Image (optional, replaces the face)" value={value.image ? { src: value.image.src, alt: value.image.alt } : {}} onChange={(v) => onChange({ ...value, image: v.src ? { src: v.src, alt: v.alt } : undefined })} />
         </div>
-        <Cover cover={value as any} className="aspect-[16/10] rounded-xl" sizes="200px" />
+        <FaceArt seed={label} tone="lilac" image={value.image?.src ? { src: value.image.src, alt: value.image.alt || "" } : undefined} className="aspect-[16/10] rounded-xl" />
       </div>
     </div>
   );
@@ -85,19 +78,19 @@ function FileRow({ slug, file, onChange, onRemove }: { slug: string; file: Item;
     }
   }
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <div className="grid grid-cols-1 gap-3 rounded-xl border border-indigo/12 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <Field label="Button label (what buyers see)">
         <TextInput value={file.label || ""} max={80} onChange={(label) => onChange({ ...file, label })} placeholder="Playbook (PDF)" />
       </Field>
       <div className="grid grid-cols-1 gap-1.5">
-        <span className="text-sm font-medium text-ink">File</span>
-        <label className={`btn btn-sm btn-ghost cursor-pointer justify-self-start ${busy ? "pointer-events-none opacity-60" : ""}`}>
+        <span className="text-sm font-medium">File</span>
+        <label className={`adm-btn adm-btn-quiet cursor-pointer justify-self-start ${busy ? "pointer-events-none opacity-60" : ""}`}>
           {busy ? "Uploading…" : file.key ? "Replace file" : "Upload file"}
           <input type="file" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
-        <span className="truncate text-xs text-muted">{file.key || "No file yet"}</span>
+        <span className="truncate text-xs text-indigo/65">{file.key || "No file yet"}</span>
       </div>
-      <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>
+      <button type="button" className="adm-btn adm-btn-quiet" onClick={onRemove}>
         Remove
       </button>
     </div>
@@ -193,7 +186,7 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
     }
   }
 
-  if (loading) return <p className="text-muted">Loading…</p>;
+  if (loading) return <p className="text-indigo/65">Loading…</p>;
 
   const isArticle = kind !== "templates";
 
@@ -202,7 +195,7 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          className="link inline-flex items-center gap-1.5 text-sm text-muted"
+          className="link inline-flex items-center gap-1.5 text-sm text-indigo/65"
           onClick={() => {
             if (!dirty || window.confirm("You have unsaved changes. Leave without saving?")) onClose();
           }}
@@ -211,26 +204,26 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
         </button>
         <div className="flex flex-wrap items-center gap-2">
           {original ? (
-            <span className="text-sm text-muted">{status === "published" ? (publishAt && new Date(publishAt) > new Date() ? "Scheduled" : "Published") : "Draft"}</span>
+            <span className="text-sm text-indigo/65">{status === "published" ? (publishAt && new Date(publishAt) > new Date() ? "Scheduled" : "Published") : "Draft"}</span>
           ) : (
-            <span className="text-sm text-muted">New {meta.one}</span>
+            <span className="text-sm text-indigo/65">New {meta.one}</span>
           )}
           {livePath && status === "published" ? (
-            <Link href={livePath} target="_blank" className="btn btn-sm btn-ghost">
+            <Link href={livePath} target="_blank" className="adm-btn adm-btn-quiet">
               View live page
             </Link>
           ) : null}
-          <button type="button" className="btn btn-sm btn-ghost" disabled={saving} onClick={() => save("draft")}>
+          <button type="button" className="adm-btn adm-btn-quiet" disabled={saving} onClick={() => save("draft")}>
             {status === "published" && original ? "Unpublish (save as draft)" : "Save draft"}
           </button>
-          <button type="button" className="btn btn-sm btn-primary" disabled={saving} onClick={() => save("published")}>
+          <button type="button" className="adm-btn" disabled={saving} onClick={() => save("published")}>
             {saving ? "Saving…" : status === "published" ? "Save changes" : publishAt ? "Schedule" : "Publish"}
           </button>
         </div>
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl border border-danger p-3 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-xl border border-[#b3320b] p-3 text-sm font-medium text-[#b3320b]">
           {error}
         </p>
       ) : null}
@@ -264,7 +257,7 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
               {lockSlug ? (
                 <button
                   type="button"
-                  className="btn btn-sm btn-ghost shrink-0"
+                  className="adm-btn adm-btn-quiet shrink-0"
                   onClick={() => {
                     if (window.confirm("Changing the address breaks old links and saved bookmarks to this page. Continue?")) setLockSlug(false);
                   }}
@@ -358,17 +351,17 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
         <CoverField value={data.cover || { shape: "dots" }} onChange={(cover) => set({ cover })} />
         {kind === "templates" ? (
           <div className="mt-4 grid gap-3">
-            <p className="text-sm font-medium text-ink">Preview images from inside (2 to 4)</p>
+            <p className="text-sm font-medium">Preview images from inside (2 to 4)</p>
             {(data.previews || []).map((p: Item, n: number) => (
               <div key={n} className="grid grid-cols-1 gap-2">
                 <CoverField label={`Preview ${n + 1}`} value={p} onChange={(v) => set({ previews: data.previews.map((x: Item, k: number) => (k === n ? v : x)) })} />
-                <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ previews: data.previews.filter((_: Item, k: number) => k !== n) })}>
+                <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ previews: data.previews.filter((_: Item, k: number) => k !== n) })}>
                   Remove preview {n + 1}
                 </button>
               </div>
             ))}
             {(data.previews || []).length < 4 ? (
-              <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ previews: [...(data.previews || []), { shape: "grid" }] })}>
+              <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ previews: [...(data.previews || []), { shape: "grid" }] })}>
                 + Add preview
               </button>
             ) : null}
@@ -392,16 +385,16 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
         <Panel
           title="Page content"
           actions={
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPreview((p) => !p)}>
+            <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setPreview((p) => !p)}>
               {preview ? "Hide preview" : "Show preview"}
             </button>
           }
         >
           {preview ? (
-            <div className="mb-6 rounded-[18px] border border-line bg-bg p-5 sm:p-8">
-              <p className="t-label mb-2">Preview (the real page may differ slightly)</p>
-              <h3 className="t-h2 text-ink">{title || "Untitled"}</h3>
-              {(data.hook || data.line || data.what) && <p className="t-lead mt-3">{data.hook || data.line || data.what}</p>}
+            <div className="mb-6 rounded-[14px] border border-indigo/12 bg-offwhite p-5 sm:p-8">
+              <p className="text-[0.8rem] font-bold text-indigo/60 mb-2">Preview (the real page may differ slightly)</p>
+              <h3 className="text-[1.4rem] font-extrabold tracking-[-0.02em]">{title || "Untitled"}</h3>
+              {(data.hook || data.line || data.what) && <p className="text-[1.05rem] mt-3">{data.hook || data.line || data.what}</p>}
               <div className="mt-8">
                 <Blocks blocks={data.body || []} page="preview" />
               </div>
@@ -422,13 +415,13 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
             </div>
           </Panel>
           <Panel title="Files buyers get">
-            <p className="mb-3 text-sm text-muted">Stored privately. Buyers only get short-lived download links, never a permanent address.</p>
+            <p className="mb-3 text-sm text-indigo/65">Stored privately. Buyers only get short-lived download links, never a permanent address.</p>
             <div className="grid grid-cols-1 gap-3">
               {(data.files || []).map((f: Item, n: number) => (
                 <FileRow key={n} slug={effectiveSlug} file={f} onChange={(v) => set({ files: data.files.map((x: Item, k: number) => (k === n ? v : x)) })} onRemove={() => set({ files: data.files.filter((_: Item, k: number) => k !== n) })} />
               ))}
               {(data.files || []).length < 8 ? (
-                <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ files: [...(data.files || []), { label: "", key: "" }] })}>
+                <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ files: [...(data.files || []), { label: "", key: "" }] })}>
                   + Add file
                 </button>
               ) : null}
@@ -455,10 +448,10 @@ export function ItemEditor({ kind, slug: initial, from, onClose, onSaved }: { ki
           </Field>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => save(status === "published" ? "published" : "draft")}>
+          <button type="button" className="adm-btn" disabled={saving} onClick={() => save(status === "published" ? "published" : "draft")}>
             {saving ? "Saving…" : "Save"}
           </button>
-          <button type="button" className="btn btn-ghost" disabled={saving} onClick={() => save("published")}>
+          <button type="button" className="adm-btn adm-btn-quiet" disabled={saving} onClick={() => save("published")}>
             {publishAt ? "Save and schedule" : "Save and publish"}
           </button>
         </div>

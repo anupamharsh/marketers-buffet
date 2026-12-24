@@ -32,11 +32,11 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[18px] border border-line bg-surface p-8 text-center text-muted">{children}</p>;
+  return <p className="rounded-[22px] border-[3px] border-indigo bg-white p-8 text-center">{children}</p>;
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <li className="flex flex-wrap items-center gap-3 rounded-[18px] border border-line bg-surface p-4">{children}</li>;
+  return <li className="flex flex-wrap items-center gap-3 rounded-[22px] border-[3px] border-indigo bg-white p-4">{children}</li>;
 }
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -82,7 +82,7 @@ export function Account() {
   }
 
   if (!authConfigured()) return <Empty>Accounts aren&apos;t switched on yet. Check back soon.</Empty>;
-  if (!ready || !session) return <p className="text-muted">Loading…</p>;
+  if (!ready || !session) return <p className="text-indigo/80">Loading…</p>;
 
   const now = Date.now();
   const calls = me?.calls ?? [];
@@ -92,12 +92,12 @@ export function Account() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-muted">
-          Signed in as <span className="font-semibold text-ink">{session.user.email}</span>
+        <p className="text-indigo/80">
+          Signed in as <span className="font-semibold">{session.user.email}</span>
         </p>
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-second btn-sm"
           onClick={async () => {
             await signOut();
             router.replace("/");
@@ -109,7 +109,7 @@ export function Account() {
 
       <div role="tablist" aria-label="Account sections" className="no-scrollbar -mx-1 mt-8 flex gap-2 overflow-x-auto px-1 py-1">
         {TABS.map((t) => (
-          <button key={t.id} id={`tab-${t.id}`} role="tab" type="button" aria-selected={tab === t.id} aria-controls="account-panel" aria-pressed={tab === t.id} className="chip shrink-0" onClick={() => pick(t.id)}>
+          <button key={t.id} id={`tab-${t.id}`} role="tab" type="button" aria-selected={tab === t.id} aria-controls="account-panel" aria-pressed={tab === t.id} className="pill shrink-0" onClick={() => pick(t.id)}>
             {t.label}
           </button>
         ))}
@@ -119,7 +119,7 @@ export function Account() {
         {err ? (
           <Empty>{err}</Empty>
         ) : !me ? (
-          <p className="text-muted">Loading…</p>
+          <p className="text-indigo/80">Loading…</p>
         ) : tab === "saved" ? (
           <ItemList lookup={me.items} items={me.bookmarks.map((b) => ({ kind: b.kind, slug: b.slug, at: b.created_at }))} empty="Nothing saved yet. Tap the bookmark on any card to keep it here." />
         ) : tab === "viewed" ? (
@@ -132,14 +132,14 @@ export function Account() {
                 return (
                   <Row key={p.razorpay_order_id}>
                     <span className="min-w-0 flex-1">
-                      <Link href={`/templates/${p.template_slug}`} className="link font-semibold text-ink">
+                      <Link href={`/templates/${p.template_slug}`} className="link font-semibold">
                         {t?.name ?? p.template_slug}
                       </Link>
-                      <span className="block text-sm text-muted">
+                      <span className="block text-sm">
                         {formatPrice(p.amount / 100)} · {p.paid_at ? formatDate(p.paid_at) : ""} · Order {p.razorpay_order_id}
                       </span>
                     </span>
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => redownload(p.template_slug)}>
+                    <button type="button" className="btn btn-main btn-sm" onClick={() => redownload(p.template_slug)}>
                       Download
                     </button>
                   </Row>
@@ -148,7 +148,7 @@ export function Account() {
             </ul>
           ) : (
             <Empty>
-              No purchases yet. <Link href="/templates" className="underline underline-offset-2">Browse templates</Link>.
+              No purchases yet. <Link href="/templates" className="link">Browse templates</Link>.
             </Empty>
           )
         ) : tab === "downloads" ? (
@@ -159,12 +159,12 @@ export function Account() {
                 return (
                   <Row key={`${d.template_slug}-${i}`}>
                     <span className="min-w-0 flex-1">
-                      <Link href={`/templates/${d.template_slug}`} className="link font-semibold text-ink">
+                      <Link href={`/templates/${d.template_slug}`} className="link font-semibold">
                         {t?.name ?? d.template_slug}
                       </Link>
-                      <span className="block text-sm text-muted">{formatDate(d.created_at)}</span>
+                      <span className="block text-sm">{formatDate(d.created_at)}</span>
                     </span>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => redownload(d.template_slug)}>
+                    <button type="button" className="btn btn-second btn-sm" onClick={() => redownload(d.template_slug)}>
                       Download again
                     </button>
                   </Row>
@@ -183,7 +183,7 @@ export function Account() {
               ].map((g) =>
                 g.list.length ? (
                   <section key={g.h}>
-                    <h2 className="t-label mb-3">{g.h}</h2>
+                    <h2 className="label mb-3">{g.h}</h2>
                     <ul className="grid gap-3">
                       {g.list.map((c) => (
                         <Row key={c.uid}>
@@ -191,8 +191,8 @@ export function Account() {
                             <Icon name="user" size={18} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-semibold text-ink">{c.title || "Call"}</span>
-                            <span className="block text-sm text-muted">{c.start_at ? `${formatDate(c.start_at)} · ${time(c.start_at)}` : "Time to be confirmed"}</span>
+                            <span className="block font-semibold">{c.title || "Call"}</span>
+                            <span className="block text-sm">{c.start_at ? `${formatDate(c.start_at)} · ${time(c.start_at)}` : "Time to be confirmed"}</span>
                           </span>
                         </Row>
                       ))}
@@ -203,7 +203,7 @@ export function Account() {
             </div>
           ) : (
             <Empty>
-              No calls yet. <Link href="/book-a-call" className="underline underline-offset-2">Book a free intro call</Link>. Book with this email and it shows here.
+              No calls yet. <Link href="/book-a-call" className="link">Book a free intro call</Link>. Book with this email and it shows here.
             </Empty>
           )
         ) : (
@@ -221,14 +221,14 @@ function ItemList({ items, empty, lookup }: { items: { kind: Kind; slug: string;
     <ul className="grid gap-3">
       {rows.map((r) => (
         <Row key={`${r.kind}:${r.slug}`}>
-          <span className="pill pill-lilac">{r.item!.label}</span>
+          <span className="pill pill-sm !bg-lilac">{r.item!.label}</span>
           <span className="min-w-0 flex-1">
-            <Link href={r.item!.href} className="link font-semibold text-ink">
+            <Link href={r.item!.href} className="link font-semibold">
               {r.item!.title}
             </Link>
-            <span className="block truncate text-sm text-muted">{r.item!.sub}</span>
+            <span className="block truncate text-sm">{r.item!.sub}</span>
           </span>
-          <span className="text-xs text-muted">{formatDate(r.at)}</span>
+          <span className="text-xs">{formatDate(r.at)}</span>
         </Row>
       ))}
     </ul>
@@ -249,22 +249,22 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
     onSaved();
   }
   return (
-    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[18px] border border-line bg-surface p-6">
-      <p className="text-sm text-muted">Used to fill in your comments automatically.</p>
+    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[22px] border-[3px] border-indigo bg-white p-6">
+      <p className="text-sm">Used to fill in your comments automatically.</p>
       {(["name", "position", "company"] as const).map((k) => (
-        <label key={k} className="grid gap-1.5 text-sm font-medium capitalize text-ink">
+        <label key={k} className="grid gap-1.5 text-sm font-medium capitalize">
           {k}
           <input className="field" value={f[k]} maxLength={60} onChange={(e) => setF({ ...f, [k]: e.target.value })} autoComplete={k === "name" ? "name" : k === "company" ? "organization" : "organization-title"} />
         </label>
       ))}
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl border border-line px-4 py-2.5">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-[18px] border-2 border-indigo/15 bg-white px-4 py-2.5">
         <span>
-          <span className="block text-sm font-semibold text-ink">Newsletter</span>
-          <span className="block text-xs text-muted">What moved in marketing, every two weeks.</span>
+          <span className="block text-sm font-semibold">Newsletter</span>
+          <span className="block text-xs">What moved in marketing, every two weeks.</span>
         </span>
         <input type="checkbox" role="switch" checked={f.newsletter} onChange={(e) => setF({ ...f, newsletter: e.target.checked })} className="h-5 w-5 accent-[#1a0b4b]" />
       </label>
-      <button type="submit" className="btn btn-primary justify-self-start" disabled={busy}>
+      <button type="submit" className="btn btn-main justify-self-start" disabled={busy}>
         {busy ? "Saving…" : "Save settings"}
       </button>
     </form>

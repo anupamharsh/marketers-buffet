@@ -36,7 +36,7 @@ export function SignIn() {
   }, [ready, session, next, router]);
 
   if (!authConfigured()) {
-    return <p className="rounded-[18px] border border-line bg-surface p-5 text-muted">Sign-in isn&apos;t switched on yet. Check back soon.</p>;
+    return <p className="rounded-[22px] border-[3px] border-indigo bg-white p-5">Sign-in isn&apos;t switched on yet. Check back soon.</p>;
   }
 
   async function google() {
@@ -80,19 +80,17 @@ export function SignIn() {
 
   return (
     <div className="grid gap-6">
-      <button type="button" onClick={google} disabled={busy} className="btn btn-ghost min-h-12 w-full gap-3">
+      <button type="button" onClick={google} disabled={busy} className="btn btn-second min-h-12 w-full gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/tools/google.svg" alt="" width={18} height={18} className="dark:hidden" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/tools/google-light.svg" alt="" width={18} height={18} className="hidden dark:block" />
+        <img src="/icons/tools/google.svg" alt="" width={18} height={18}/>
         Continue with Google
       </button>
-      <div className="flex items-center gap-3 text-sm text-muted" aria-hidden>
-        <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+      <div className="flex items-center gap-3 text-sm" aria-hidden>
+        <span className="h-px flex-1 bg-indigo/20" /> or <span className="h-px flex-1 bg-indigo/20" />
       </div>
       {step === "email" ? (
         <form onSubmit={sendCode} noValidate className="grid gap-3">
-          <label htmlFor={`${id}-e`} className="text-sm font-medium text-ink">
+          <label htmlFor={`${id}-e`} className="text-sm font-medium">
             Email
           </label>
           <input
@@ -108,18 +106,18 @@ export function SignIn() {
               setErr(null);
             }}
           />
-          <button type="submit" className="btn btn-primary w-full" disabled={busy}>
+          <button type="submit" className="btn btn-main w-full" disabled={busy}>
             {busy ? "Sending…" : "Email me a code"}
           </button>
         </form>
       ) : (
         <form onSubmit={verify} noValidate className="grid gap-3">
           {info ? (
-            <p role="status" className="text-sm text-muted">
+            <p role="status" className="text-sm">
               {info}
             </p>
           ) : null}
-          <label htmlFor={`${id}-c`} className="text-sm font-medium text-ink">
+          <label htmlFor={`${id}-c`} className="text-sm font-medium">
             One-time code
           </label>
           <input
@@ -134,12 +132,12 @@ export function SignIn() {
               setErr(null);
             }}
           />
-          <button type="submit" className="btn btn-primary w-full" disabled={busy}>
+          <button type="submit" className="btn btn-main w-full" disabled={busy}>
             {busy ? "Checking…" : "Sign in"}
           </button>
           <button
             type="button"
-            className="btn btn-sm mx-auto text-muted underline underline-offset-4"
+            className="btn btn-sm mx-auto link"
             onClick={() => {
               setStep("email");
               setCode("");
@@ -151,7 +149,7 @@ export function SignIn() {
         </form>
       )}
       {err ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-sm font-medium text-[#b3320b]">
           {err}
         </p>
       ) : null}

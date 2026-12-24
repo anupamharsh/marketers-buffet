@@ -8,16 +8,16 @@ const KIND_LABEL: Record<string, string> = { blog: "Posts", automations: "Automa
 function Stat({ label, value, onClick }: { label: string; value: string; onClick?: () => void }) {
   const inner = (
     <>
-      <span className="block text-sm text-muted">{label}</span>
-      <span className="t-h2 mt-1 block text-ink">{value}</span>
+      <span className="block text-sm text-indigo/65">{label}</span>
+      <span className="text-[1.4rem] font-extrabold tracking-[-0.02em] mt-1 block">{value}</span>
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} className="rounded-[18px] border border-line bg-surface p-5 text-left hover:border-accent">
+    <button type="button" onClick={onClick} className="rounded-[14px] border border-indigo/12 bg-white p-5 text-left hover:border-indigo/30">
       {inner}
     </button>
   ) : (
-    <div className="rounded-[18px] border border-line bg-surface p-5">{inner}</div>
+    <div className="rounded-[14px] border border-indigo/12 bg-white p-5">{inner}</div>
   );
 }
 
@@ -30,15 +30,15 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
       setD({ stats: {}, content: [], recent: [] });
     });
   }, [call]);
-  if (!d) return <p className="text-muted">Loading…</p>;
+  if (!d) return <p className="text-indigo/65">Loading…</p>;
   const s = d.stats || {};
   const count = (kind: string, status: string) => Number((d.content as Item[]).find((c) => c.kind === kind && c.status === status)?.n ?? 0);
 
   return (
     <div className="grid grid-cols-1 gap-6">
       <div>
-        <h2 className="t-h3 text-ink">Overview</h2>
-        <p className="mt-1 text-sm text-muted">{role === "admin" ? "You're an admin: you can change everything." : "You're an editor: you can edit content, text and comments."}</p>
+        <h2 className="text-[1.125rem] font-extrabold">Overview</h2>
+        <p className="mt-1 text-sm text-indigo/65">{role === "admin" ? "You're an admin: you can change everything." : "You're an editor: you can edit content, text and comments."}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -59,25 +59,25 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {Object.entries(KIND_LABEL).map(([kind, label]) => (
             <li key={kind}>
-              <button type="button" onClick={() => go(kind)} className="flex w-full items-center justify-between rounded-xl border border-line p-3 text-left hover:border-accent">
-                <span className="font-medium text-ink">{label}</span>
-                <span className="text-sm text-muted">
+              <button type="button" onClick={() => go(kind)} className="flex w-full items-center justify-between rounded-xl border border-indigo/12 p-3 text-left hover:border-indigo/30">
+                <span className="font-medium">{label}</span>
+                <span className="text-sm text-indigo/65">
                   {count(kind, "published")} published · {count(kind, "draft")} drafts
                 </span>
               </button>
             </li>
           ))}
         </ul>
-        {(d.content as Item[]).length === 0 ? <p className="mt-4 text-sm text-muted">The site is showing its starter content. Open any section and import it, or just add something new.</p> : null}
+        {(d.content as Item[]).length === 0 ? <p className="mt-4 text-sm text-indigo/65">The site is showing its starter content. Open any section and import it, or just add something new.</p> : null}
       </Panel>
 
       {(d.recent as Item[]).length ? (
         <Panel title="Latest paid orders">
           <ul className="grid grid-cols-1 gap-2 text-sm">
             {(d.recent as Item[]).map((o) => (
-              <li key={o.order_id} className="flex flex-wrap justify-between gap-2 border-b border-line pb-2 last:border-0">
-                <span className="text-ink">{o.template_slug}</span>
-                <span className="text-muted">
+              <li key={o.order_id} className="flex flex-wrap justify-between gap-2 border-b border-indigo/12 pb-2 last:border-0">
+                <span className="">{o.template_slug}</span>
+                <span className="text-indigo/65">
                   ₹{Number(o.rupees).toLocaleString("en-IN")} · {o.email} · {o.paid_at ? formatDate(o.paid_at) : ""}
                 </span>
               </li>
@@ -87,18 +87,18 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
       ) : null}
 
       <Panel title="Quick help">
-        <ul className="grid grid-cols-1 gap-2 text-sm text-muted">
+        <ul className="grid grid-cols-1 gap-2 text-sm text-indigo/65">
           <li>
-            <strong className="text-ink">Write something new:</strong> open Posts, Automations, AI in marketing or Templates and click New.
+            <strong className="">Write something new:</strong> open Posts, Automations, AI in marketing or Templates and click New.
           </li>
           <li>
-            <strong className="text-ink">Change words on the site:</strong> open Site text. Homepage lines, your story, contact details and the legal pages are all there.
+            <strong className="">Change words on the site:</strong> open Site text. Homepage lines, your story, contact details and the legal pages are all there.
           </li>
           <li>
-            <strong className="text-ink">Drafts and scheduling:</strong> a draft is only visible here. Set &quot;Go live at&quot; to publish later.
+            <strong className="">Drafts and scheduling:</strong> a draft is only visible here. Set &quot;Go live at&quot; to publish later.
           </li>
           <li>
-            <strong className="text-ink">Changes appear:</strong> within a minute of saving (up to 5 minutes for scheduled items).
+            <strong className="">Changes appear:</strong> within a minute of saving (up to 5 minutes for scheduled items).
           </li>
         </ul>
       </Panel>

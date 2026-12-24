@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site as siteDefaults } from "@/content/site";
 import { getSite } from "@/lib/server/content";
 import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent";
-import { THEME_SCRIPT } from "@/lib/theme";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Analytics } from "@/components/layout/Analytics";
 import { Toaster } from "@/components/ui/Toaster";
-import { Fades } from "@/components/ui/Fades";
 
-// Manrope (SIL Open Font License), self-hosted by Next.js at build time. One font for everything.
-const manrope = Manrope({
-  subsets: ["latin", "latin-ext"], // latin-ext carries the rupee sign
+// Manrope (SIL Open Font License), the client's file, self-hosted. The only font on the site.
+const manrope = localFont({
+  src: [{ path: "../fonts/Manrope-Variable.woff2", weight: "200 800", style: "normal" }],
   display: "swap",
   variable: "--font-manrope",
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,10 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1A0B4B" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
-  ],
+  themeColor: "#FFC72C",
   width: "device-width",
   initialScale: 1,
 };
@@ -53,9 +49,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const site = await getSite();
   return (
-    <html lang="en-IN" className={manrope.variable} suppressHydrationWarning>
+    <html lang="en-IN" className={manrope.variable}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + CONSENT_DEFAULTS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS_SCRIPT }} />
       </head>
       {/* Browser extensions add attributes to <body> before React loads; ignore only those. */}
       <body suppressHydrationWarning className="flex min-h-screen flex-col">
@@ -63,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <AuthProvider>
-          <Header site={site} />
+          <Header />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
@@ -71,7 +67,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <CookieBanner />
           <Toaster />
           <Analytics />
-          <Fades />
         </AuthProvider>
       </body>
     </html>

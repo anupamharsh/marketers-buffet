@@ -9,12 +9,12 @@ const PAID = process.env.NEXT_PUBLIC_CAL_PAID_URL || "";
 type Kind = "intro" | "paid";
 
 /** Cal ID is built on Cal.com, so its booking pages accept Cal.com's inline embed URL. */
-function embedUrl(url: string, dark: boolean) {
+function embedUrl(url: string) {
   const u = new URL(url.replace(/\/$/, "") + "/embed");
   u.searchParams.set("embed", "");
   u.searchParams.set("embedType", "inline");
   u.searchParams.set("layout", "month_view");
-  u.searchParams.set("theme", dark ? "dark" : "light");
+  u.searchParams.set("theme", "light");
   return u.toString();
 }
 
@@ -25,12 +25,10 @@ function embedUrl(url: string, dark: boolean) {
  */
 export function Booking() {
   const [kind, setKind] = useState<Kind>("intro");
-  const [dark, setDark] = useState(false);
   const [booked, setBooked] = useState(false);
   const url = kind === "intro" ? INTRO : PAID;
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
     const p = new URLSearchParams(window.location.search);
     if (p.get("booked") === "1") {
       // Cal ID's "redirect on booking" can land here inside the iframe: lift it to the full page.
@@ -61,16 +59,16 @@ export function Booking() {
     return () => window.removeEventListener("message", on);
   }, []);
 
-  const src = useMemo(() => (url ? embedUrl(url, dark) : ""), [url, dark]);
+  const src = useMemo(() => (url ? embedUrl(url) : ""), [url]);
 
   if (booked) {
     return (
-      <div role="status" className="rounded-[18px] border border-line bg-surface p-8 text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-lilac text-indigo">
+      <div role="status" className="card !bg-white p-8 text-center">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-mint text-indigo">
           <Icon name="check" size={22} />
         </span>
-        <p className="t-h3 mt-4 text-ink">Booked. A calendar invite is on its way.</p>
-        <p className="mt-2 text-muted">Check your inbox (and spam, just in case). You can reschedule from the invite.</p>
+        <p className="h3 mt-4">Booked. A calendar invite is on its way.</p>
+        <p className="mt-2">Check your inbox (and spam, just in case). You can reschedule from the invite.</p>
       </div>
     );
   }
@@ -82,7 +80,7 @@ export function Booking() {
   ];
 
   return (
-    <div className="rounded-[18px] border border-line bg-surface p-2">
+    <div className="card !bg-white p-2">
       <div role="tablist" aria-label="Call type" className="grid grid-cols-2 gap-2">
         {options.map((o) => (
           <button
@@ -95,28 +93,28 @@ export function Booking() {
               setKind(o.k);
               track({ event: "call_booking_start", call_type: o.k === "intro" ? "free_intro" : "paid" });
             }}
-            className={`flex min-h-16 flex-col items-start justify-center rounded-[18px] px-4 py-3 text-left transition-colors duration-200 ${
-              kind === o.k ? "bg-indigo text-offwhite dark:bg-lilac dark:text-indigo" : "text-ink hover:bg-ink/[0.04]"
+            className={`flex min-h-16 flex-col items-start justify-center rounded-[20px] px-4 py-3 text-left transition-colors duration-200 ${
+              kind === o.k ? "bg-indigo text-white" : "hover:bg-indigo/[0.05]"
             }`}
           >
-            <span className="font-semibold">{o.title}</span>
-            <span className={`text-sm ${kind === o.k ? "opacity-80" : "text-muted"}`}>
+            <span className="font-extrabold">{o.title}</span>
+            <span className={"text-[0.9rem] font-semibold"}>
               {o.meta} · {o.price}
             </span>
           </button>
         ))}
       </div>
-      <div id="booking-panel" role="tabpanel" className="mt-2 overflow-hidden rounded-[18px]">
+      <div id="booking-panel" role="tabpanel" className="mt-2 overflow-hidden rounded-[20px]">
         {src ? (
           <>
-            <iframe key={src} src={src} title={`Book: ${options.find((o) => o.k === kind)!.title}`} loading="lazy" className="h-[720px] w-full border-0 bg-surface" allow="payment" />
-            <p className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm text-muted">
+            <iframe key={src} src={src} title={`Book: ${options.find((o) => o.k === kind)!.title}`} loading="lazy" className="h-[720px] w-full border-0 bg-white" allow="payment" />
+            <p className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[0.9rem] font-semibold">
               Calendar not loading?
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link inline-flex items-center gap-1 font-semibold text-ink"
+                className="link inline-flex items-center gap-1"
                 onClick={() => track({ event: "call_booking_start", call_type: kind === "intro" ? "free_intro" : "paid" })}
               >
                 Open the booking page <Icon name="arrow-right" size={15} />
@@ -124,9 +122,9 @@ export function Booking() {
             </p>
           </>
         ) : (
-          <p className="p-8 text-center text-muted">
+          <p className="p-8 text-center">
             {kind === "paid" ? "Paid sessions open soon. Book the free intro call for now." : "Booking opens soon."}{" "}
-            <a href="mailto:marketersbuffet@gmail.com" className="underline underline-offset-2">
+            <a href="mailto:marketersbuffet@gmail.com" className="link">
               Or email me
             </a>
             .

@@ -84,34 +84,34 @@ export function MediaPicker({ open, onClose, onPick, multiple = false }: { open:
 
   return (
     <div className="fixed inset-0 z-[170] flex items-start justify-center overflow-y-auto bg-black/50 p-4 sm:py-12" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Choose an image" className="w-full max-w-3xl rounded-[18px] border border-line bg-bg p-5 sm:p-6">
+      <div role="dialog" aria-modal="true" aria-label="Choose an image" className="w-full max-w-3xl rounded-[14px] border border-indigo/12 bg-offwhite p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="t-card text-ink">Choose an image</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+          <h2 className="t-card">Choose an image</h2>
+          <button type="button" className="adm-btn adm-btn-quiet !w-10 !p-0" onClick={onClose} aria-label="Close">
             <Icon name="x" size={18} />
           </button>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple={multiple} className="sr-only" id="mb-upload" onChange={(e) => files(e.target.files)} />
-          <label htmlFor="mb-upload" className={`btn btn-primary cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          <label htmlFor="mb-upload" className={`adm-btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
             {busy ? "Uploading…" : "Upload from your computer"}
           </label>
-          <p className="text-sm text-muted">PNG, JPG, WebP, GIF or AVIF, up to 10 MB. Photos of real work and real people work best.</p>
+          <p className="text-sm text-indigo/65">PNG, JPG, WebP, GIF or AVIF, up to 10 MB. Photos of real work and real people work best.</p>
         </div>
         <div className="mt-6">
           {media === null ? (
-            <p className="text-muted">Loading…</p>
+            <p className="text-indigo/65">Loading…</p>
           ) : media.length === 0 ? (
-            <p className="rounded-[18px] border border-line p-8 text-center text-muted">No images yet. Upload the first one above.</p>
+            <p className="rounded-[14px] border border-indigo/12 p-8 text-center text-indigo/65">No images yet. Upload the first one above.</p>
           ) : (
             <ul className="grid max-h-[50vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 md:grid-cols-4">
               {media.map((m) => {
                 const on = chosen.some((c) => c.url === m.url);
                 return (
                   <li key={m.id}>
-                    <button type="button" onClick={() => (multiple ? toggle(m) : (onPick([{ url: m.url, alt: m.alt || "" }]), onClose()))} aria-pressed={on} className={`group block w-full overflow-hidden rounded-xl border text-left ${on ? "border-accent ring-2 ring-accent" : "border-line"}`}>
+                    <button type="button" onClick={() => (multiple ? toggle(m) : (onPick([{ url: m.url, alt: m.alt || "" }]), onClose()))} aria-pressed={on} className={`group block w-full overflow-hidden rounded-xl border text-left ${on ? "border-accent ring-2 ring-accent" : "border-indigo/12"}`}>
                       <img src={m.url} alt={m.alt || ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                      <span className="block truncate px-2 py-1.5 text-xs text-muted">{m.alt || m.path.split("/").pop()}</span>
+                      <span className="block truncate px-2 py-1.5 text-xs text-indigo/65">{m.alt || m.path.split("/").pop()}</span>
                     </button>
                   </li>
                 );
@@ -121,10 +121,10 @@ export function MediaPicker({ open, onClose, onPick, multiple = false }: { open:
         </div>
         {multiple ? (
           <div className="mt-5 flex items-center justify-between gap-3">
-            <span className="text-sm text-muted">{chosen.length} selected</span>
+            <span className="text-sm text-indigo/65">{chosen.length} selected</span>
             <button
               type="button"
-              className="btn btn-primary"
+              className="adm-btn"
               disabled={!chosen.length}
               onClick={() => {
                 onPick(chosen);
@@ -145,16 +145,16 @@ export function ImageField({ label, value, onChange, hint }: { label: string; va
   const [open, setOpen] = useState(false);
   return (
     <div className="grid grid-cols-1 gap-2">
-      <span className="text-sm font-medium text-ink">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       <div className="flex flex-wrap items-start gap-3">
-        {value.src ? <img src={value.src} alt={value.alt || ""} className="h-24 w-32 rounded-xl border border-line object-cover" /> : <span className="grid h-24 w-32 place-items-center rounded-xl border border-dashed border-line text-xs text-muted">No image</span>}
+        {value.src ? <img src={value.src} alt={value.alt || ""} className="h-24 w-32 rounded-xl border border-indigo/12 object-cover" /> : <span className="grid h-24 w-32 place-items-center rounded-xl border border-dashed border-indigo/12 text-xs text-indigo/65">No image</span>}
         <div className="grid grid-cols-1 gap-2">
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(true)}>
+            <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setOpen(true)}>
               {value.src ? "Change image" : "Add image"}
             </button>
             {value.src ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => onChange({ src: undefined, alt: value.alt || "" })}>
+              <button type="button" className="adm-btn adm-btn-quiet" onClick={() => onChange({ src: undefined, alt: value.alt || "" })}>
                 Remove
               </button>
             ) : null}
@@ -164,7 +164,7 @@ export function ImageField({ label, value, onChange, hint }: { label: string; va
       <Field label="Alt text (describes the image for screen readers)">
         <TextInput value={value.alt || ""} max={200} onChange={(alt) => onChange({ src: value.src, alt })} placeholder="What the image shows" />
       </Field>
-      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="text-xs text-indigo/65">{hint}</p> : null}
       <MediaPicker open={open} onClose={() => setOpen(false)} onPick={([p]) => onChange({ src: p.url, alt: value.alt || p.alt })} />
     </div>
   );

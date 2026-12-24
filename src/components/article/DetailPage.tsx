@@ -1,15 +1,20 @@
+/* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
 import type { Block, Cover as CoverT, Kind } from "@/content/types";
-import { Cover } from "@/components/ui/Cover";
+import { SECTIONS } from "@/content/site";
+import { Character } from "@/components/brand/Character";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { Blocks } from "./Blocks";
 import { ShareBar } from "./ShareBar";
 import { Comments } from "./Comments";
 import { TrackView } from "./TrackView";
+import { EndBand } from "./EndBand";
 
 /**
- * Shared layout for automation and AI edge pages: fixed header (title, line,
- * pills, date), flexible block body, sticky share bar, comments.
+ * Shared layout for automation and AI in Marketing pages, built like the blog
+ * post (design 07): section-colour header with the section's character, then
+ * the 680px reading column on off-white, share and save, comments, related,
+ * and the Kabu band.
  */
 export function DetailPage({
   kind,
@@ -22,7 +27,7 @@ export function DetailPage({
   body,
   children,
 }: {
-  kind: Exclude<Kind, "templates" | "blog">;
+  kind: "automations" | "ai-edge";
   slug: string;
   title: string;
   line: string;
@@ -32,36 +37,42 @@ export function DetailPage({
   body: Block[];
   children?: ReactNode;
 }) {
+  const s = SECTIONS[kind];
   const path = `/${kind}/${slug}`;
+  const k: Kind = kind;
   return (
     <>
-      <TrackView kind={kind} slug={slug} title={title} />
+      <TrackView kind={k} slug={slug} title={title} />
       <article>
-        <header className="shell pt-32 md:pt-40">
-          <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5">{pills}</div>
-              <h1 className="mt-6 t-h1 text-ink">{title}</h1>
-              <p className="t-lead mt-6 max-w-2xl">{line}</p>
+        <header className={`band on-${s.tone}`}>
+          <div className="shell grid items-end gap-8 pb-10 pt-28 md:grid-cols-[1fr_auto] md:pb-12 md:pt-32">
+            <div className="max-w-[820px]">
+              <p className="label">{s.label}</p>
+              <h1 className="h1 mt-3">{title}</h1>
+              <p className="lead mt-5 max-w-[620px]">{line}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-indigo">{pills}</div>
+              <p className="label mt-5">{date}</p>
             </div>
-            <div className="flex items-center gap-3 lg:justify-end">
-              <span className="text-sm text-muted">{date}</span>
-              <BookmarkButton kind={kind} slug={slug} title={title} />
+            <div className="w-[150px] justify-self-start sm:w-[170px] md:justify-self-end md:w-[210px]">
+              <Character id={s.character} />
             </div>
           </div>
-          <Cover cover={cover} priority sizes="(min-width: 1280px) 1180px, 100vw" className="mt-12 aspect-[21/9] rounded-[18px]" />
         </header>
-        <div className="shell mt-14 pb-16">
-          <div id="article-body" className="mx-auto max-w-[44rem]">
-            <Blocks blocks={body} page={path.slice(1)} />
-            <ShareBar title={title} path={path} />
-          </div>
-          <div className="mx-auto max-w-[44rem]">
-            <Comments kind={kind} slug={slug} />
+        <div className="on-offwhite">
+          <div className="shell pb-16 pt-12 md:pt-16">
+            <div id="article-body" className="mx-auto max-w-[680px]">
+              {cover.image ? (
+                <img src={cover.image.src} alt={cover.image.alt} className="mb-10 aspect-[16/9] w-full rounded-[22px] border-[3px] border-indigo object-cover" />
+              ) : null}
+              <Blocks blocks={body} page={path.slice(1)} />
+              <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
+              <Comments kind={kind} slug={slug} />
+            </div>
           </div>
         </div>
       </article>
       {children}
+      <EndBand />
     </>
   );
 }

@@ -50,6 +50,8 @@ export function FilterGrid({
     window.history.replaceState(null, "", u.pathname + u.search);
   };
 
+  // Hide filters that match nothing (handoff: hide the empty Poster and Toolkit filters)
+  const usable = useMemo(() => filters.filter((f) => items.some((i) => i.facets.includes(f.value))), [filters, items]);
   const q = query.trim().toLowerCase();
   const clean = active === "all" && !q;
   const shown = useMemo(
@@ -64,24 +66,24 @@ export function FilterGrid({
     <>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div role="group" aria-label={label} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
-          {[{ value: "all", label: "All" }, ...filters].map((f) => (
-            <button key={f.value} type="button" className="chip shrink-0" aria-pressed={active === f.value} onClick={() => pick(f.value)}>
+          {[{ value: "all", label: "All" }, ...usable].map((f) => (
+            <button key={f.value} type="button" className="pill shrink-0" aria-pressed={active === f.value} onClick={() => pick(f.value)}>
               {f.label}
             </button>
           ))}
         </div>
         {searchable ? (
-          <div className="relative md:w-72">
+          <div className="relative md:w-80">
             <label htmlFor={`${id}-q`} className="sr-only">
               {searchLabel}
             </label>
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">
+            <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2">
               <Icon name="search" size={16} />
             </span>
             <input
               id={`${id}-q`}
               type="search"
-              className="field !rounded-full pl-10"
+              className="field field-lined pl-12"
               placeholder={searchLabel}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -97,13 +99,13 @@ export function FilterGrid({
         {shown.length} {shown.length === 1 ? "result" : "results"}
       </p>
       {shown.length ? (
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((i) => (
             <li key={i.id}>{i.node}</li>
           ))}
         </ul>
       ) : (
-        <p className="mt-10 rounded-[18px] border border-line bg-surface p-8 text-center text-muted">{empty}</p>
+        <p className="card mt-10 p-8 text-center">{empty}</p>
       )}
     </>
   );

@@ -110,9 +110,9 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
 
   if (links) {
     return (
-      <div role="status" className="rounded-[18px] border border-line bg-surface p-5">
-        <p className="flex items-center gap-2.5 font-semibold text-ink">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-lilac text-indigo">
+      <div role="status">
+        <p className="flex items-center gap-2.5 font-extrabold">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-mint text-indigo">
             <Icon name="check" size={15} />
           </span>
           {free ? "Your download has started." : "Paid. It's yours."}
@@ -120,17 +120,17 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
         <ul className="mt-4 grid gap-2">
           {links.map((l) => (
             <li key={l.url}>
-              <a href={l.url} className="btn btn-ghost w-full justify-between">
+              <a href={l.url} className="btn btn-main w-full justify-between">
                 {l.label} <Icon name="arrow-right" size={16} />
               </a>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-[0.9rem] font-semibold">
           {session ? (
             <>
               These links expire soon. Download again any time from{" "}
-              <Link href={free ? "/account?tab=downloads" : "/account?tab=purchases"} className="underline underline-offset-2">
+              <Link href={free ? "/account?tab=downloads" : "/account?tab=purchases"} className="link">
                 your account
               </Link>
               .
@@ -138,7 +138,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
           ) : (
             <>
               These links expire soon. To download again later,{" "}
-              <Link href="/signin?next=/account" className="underline underline-offset-2">
+              <Link href="/signin?next=/account" className="link">
                 sign in
               </Link>{" "}
               with the same email.
@@ -153,7 +153,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
     <form onSubmit={submit} noValidate className="grid gap-3">
       {!session ? (
         <>
-          <label htmlFor={`${id}-e`} className="text-sm font-medium text-ink">
+          <label htmlFor={`${id}-e`} className="label">
             {free ? "Your email" : "Email for your receipt"}
           </label>
           <input
@@ -162,7 +162,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
             inputMode="email"
             autoComplete="email"
             placeholder="you@company.com"
-            className="field"
+            className="field field-lined"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -174,21 +174,21 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
         </>
       ) : null}
       <Turnstile ref={ts} />
-      <button type="submit" className="btn btn-primary w-full" disabled={busy}>
+      <button type="submit" className="btn btn-main w-full" disabled={busy}>
         {busy ? (free ? "Preparing…" : "Opening checkout…") : free ? "Download" : "Buy now"}
       </button>
       {err ? (
-        <p id={`${id}-err`} role="alert" className="text-sm font-medium text-danger">
+        <p id={`${id}-err`} role="alert" className="text-[0.95rem] font-bold text-[#b3320b]">
           {err}
         </p>
       ) : null}
-      <p className="text-xs text-muted">
+      <p className="text-[0.9rem] font-semibold">
         {free ? (
           <>You&apos;ll also get the fortnightly newsletter. Unsubscribe in one click.</>
         ) : (
           <>
             Secure payment by Razorpay (UPI, cards, netbanking).{" "}
-            <Link href="/refunds" className="underline underline-offset-2">
+            <Link href="/refunds" className="link">
               No refunds on digital downloads
             </Link>
             .

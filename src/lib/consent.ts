@@ -39,8 +39,6 @@ export function applyConsent(c: Consent) {
 
 /** Inline script for <head>: runs before anything else. */
 export const CONSENT_DEFAULTS_SCRIPT = `
-document.documentElement.classList.add('js');
-setTimeout(function(){if(!window.__mbReady)document.documentElement.classList.remove('js')},4000);
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 window.gtag=gtag;

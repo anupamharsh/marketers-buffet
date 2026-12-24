@@ -21,6 +21,8 @@ export function SearchPanel() {
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
+    const onQuery = (e: Event) => setQ(String((e as CustomEvent).detail ?? ""));
+    window.addEventListener("mb:search", onQuery);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -31,6 +33,7 @@ export function SearchPanel() {
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener(OPEN_SEARCH, onOpen);
+      window.removeEventListener("mb:search", onQuery);
       window.removeEventListener("keydown", onKey);
     };
   }, []);
@@ -91,7 +94,7 @@ export function SearchPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-start justify-center bg-black/40 px-4 pt-[12vh]"
+      className="fixed inset-0 z-[150] flex items-start justify-center bg-indigo/50 px-4 pt-[12vh]"
       onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
@@ -109,9 +112,9 @@ export function SearchPanel() {
         }
       }}
     >
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-[640px] overflow-hidden rounded-[18px] border border-line bg-surface">
-        <div className="flex items-center gap-3 border-b border-line px-5">
-          <Icon name="search" size={20} className="text-muted" />
+      <div role="dialog" aria-modal="true" aria-label="Search" className="card w-full max-w-[640px] bg-white">
+        <div className="flex items-center gap-3 border-b-4 border-indigo px-5">
+          <Icon name="search" size={20} />
           <label htmlFor="mb-search" className="sr-only">
             Search blogs, automations, AI edge and templates
           </label>
@@ -121,40 +124,40 @@ export function SearchPanel() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search blogs, automations, AI and templates…"
-            className="h-16 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-muted"
+            className="h-16 flex-1 bg-transparent text-lg font-bold outline-none placeholder:font-medium placeholder:text-indigo/55"
             role="combobox"
             aria-expanded="true"
             aria-controls="mb-search-results"
             aria-activedescendant={results[active] ? `mb-r-${active}` : undefined}
             autoComplete="off"
           />
-          <button onClick={() => setOpen(false)} className="icon-btn border-transparent" aria-label="Close search">
+          <button onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full bg-offwhite" aria-label="Close search">
             <Icon name="x" size={18} />
           </button>
         </div>
         <ul id="mb-search-results" role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <li className="px-4 py-10 text-center text-muted">Nothing here yet. Try another word.</li>
+            <li className="px-4 py-10 text-center">Nothing here yet. Try another word.</li>
           ) : (
             results.map((r, i) => (
               <li key={r.href} id={`mb-r-${i}`} role="option" aria-selected={i === active}>
                 <button
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r.href)}
-                  className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition-colors duration-200 ${i === active ? "bg-ink/[0.05]" : ""}`}
+                  className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3 text-left  ${i === active ? "bg-paleyellow" : ""}`}
                 >
-                  <span className="w-[5.5rem] shrink-0 text-xs font-semibold text-muted">{r.label}</span>
+                  <span className="label w-[5.5rem] shrink-0">{r.label}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-ink">{r.title}</span>
-                    <span className="block truncate text-sm text-muted">{r.sub}</span>
+                    <span className="block truncate font-extrabold">{r.title}</span>
+                    <span className="block truncate text-sm font-medium">{r.sub}</span>
                   </span>
-                  <Icon name="arrow-right" size={16} className={i === active ? "text-ink" : "text-transparent"} />
+                  <Icon name="arrow-right" size={16} className={i === active ? "" : "text-transparent"} />
                 </button>
               </li>
             ))
           )}
         </ul>
-        <div className="flex justify-between border-t border-line px-5 py-3 text-xs font-medium text-muted">
+        <div className="flex justify-between border-t-4 border-indigo px-5 py-3 text-xs font-bold">
           <span>↑ ↓ to move · Enter to open</span>
           <span>Esc to close</span>
         </div>

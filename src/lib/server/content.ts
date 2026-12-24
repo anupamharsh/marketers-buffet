@@ -101,15 +101,12 @@ export async function getCopy(): Promise<CopyMap> {
 export type SiteInfo = typeof siteDefaults;
 
 export function siteFrom(c: CopyMap): SiteInfo {
-  const phone = c["site.phone"];
   return {
     ...siteDefaults,
     owner: c["site.owner"],
     role: c["site.role"],
     company: c["site.company"],
     city: c["site.city"],
-    phone,
-    phoneHref: `tel:${phone.replace(/[^\d+]/g, "")}`,
     email: c["site.email"],
     instagram: c["site.instagram"],
     linkedin: c["site.linkedin"],
@@ -125,6 +122,7 @@ export async function getSite(): Promise<SiteInfo> {
 export const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 
 export type Photo = { src: string; alt: string };
+/** The About photo (first one in the photo list). */
 export function photosFrom(c: CopyMap): Photo[] {
   try {
     const v = JSON.parse(c["home.photos"] || "[]");

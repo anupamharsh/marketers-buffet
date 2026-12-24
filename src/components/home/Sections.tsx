@@ -1,329 +1,200 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { AiEdge, Automation, Post, Template } from "@/content/types";
 import type { CopyMap } from "@/content/copy";
 import type { Photo, SiteInfo } from "@/lib/server/content";
-import { formatPrice } from "@/lib/text";
-import { TOOLS, type ToolId } from "@/content/tools";
-import { Cover } from "@/components/ui/Cover";
-import { Heading } from "@/components/ui/Heading";
-import { Icon, type TablerName } from "@/components/ui/Icon";
-import { CopyButton } from "@/components/ui/CopyButton";
+import { Character } from "@/components/brand/Character";
+import { Tail } from "@/components/ui/Tail";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { AiEdgeCard, AutomationCard, PostCard, TemplateCard } from "@/components/cards";
-import { Cloche } from "@/components/brand/Cloche";
+import { AiEdgeRow, AutomationRows, PostCard, TemplateCard } from "@/components/cards";
 
 /** Everything the homepage shows, loaded once by the page (database first, starter content as fallback). */
 export type HomeData = { copy: CopyMap; site: SiteInfo; photos: Photo[]; posts: Post[]; automations: Automation[]; aiEdge: AiEdge[]; templates: Template[] };
 
-function ViewAll({ href, label = "View all" }: { href: string; label?: string }) {
-  return (
-    <div className="mt-8 flex justify-end">
-      <Link href={href} className="link inline-flex min-h-10 items-center gap-1.5 font-semibold text-ink">
-        {label} <Icon name="arrow-right" size={16} />
-      </Link>
-    </div>
-  );
-}
+/* Section by section, in the order of design 01. Each section: one flat colour,
+   5px indigo line below, one character, a dry one-line intro. */
 
-/* ── Hero (indigo opener: dot field from one edge, headline lower-left) ── */
-export function Hero({ d }: { d: HomeData }) {
-  const pills: { label: string; href: string; icon: TablerName }[] = [
-    { label: "Blogs", href: "/blog", icon: "pencil" },
-    { label: "Automations", href: "/automations", icon: "bolt" },
-    { label: "Case studies", href: "/blog?tag=Case+study", icon: "file-text" },
-    { label: "Templates", href: "/templates", icon: "template" },
-  ];
-  // Owner photos go in src/content/home.ts. Until then the row stays hidden (no stock images).
-  const photos = d.photos;
+/* ── Blog · lilac · Nib ───────────────────────────────────────── */
+export function BlogSection({ d }: { d: HomeData }) {
   return (
-    <section className="on-dark pat pat-indigo pat-drift relative" data-shape="dots" aria-labelledby="hero-title">
-      <div className="shell relative z-[1] flex min-h-[min(92vh,820px)] flex-col justify-end pb-16 pt-40 md:pb-24 md:pt-48">
-        <p className="t-label mb-6">01 — Marketers Buffet</p>
-        <h1 id="hero-title" className="t-hero max-w-[12ch] text-offwhite">
-          {d.copy["home.hero.title1"]} <span className="text-lilac">{d.copy["home.hero.title2"]}</span>
-        </h1>
-        <p className="mt-6 max-w-lg text-[1.125rem] text-muted">{d.copy["home.hero.line"]}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/blog" className="btn btn-primary">
-            Read the blog
-          </Link>
-          <Link href="/book-a-call" className="btn btn-ghost">
-            Let&apos;s talk
-          </Link>
-        </div>
-        <ul className="mt-10 flex flex-wrap gap-2">
-          {pills.map((p) => (
-            <li key={p.label}>
-              <Link href={p.href} className="chip">
-                <Icon name={p.icon} size={15} />
-                {p.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {photos.length ? (
-          <div className="mx-auto mt-16 grid w-full max-w-[1000px] grid-cols-3 items-end gap-3 sm:grid-cols-5">
-            {photos.map((c, i) => (
-              <Cover key={i} cover={{ shape: "dots", image: c }} priority={i === 2} sizes="20vw" className="aspect-[4/5] rounded-xl" />
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-/* ── 01 About ─────────────────────────────────────────────────── */
-export function About({ d }: { d: HomeData }) {
-  const links = [
-    { label: "Blog", href: "/blog", shape: "dots" as const },
-    { label: "Automations", href: "/automations", shape: "lines" as const },
-    { label: "The AI edge", href: "/ai-edge", shape: "circles" as const },
-    { label: "Templates", href: "/templates", shape: "waves" as const },
-  ];
-  return (
-    <section className="section fade" aria-labelledby="about-title">
+    <section className="band on-lilac pad" aria-labelledby="blog-title">
       <div className="shell">
-        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <Heading num="01" label="About" id="about-title" lead={d.copy["home.about.title1"]} tail={d.copy["home.about.title2"]} />
-          <p className="max-w-md text-[1.1rem] leading-relaxed text-ink">{d.copy["home.about.text"]}</p>
-        </div>
-        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {links.map((l) => (
-            <li key={l.label}>
-              <Link href={l.href} className="card group !h-auto">
-                <Cover cover={{ shape: "dots" }} className="card-cover aspect-[16/6] sm:aspect-[16/9]" />
-                <span className="flex items-center justify-between px-3 pb-2 pt-4">
-                  <span className="font-semibold text-ink">{l.label}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-offwhite transition-colors duration-200 group-hover:bg-indigo-2 dark:bg-lilac dark:text-indigo">
-                    <Icon name="arrow-right" size={16} />
-                  </span>
-                </span>
+        <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
+          <div>
+            <h2 id="blog-title" className="h2">
+              {d.copy["home.blog.title"]}
+            </h2>
+            <p className="mt-4 max-w-[420px]">{d.copy["home.latest.line"]}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/blog" className="btn btn-main">
+                All posts
               </Link>
+              <Link href="/for-you" className="btn btn-second">
+                Pick posts for me
+              </Link>
+            </div>
+          </div>
+          <div className="w-[150px] justify-self-end md:w-[170px]">
+            <Character id="nib" />
+          </div>
+        </div>
+        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          {d.posts.slice(0, 3).map((p, i) => (
+            <li key={p.slug}>
+              <PostCard p={p} i={i} />
             </li>
           ))}
         </ul>
       </div>
+      <Tail tone="lilac" />
     </section>
   );
 }
 
-/* ── 02 Latest read ───────────────────────────────────────────── */
-export function LatestRead({ d }: { d: HomeData }) {
-  const list = d.posts.slice(0, 3);
+/* ── Automations · mint · Cog sitting on the list ─────────────── */
+export function AutomationsSection({ d }: { d: HomeData }) {
   return (
-    <section className="panel on-dark bg-indigo fade" aria-labelledby="latest-title">
-      <div className="shell section relative z-[1]">
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-          <Heading num="02" label="Latest read" id="latest-title" lead="Latest" tail="read" />
-          <p className="max-w-sm text-muted">{d.copy["home.latest.line"]}</p>
-        </div>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {list.map((p) => (
-            <PostCard key={p.slug} p={p} pattern="dots" />
-          ))}
-        </div>
-        <ViewAll href="/blog" />
-      </div>
-    </section>
-  );
-}
-
-/* ── 03 Automations ───────────────────────────────────────────── */
-function FlowVisual({ steps, caption }: { steps: ToolId[]; caption: string }) {
-  return (
-    <div className="w-full">
-      <div className="flex items-center">
-        {steps.map((t, i) => {
-          const tool = TOOLS[t] as { label: string; icon?: string };
-          return (
-            <div key={t} className="flex flex-1 items-center last:flex-none">
-              <figure className="flex flex-col items-center gap-2">
-                <span className="light-scope grid h-[72px] w-[72px] place-items-center rounded-[18px] border border-line bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {tool.icon ? <img src={tool.icon} alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" /> : null}
-                </span>
-                <figcaption className="text-xs text-muted">{tool.label}</figcaption>
-              </figure>
-              {i < steps.length - 1 ? <span className="mx-2 mb-6 h-px flex-1 bg-line" aria-hidden /> : null}
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-4 rounded-[18px] bg-indigo px-5 py-4 text-[0.85rem] text-offwhite">
-        <span className="mb-2 flex gap-1" aria-hidden>
-          <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
-        </span>
-        {caption}
-      </div>
-    </div>
-  );
-}
-
-export function Automations({ d }: { d: HomeData }) {
-  const list = d.automations.slice(0, 3);
-  return (
-    <section className="fade" aria-labelledby="auto-title">
-      <div className="shell section">
-        <Heading num="03" label="Automations" id="auto-title" lead={d.copy["home.automations.title1"]} tail={d.copy["home.automations.title2"]} />
-        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">{d.copy["home.automations.text"]}</p>
-          <FlowVisual steps={["meta", "sheets", "gmail"]} caption="Every Monday 9:00 → pull last week's ads → send summary" />
-        </div>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {list.map((a) => (
-            <AutomationCard key={a.slug} a={a} pattern="dots" />
-          ))}
-        </div>
-        <ViewAll href="/automations" />
-      </div>
-    </section>
-  );
-}
-
-/* ── 04 The AI edge ───────────────────────────────────────────── */
-export function AiEdgeSection({ d }: { d: HomeData }) {
-  const list = d.aiEdge.slice(0, 3);
-  const prompt = "Write 20 hooks for a long-weekend bike rental ad";
-  const out = "Here are the first three:\n1. Three days off. Don't spend them in traffic.\n2. The long weekend starts when you pick up the keys.\n3. Book the bike before the city does.";
-  return (
-    <section className="panel on-dark bg-indigo fade" aria-labelledby="ai-title">
-      <div className="shell section relative z-[1]">
-        <Heading num="04" label="The AI edge" id="ai-title" lead="The AI" tail="edge." />
-        <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">{d.copy["home.ai.text"]}</p>
-          <div className="rounded-[18px] border border-line bg-surface p-5">
-            <p className="ml-auto w-fit rounded-2xl bg-lilac px-4 py-2.5 text-[0.85rem] font-medium text-indigo">{prompt}</p>
-            <div className="mt-4 flex gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line" aria-hidden>
-                <Icon name="sparkles" size={15} />
-              </span>
-              <p className="whitespace-pre-line text-[0.85rem] leading-relaxed text-offwhite">{out}</p>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <CopyButton text={prompt} page="home" />
-            </div>
+    <section className="band on-mint pad" aria-labelledby="auto-title">
+      <div className="shell">
+        <div className="grid items-end gap-6 md:grid-cols-[1fr_auto]">
+          <div className="pt-6">
+            <h2 id="auto-title" className="h2">
+              {d.copy["home.automations.title1"]}
+            </h2>
+            <p className="mt-4 max-w-[420px]">{d.copy["home.automations.text"]}</p>
+          </div>
+          {/* Cog sits on the edge of the list */}
+          <div className="relative z-[1] -mb-[52px] w-[150px] justify-self-end md:mr-16 md:w-[170px]">
+            <Character id="cog-sitting" />
           </div>
         </div>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {list.map((a) => (
-            <AiEdgeCard key={a.slug} a={a} pattern="dots" />
-          ))}
+        <div className="relative mt-2">
+          <AutomationRows items={d.automations.slice(0, 3)} note={d.copy["home.automations.title2"]} />
         </div>
-        <ViewAll href="/ai-edge" />
+        <div className="mt-6 text-right">
+          <Link href="/automations" className="link">
+            All automations
+          </Link>
+        </div>
       </div>
+      <Tail tone="mint" side="right" flip />
     </section>
   );
 }
 
-/* ── 05 Templates ─────────────────────────────────────────────── */
-export function TemplatesSection({ d }: { d: HomeData }) {
-  const stack = d.templates.slice(0, 3);
+/* ── AI in Marketing · blue · Zed ─────────────────────────────── */
+export function AiSection({ d }: { d: HomeData }) {
   return (
-    <section className="fade" aria-labelledby="tpl-title">
-      <div className="shell section">
-        <Heading num="05" label="Templates" id="tpl-title" lead="Templates and" tail="Playbooks" />
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-          <p className="max-w-md text-muted">{d.copy["home.templates.text"]}</p>
-          {/* Stacked cards: one in focus, the others fade. Always straight and aligned. */}
-          <ul className="grid grid-cols-1 gap-3" aria-hidden>
-            {stack.map((t, i) => (
-              <li key={t.slug} className={`flex items-center gap-4 rounded-[18px] border border-line bg-surface p-3 ${i === 1 ? "" : "opacity-45"}`}>
-                <Cover cover={{ shape: "dots" }} className="h-14 w-14 shrink-0 rounded-[10px]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-ink">{t.name}</span>
-                  <span className="block truncate text-sm text-muted">{t.formats.join(" · ")}</span>
-                </span>
-                <span className="text-sm font-medium text-ink">{t.price === null ? "Free" : formatPrice(t.price)}</span>
-              </li>
-            ))}
-          </ul>
+    <section className="band on-blue pad" aria-labelledby="ai-title">
+      <div className="shell grid items-center gap-10 md:grid-cols-[0.9fr_1.1fr]">
+        <div className="mx-auto w-[200px] md:w-[260px]">
+          <Character id="zed" />
         </div>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {d.templates.slice(0, 3).map((t) => (
-            <TemplateCard key={t.slug} t={t} pattern="dots" />
-          ))}
-        </div>
-        <ViewAll href="/templates" />
-      </div>
-    </section>
-  );
-}
-
-/* ── 06 Newsletter ────────────────────────────────────────────── */
-export function NewsletterSection({ d }: { d: HomeData }) {
-  return (
-    <section className="panel on-dark bg-indigo fade" aria-labelledby="nl-title">
-      <div className="shell section relative z-[1] grid gap-12 lg:grid-cols-2 lg:items-center">
-        <Heading num="06" label="Newsletter" id="nl-title" lead={d.copy["home.newsletter.title1"]} tail={d.copy["home.newsletter.title2"]} />
-        <div className="grid gap-6">
-          <p className="max-w-md text-[1.0625rem] leading-relaxed text-offwhite">{d.copy["home.newsletter.text"]}</p>
-          <div className="max-w-md">
-            <NewsletterForm location="home" />
-            <p className="mt-3 text-[0.8125rem] text-muted">Unsubscribe in one click, no hard feelings.</p>
-          </div>
-          {/* Stacked cards: one in focus, the others fade */}
-          <ul className="grid max-w-md grid-cols-1 gap-2" aria-hidden>
-            {[
-              { t: "Marketers Buffet", s: "What moved in marketing this fortnight.", on: true },
-              { t: "Last issue", s: "Why the best push said \u201Cwe\u2019ll wait\u201D.", on: false },
-            ].map((m) => (
-              <li key={m.t} className={`flex items-center gap-3 rounded-[18px] border border-line bg-surface px-3 py-2.5 ${m.on ? "" : "opacity-45"}`}>
-                <span className={`grid h-9 w-9 place-items-center rounded-full ${m.on ? "bg-lilac text-indigo" : "bg-offwhite/10 text-offwhite"}`}>
-                  <Cloche className="h-4 w-auto" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.85rem] font-medium text-offwhite">{m.t}</span>
-                  <span className="block truncate text-[0.75rem] text-muted">{m.s}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── 07 Book a call ───────────────────────────────────────────── */
-const SLOTS: Record<string, string[]> = {
-  Mon: ["10:00", "14:30", "17:00"],
-  Tue: ["11:00", "15:00", "18:00"],
-  Wed: ["10:30", "13:00", "16:30"],
-  Thu: ["09:30", "12:00", "17:30"],
-  Fri: ["10:00", "14:00", "16:00"],
-};
-
-export function BookCall({ d }: { d: HomeData }) {
-  return (
-    <section className="section fade" aria-labelledby="call-title">
-      <div className="shell grid gap-12 lg:grid-cols-2 lg:items-center">
         <div>
-          <Heading num="07" label="Book a call" id="call-title" lead={d.copy["home.call.title1"]} tail={d.copy["home.call.title2"]} />
-          <p className="mt-8 max-w-md text-muted">{d.copy["home.call.text"]}</p>
+          <h2 id="ai-title" className="h2">
+            We come in peace. And prompts.
+          </h2>
+          <p className="mt-4 max-w-[420px]">{d.copy["home.ai.text"]}</p>
+          <ul className="mt-6 grid gap-3 text-indigo">
+            {d.aiEdge.slice(0, 3).map((a) => (
+              <li key={a.slug}>
+                <AiEdgeRow a={a} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Link href="/ai-edge" className="btn btn-main">
+              All experiments
+            </Link>
+          </div>
         </div>
-        <div className="relative overflow-hidden rounded-[18px] border border-line bg-surface p-6 sm:p-8">
-          <div className="relative z-[1]">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="text-lg font-semibold text-ink">Intro call</span>
-              <span className="text-sm text-muted">· 30 min ·</span>
-              <span className="pill pill-lilac">Free</span>
-            </p>
-            <div className="mt-6 grid grid-cols-5 gap-2 text-center" aria-hidden>
-              {Object.entries(SLOTS).map(([d, times]) => (
-                <div key={d} className="grid gap-2">
-                  <span className="text-[0.8rem] font-semibold text-ink">{d}</span>
-                  {times.map((t) => (
-                    <span key={t} className={`rounded-full border py-2 text-[0.75rem] font-medium ${d === "Wed" && t === "13:00" ? "border-indigo bg-indigo text-offwhite dark:border-lilac dark:bg-lilac dark:text-indigo" : "border-line text-ink"}`}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <Link href="/book-a-call" className="btn btn-primary mt-6 w-full">
+      </div>
+      <Tail tone="blue" />
+    </section>
+  );
+}
+
+/* ── Templates · pink · Copycat ───────────────────────────────── */
+export function TemplatesSection({ d }: { d: HomeData }) {
+  return (
+    <section className="band on-pink pad" aria-labelledby="tpl-title">
+      <div className="shell">
+        <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
+          <div>
+            <h2 id="tpl-title" className="h2">
+              Go on. Copy it.
+            </h2>
+            <p className="mt-4 max-w-[420px]">{d.copy["home.templates.text"]}</p>
+          </div>
+          <div className="w-[150px] justify-self-end md:w-[170px]">
+            <Character id="copycat" />
+          </div>
+        </div>
+        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          {d.templates.slice(0, 3).map((t, i) => (
+            <li key={t.slug}>
+              <TemplateCard t={t} i={i} />
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 text-right">
+          <Link href="/templates" className="link">
+            All templates
+          </Link>
+        </div>
+      </div>
+      <Tail tone="pink" side="right" flip />
+    </section>
+  );
+}
+
+/* ── Masterclasses · yellow · Miss Deck ───────────────────────── */
+export function MasterclassSection({ d }: { d: HomeData }) {
+  return (
+    <section className="band on-yellow pad" aria-labelledby="mc-title">
+      <div className="shell grid items-center gap-10 md:grid-cols-[1.2fr_0.8fr]">
+        <div>
+          <h2 id="mc-title" className="h2">
+            Cameras optional. Questions not.
+          </h2>
+          <p className="mt-4 max-w-[420px]">{d.copy["home.masterclass.text"]}</p>
+          <div className="mt-7 max-w-[420px]">
+            <NewsletterForm location="masterclass_waitlist" button="Tell me first" success="You're on the list. Miss Deck will take attendance." />
+          </div>
+        </div>
+        <div className="mx-auto w-[190px] md:w-[230px]">
+          <Character id="miss-deck" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Newsletter (lilac, left) + Book a call (mint, right) ─────── */
+export function NewsletterAndCall({ d }: { d: HomeData }) {
+  return (
+    <section className="band grid md:grid-cols-2" aria-label="Newsletter and calls">
+      <div className="on-lilac pad px-[clamp(20px,4vw,48px)] md:border-r-0">
+        <div className="ml-auto max-w-[580px] md:pr-8">
+          <div className="w-[120px] md:w-[140px]">
+            <Character id="kabu" />
+          </div>
+          <h2 className="h2 mt-6">{d.copy["home.newsletter.title1"]}</h2>
+          <p className="mt-4 max-w-[420px]">{d.copy["home.newsletter.text"]}</p>
+          <div className="mt-7 max-w-[420px]">
+            <NewsletterForm location="home" />
+          </div>
+        </div>
+      </div>
+      <div className="on-mint pad px-[clamp(20px,4vw,48px)]">
+        <div className="max-w-[580px] md:pl-8">
+          <div className="w-[120px] md:w-[140px]">
+            <Character id="tring" />
+          </div>
+          <h2 className="h2 mt-6">{d.copy["home.call.title1"]}</h2>
+          <p className="mt-4 max-w-[420px]">{d.copy["home.call.text"]}</p>
+          <div className="mt-7">
+            <Link href="/book-a-call" className="btn btn-main">
               Book a call
             </Link>
           </div>
@@ -333,66 +204,42 @@ export function BookCall({ d }: { d: HomeData }) {
   );
 }
 
-/* ── 08 Behind ────────────────────────────────────────────────── */
-export function Behind({ d }: { d: HomeData }) {
+/* ── About · off-white · no character ─────────────────────────── */
+export function AboutSection({ d }: { d: HomeData }) {
+  const photo = d.photos[0];
   return (
-    <section className="section fade" aria-labelledby="behind-title">
-      <div className="shell">
-        <Heading num="08" label="Behind" id="behind-title" lead="Behind" tail="Marketers Buffet." />
-        <ProfileCard className="mt-12" site={d.site} blurb={d.copy["home.behind.text"]} />
+    <section className="band on-offwhite pad" aria-labelledby="about-title">
+      <div className="shell grid items-center gap-10 md:grid-cols-[auto_1fr]">
+        <div className="soft relative grid aspect-square w-full max-w-[300px] place-items-center overflow-hidden bg-lilac">
+          {photo ? <img src={photo.src} alt={photo.alt || d.site.owner} className="absolute inset-0 h-full w-full object-cover" /> : <span className="small">Your photo</span>}
+        </div>
+        <div>
+          <h2 id="about-title" className="h2">
+            {d.copy["home.about.title"]}
+          </h2>
+          <p className="mt-4 max-w-[480px]">{d.copy["home.behind.text"]}</p>
+          <div className="mt-7">
+            <Link href="/about" className="btn btn-second">
+              Read my story
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-export function ProfileCard({ className = "", link = true, site, blurb }: { className?: string; link?: boolean; site: SiteInfo; blurb: string }) {
+/* ── Top of the footer (homepage only): headline and sticker line. Sits directly on the
+   indigo footer. The sticker wall itself goes here in step 2. ── */
+export function FooterIntro({ d }: { d: HomeData }) {
   return (
-    <div className={`grid overflow-hidden rounded-[18px] border border-line bg-surface p-2 md:grid-cols-[1.25fr_1fr] ${className}`}>
-      <div className="pat pat-indigo relative flex min-h-[280px] items-end rounded-[10px] p-7 md:min-h-[380px]" data-shape="dots">
-        <p className="relative z-[1] t-display text-offwhite">
-          {site.owner.split(" ")[0]}
-          <br />
-          {site.owner.split(" ").slice(1).join(" ")}
-        </p>
+    <section className="on-indigo" aria-labelledby="footer-title">
+      <div className="shell grid gap-6 pt-14 md:grid-cols-[1fr_auto] md:items-end md:pt-20">
+        <h2 id="footer-title" className="h2">
+          {d.copy["home.footer.title"]}
+        </h2>
+        <p className="max-w-[340px] text-[0.95rem]">{d.copy["home.footer.text"]}</p>
       </div>
-      <div className="flex flex-col justify-center p-6 md:p-10">
-        <p className="text-[1.1rem] leading-relaxed text-ink">{blurb}</p>
-        <dl className="mt-6 divide-y divide-line border-y border-line text-[0.95rem]">
-          <div className="py-3">
-            <dt className="sr-only">Role</dt>
-            <dd className="font-medium text-ink">{site.role}</dd>
-          </div>
-          <div className="py-3">
-            <dt className="sr-only">Company</dt>
-            <dd className="text-muted">{site.company}</dd>
-          </div>
-          <div className="py-3">
-            <dt className="sr-only">City</dt>
-            <dd className="text-muted">{site.city}</dd>
-          </div>
-          <div className="py-3">
-            <dt className="sr-only">Phone</dt>
-            <dd>
-              <a href={site.phoneHref} className="link text-muted">
-                {site.phone}
-              </a>
-            </dd>
-          </div>
-          <div className="py-3">
-            <dt className="sr-only">Email</dt>
-            <dd>
-              <a href={`mailto:${site.email}`} className="link text-muted">
-                {site.email}
-              </a>
-            </dd>
-          </div>
-        </dl>
-        {link ? (
-          <Link href="/about" className="link mt-6 inline-flex items-center gap-1.5 font-semibold text-ink">
-            Read my story <Icon name="arrow-right" size={16} />
-          </Link>
-        ) : null}
-      </div>
-    </div>
+    </section>
   );
 }

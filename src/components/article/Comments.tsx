@@ -67,56 +67,56 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
 
   return (
     <section aria-labelledby={`${id}-h`} className="mt-20">
-      <h2 id={`${id}-h`} className="t-h3 text-[1.6rem] text-ink">
-        Comments{list && list.length ? <span className="text-muted"> · {list.length}</span> : null}
+      <h2 id={`${id}-h`} className="h3">
+        Comments{list && list.length ? <span> · {list.length}</span> : null}
       </h2>
 
       {list === null ? (
-        <p className="mt-4 text-muted">Loading comments…</p>
+        <p className="mt-4">Loading comments…</p>
       ) : list.length === 0 ? (
-        <p className="mt-4 text-muted">No comments yet. Start the conversation.</p>
+        <p className="mt-4">No comments yet. Start the conversation.</p>
       ) : (
         <ol className="mt-6 grid gap-3">
           {list.map((c) => (
-            <li key={c.id} className="rounded-[18px] border border-line bg-surface p-5">
+            <li key={c.id} className="rounded-[22px] border-[3px] border-indigo bg-white p-5">
               <p className="flex flex-wrap items-baseline gap-x-2 text-[0.95rem]">
-                <span className="font-semibold text-ink">{c.name}</span>
-                {c.position || c.company ? <span className="text-muted">{[c.position, c.company].filter(Boolean).join(" · ")}</span> : null}
-                <span className="ml-auto text-xs text-muted">{formatDate(c.created_at)}</span>
+                <span className="font-extrabold">{c.name}</span>
+                {c.position || c.company ? <span className="font-semibold">{[c.position, c.company].filter(Boolean).join(" · ")}</span> : null}
+                <span className="ml-auto text-[0.85rem] font-semibold">{formatDate(c.created_at)}</span>
               </p>
-              <p className="mt-2 whitespace-pre-line break-words leading-relaxed text-ink">{c.body}</p>
+              <p className="mt-2 whitespace-pre-line break-words font-medium leading-relaxed">{c.body}</p>
             </li>
           ))}
         </ol>
       )}
 
       {state === "done" ? (
-        <p role="status" className="mt-8 flex items-center gap-2.5 rounded-[18px] border border-line bg-surface p-5 font-medium text-ink">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lilac text-indigo">
+        <p role="status" className="mt-8 flex items-center gap-3 rounded-[22px] bg-mint p-5 font-bold">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-indigo">
             <Icon name="check" size={15} />
           </span>
           Thanks. Your comment will show here once it&apos;s approved.
         </p>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-8 grid gap-3 rounded-[18px] border border-line bg-surface p-5 sm:p-6">
-          <p className="font-semibold text-ink">Add a comment</p>
+        <form onSubmit={submit} noValidate className="mt-8 grid gap-4 rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:p-6">
+          <p className="h4">Add a comment</p>
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="grid gap-1.5 text-sm font-medium text-ink">
+            <label className="grid gap-1.5 label">
               Name
-              <input className="field" value={f.name} onChange={set("name")} maxLength={60} autoComplete="name" required />
+              <input className="field field-lined" value={f.name} onChange={set("name")} maxLength={60} autoComplete="name" required />
             </label>
-            <label className="grid gap-1.5 text-sm font-medium text-ink">
+            <label className="grid gap-1.5 label">
               Position <span className="sr-only">(optional)</span>
-              <input className="field" value={f.position} onChange={set("position")} maxLength={60} autoComplete="organization-title" placeholder="Optional" />
+              <input className="field field-lined" value={f.position} onChange={set("position")} maxLength={60} autoComplete="organization-title" placeholder="Optional" />
             </label>
-            <label className="grid gap-1.5 text-sm font-medium text-ink">
+            <label className="grid gap-1.5 label">
               Company <span className="sr-only">(optional)</span>
-              <input className="field" value={f.company} onChange={set("company")} maxLength={60} autoComplete="organization" placeholder="Optional" />
+              <input className="field field-lined" value={f.company} onChange={set("company")} maxLength={60} autoComplete="organization" placeholder="Optional" />
             </label>
           </div>
-          <label className="grid gap-1.5 text-sm font-medium text-ink">
+          <label className="grid gap-1.5 label">
             Comment
-            <textarea className="field" value={f.body} onChange={set("body")} maxLength={2000} rows={4} required />
+            <textarea className="field field-lined" value={f.body} onChange={set("body")} maxLength={2000} rows={4} required />
           </label>
           {/* Honeypot: hidden from people, bots tend to fill it. */}
           <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -127,13 +127,13 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
           </div>
           <Turnstile ref={ts} />
           {err ? (
-            <p role="alert" className="text-sm font-medium text-danger">
+            <p role="alert" className="text-[0.95rem] font-bold text-[#b3320b]">
               {err}
             </p>
           ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted">Comments are checked before they go live.</p>
-            <button type="submit" className="btn btn-primary" disabled={state === "sending"}>
+            <p className="text-[0.9rem] font-semibold">Comments are checked before they go live.</p>
+            <button type="submit" className="btn btn-main" disabled={state === "sending"}>
               {state === "sending" ? "Sending…" : "Post comment"}
             </button>
           </div>

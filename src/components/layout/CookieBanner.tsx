@@ -44,11 +44,11 @@ export function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div role="region" aria-label="Cookie preferences" className="fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[18px] border border-line bg-surface p-5 sm:bottom-5 sm:left-5 sm:right-auto">
-      <p className="font-semibold text-ink">A quick one about cookies.</p>
-      <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
+    <div role="region" aria-label="Cookie preferences" className="on-white fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:bottom-5 sm:left-5 sm:right-auto">
+      <p className="font-extrabold">A quick one about cookies.</p>
+      <p className="mt-1.5 text-[0.9rem] leading-relaxed">
         They show which pages are useful. Nothing tracks you unless you say yes.{" "}
-        <Link href="/cookies" className="font-medium text-ink underline underline-offset-2">
+        <Link href="/cookies" className="font-medium link">
           Cookie policy
         </Link>
       </p>
@@ -62,18 +62,18 @@ export function CookieBanner() {
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {manage ? (
-          <button className="btn btn-primary btn-sm flex-1" onClick={() => done(analytics, marketing)}>
+          <button className="btn btn-main btn-sm flex-1" onClick={() => done(analytics, marketing)}>
             Save choices
           </button>
         ) : (
           <>
-            <button className="btn btn-primary btn-sm flex-1" onClick={() => done(true, true)}>
+            <button className="btn btn-main btn-sm flex-1" onClick={() => done(true, true)}>
               Accept all
             </button>
-            <button className="btn btn-ghost btn-sm flex-1" onClick={() => done(false, false)}>
+            <button className="btn btn-second btn-sm flex-1" onClick={() => done(false, false)}>
               Reject
             </button>
-            <button className="btn btn-sm px-3 text-ink underline underline-offset-4" onClick={() => setManage(true)}>
+            <button className="btn btn-sm px-3 link" onClick={() => setManage(true)}>
               Manage
             </button>
           </>
@@ -85,13 +85,13 @@ export function CookieBanner() {
 
 function Toggle({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled?: boolean; onChange?: (v: boolean) => void }) {
   return (
-    <label className={`flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-line px-4 py-2.5 ${disabled ? "opacity-70" : "cursor-pointer"}`}>
+    <label className={`flex min-h-11 items-center justify-between gap-4 rounded-[18px] border-2 border-indigo/15 bg-white px-4 py-2.5 ${disabled ? "opacity-70" : "cursor-pointer"}`}>
       <span>
-        <span className="block text-sm font-semibold text-ink">{label}</span>
-        <span className="block text-xs text-muted">{hint}</span>
+        <span className="block text-sm font-semibold">{label}</span>
+        <span className="block text-xs">{hint}</span>
       </span>
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange?.(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${checked ? "bg-indigo dark:bg-lilac" : "bg-ink/20"}`}>
+      <span aria-hidden className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${checked ? "bg-blue" : "bg-indigo/25"}`}>
         <span className={`absolute top-1 h-4 w-4 rounded-full bg-white ${checked ? "left-6" : "left-1"}`} />
       </span>
     </label>

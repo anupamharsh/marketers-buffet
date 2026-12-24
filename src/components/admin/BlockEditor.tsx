@@ -65,24 +65,24 @@ export function BlockEditor({ blocks, onChange }: { blocks: Item[]; onChange: (b
 
   return (
     <div className="grid grid-cols-1 gap-3">
-      {blocks.length === 0 ? <p className="rounded-[18px] border border-dashed border-line p-6 text-center text-muted">No content yet. Add your first block.</p> : null}
+      {blocks.length === 0 ? <p className="rounded-[14px] border border-dashed border-indigo/12 p-6 text-center text-indigo/65">No content yet. Add your first block.</p> : null}
       {blocks.map((b, i) => (
-        <div key={i} className="rounded-[18px] border border-line bg-surface p-4">
+        <div key={i} className="rounded-[14px] border border-indigo/12 bg-white p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="pill pill-lilac">{label(b.type)}</span>
+            <span className="adm-pill bg-lilac">{label(b.type)}</span>
             <span className="flex items-center gap-1">
-              <button type="button" className="icon-btn !h-8 !w-8" aria-label={`Move ${label(b.type)} up`} disabled={i === 0} onClick={() => onChange(move(blocks, i, i - 1))}>
+              <button type="button" className="adm-btn adm-btn-quiet !min-h-8 !w-8 !p-0" aria-label={`Move ${label(b.type)} up`} disabled={i === 0} onClick={() => onChange(move(blocks, i, i - 1))}>
                 <Icon name="arrow-right" size={14} className="-rotate-90" />
               </button>
-              <button type="button" className="icon-btn !h-8 !w-8" aria-label={`Move ${label(b.type)} down`} disabled={i === blocks.length - 1} onClick={() => onChange(move(blocks, i, i + 1))}>
+              <button type="button" className="adm-btn adm-btn-quiet !min-h-8 !w-8 !p-0" aria-label={`Move ${label(b.type)} down`} disabled={i === blocks.length - 1} onClick={() => onChange(move(blocks, i, i + 1))}>
                 <Icon name="arrow-right" size={14} className="rotate-90" />
               </button>
-              <button type="button" className="icon-btn !h-8 !w-8" aria-label="Duplicate block" onClick={() => onChange([...blocks.slice(0, i + 1), JSON.parse(JSON.stringify(b)), ...blocks.slice(i + 1)])}>
+              <button type="button" className="adm-btn adm-btn-quiet !min-h-8 !w-8 !p-0" aria-label="Duplicate block" onClick={() => onChange([...blocks.slice(0, i + 1), JSON.parse(JSON.stringify(b)), ...blocks.slice(i + 1)])}>
                 <Icon name="copy" size={14} />
               </button>
               <button
                 type="button"
-                className="icon-btn !h-8 !w-8"
+                className="adm-btn adm-btn-quiet !min-h-8 !w-8 !p-0"
                 aria-label={`Delete ${label(b.type)}`}
                 onClick={() => {
                   if (window.confirm("Delete this block?")) onChange(blocks.filter((_, n) => n !== i));
@@ -97,24 +97,24 @@ export function BlockEditor({ blocks, onChange }: { blocks: Item[]; onChange: (b
       ))}
 
       {adding ? (
-        <div className="rounded-[18px] border border-line bg-surface p-4">
-          <p className="mb-3 text-sm font-medium text-ink">What do you want to add?</p>
+        <div className="rounded-[14px] border border-indigo/12 bg-white p-4">
+          <p className="mb-3 text-sm font-medium">What do you want to add?</p>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {TYPES.map((t) => (
               <li key={t.type}>
-                <button type="button" onClick={() => add(t.type)} className="h-full w-full rounded-xl border border-line p-3 text-left hover:border-accent">
-                  <span className="block text-sm font-medium text-ink">{t.label}</span>
-                  <span className="block text-xs text-muted">{t.hint}</span>
+                <button type="button" onClick={() => add(t.type)} className="h-full w-full rounded-xl border border-indigo/12 p-3 text-left hover:border-indigo/30">
+                  <span className="block text-sm font-medium">{t.label}</span>
+                  <span className="block text-xs text-indigo/65">{t.hint}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <button type="button" className="btn btn-sm btn-ghost mt-3" onClick={() => setAdding(false)}>
+          <button type="button" className="adm-btn adm-btn-quiet mt-3" onClick={() => setAdding(false)}>
             Cancel
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-ghost justify-self-start" onClick={() => setAdding(true)}>
+        <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => setAdding(true)}>
           + Add block
         </button>
       )}
@@ -160,20 +160,20 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
       return (
         <div className="grid grid-cols-1 gap-4">
           {b.items.map((it: Item, n: number) => (
-            <div key={n} className="grid grid-cols-1 gap-3 rounded-xl border border-line p-3">
+            <div key={n} className="grid grid-cols-1 gap-3 rounded-xl border border-indigo/12 p-3">
               <ImageField label={`Image ${n + 1}`} value={it} onChange={(v) => set({ items: b.items.map((x: Item, k: number) => (k === n ? { ...x, src: v.src, alt: v.alt } : x)) })} />
               <Field label="Caption (optional)">
                 <TextInput value={it.caption || ""} max={300} onChange={(caption) => set({ items: b.items.map((x: Item, k: number) => (k === n ? { ...x, caption } : x)) })} />
               </Field>
               {b.items.length > 1 ? (
-                <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ items: b.items.filter((_: Item, k: number) => k !== n) })}>
+                <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ items: b.items.filter((_: Item, k: number) => k !== n) })}>
                   Remove this image
                 </button>
               ) : null}
             </div>
           ))}
           {b.items.length < 12 ? (
-            <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ items: [...b.items, { alt: "" }] })}>
+            <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ items: [...b.items, { alt: "" }] })}>
               + Add image
             </button>
           ) : null}
@@ -183,7 +183,7 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
       return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(["before", "after"] as const).map((side) => (
-            <div key={side} className="grid grid-cols-1 gap-3 rounded-xl border border-line p-3">
+            <div key={side} className="grid grid-cols-1 gap-3 rounded-xl border border-indigo/12 p-3">
               <Field label="Label on the image">
                 <TextInput value={b[side].label || ""} max={40} onChange={(label) => set({ [side]: { ...b[side], label } })} />
               </Field>
@@ -224,7 +224,7 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
       return (
         <div className="grid grid-cols-1 gap-3">
           {b.steps.map((s: Item, n: number) => (
-            <div key={n} className="grid grid-cols-1 gap-2 rounded-xl border border-line p-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
+            <div key={n} className="grid grid-cols-1 gap-2 rounded-xl border border-indigo/12 p-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
               <Field label={`Step ${n + 1} tool`}>
                 <Select value={s.tool} onChange={(tool) => set({ steps: b.steps.map((x: Item, k: number) => (k === n ? { ...x, tool } : x)) })} options={TOOL_OPTIONS} />
               </Field>
@@ -232,14 +232,14 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
                 <TextInput value={s.label} max={120} onChange={(label) => set({ steps: b.steps.map((x: Item, k: number) => (k === n ? { ...x, label } : x)) })} placeholder="Pull last week's ads" />
               </Field>
               {b.steps.length > 1 ? (
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => set({ steps: b.steps.filter((_: Item, k: number) => k !== n) })}>
+                <button type="button" className="adm-btn adm-btn-quiet" onClick={() => set({ steps: b.steps.filter((_: Item, k: number) => k !== n) })}>
                   Remove
                 </button>
               ) : null}
             </div>
           ))}
           {b.steps.length < 8 ? (
-            <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ steps: [...b.steps, { tool: "sheets", label: "" }] })}>
+            <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ steps: [...b.steps, { tool: "sheets", label: "" }] })}>
               + Add step
             </button>
           ) : null}
@@ -252,7 +252,7 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
       return (
         <div className="grid grid-cols-1 gap-3">
           {b.items.map((s: Item, n: number) => (
-            <div key={n} className="grid grid-cols-1 gap-2 rounded-xl border border-line p-3">
+            <div key={n} className="grid grid-cols-1 gap-2 rounded-xl border border-indigo/12 p-3">
               <Field label={`Step ${n + 1} title`}>
                 <TextInput value={s.title} max={160} onChange={(title) => set({ items: b.items.map((x: Item, k: number) => (k === n ? { ...x, title } : x)) })} />
               </Field>
@@ -260,13 +260,13 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
                 <TextArea value={s.text} rows={3} max={1500} onChange={(text) => set({ items: b.items.map((x: Item, k: number) => (k === n ? { ...x, text } : x)) })} />
               </Field>
               {b.items.length > 1 ? (
-                <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ items: b.items.filter((_: Item, k: number) => k !== n) })}>
+                <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ items: b.items.filter((_: Item, k: number) => k !== n) })}>
                   Remove this step
                 </button>
               ) : null}
             </div>
           ))}
-          <button type="button" className="btn btn-sm btn-ghost justify-self-start" onClick={() => set({ items: [...b.items, { title: "", text: "" }] })}>
+          <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ items: [...b.items, { title: "", text: "" }] })}>
             + Add step
           </button>
         </div>
@@ -304,7 +304,7 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
                       </td>
                     ))}
                     <td>
-                      <button type="button" className="btn btn-sm btn-ghost" aria-label={`Remove row ${n + 1}`} onClick={() => set({ rows: b.rows.filter((_: string[], k: number) => k !== n) })}>
+                      <button type="button" className="adm-btn adm-btn-quiet" aria-label={`Remove row ${n + 1}`} onClick={() => set({ rows: b.rows.filter((_: string[], k: number) => k !== n) })}>
                         ×
                       </button>
                     </td>
@@ -314,16 +314,16 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
             </table>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => set({ rows: [...b.rows, Array(cols).fill("")] })}>
+            <button type="button" className="adm-btn adm-btn-quiet" onClick={() => set({ rows: [...b.rows, Array(cols).fill("")] })}>
               + Add row
             </button>
             {cols < 8 ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => set({ head: [...b.head, ""], rows: b.rows.map((r: string[]) => [...r, ""]) })}>
+              <button type="button" className="adm-btn adm-btn-quiet" onClick={() => set({ head: [...b.head, ""], rows: b.rows.map((r: string[]) => [...r, ""]) })}>
                 + Add column
               </button>
             ) : null}
             {cols > 1 ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => set({ head: b.head.slice(0, -1), rows: b.rows.map((r: string[]) => r.slice(0, -1)) })}>
+              <button type="button" className="adm-btn adm-btn-quiet" onClick={() => set({ head: b.head.slice(0, -1), rows: b.rows.map((r: string[]) => r.slice(0, -1)) })}>
                 Remove last column
               </button>
             ) : null}
@@ -344,6 +344,6 @@ function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
         </div>
       );
     default:
-      return <p className="text-sm text-muted">This block type can&apos;t be edited here.</p>;
+      return <p className="text-sm text-indigo/65">This block type can&apos;t be edited here.</p>;
   }
 }

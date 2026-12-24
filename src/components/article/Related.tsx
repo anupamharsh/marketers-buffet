@@ -1,15 +1,20 @@
 import type { ReactNode } from "react";
+import type { Tone } from "@/content/site";
 
-/** "Related reads" row at the end of every detail page. */
-export function Related({ title, children }: { title: string; children: ReactNode[] }) {
+/** "Related" block of 3 items at the end of every detail page (functional spec). One flat colour band. */
+export function Related({ title, tone = "offwhite", children }: { title: string; tone?: Tone; children: ReactNode[] }) {
   if (!children.length) return null;
   return (
-    <section className="tex-squares border-t border-line" aria-labelledby="related-title">
-      <div className="shell section">
-        <h2 id="related-title" className="t-h1 text-ink">
+    <section className={`band on-${tone} pad border-t-[5px] border-indigo`} aria-labelledby="related-title">
+      <div className="shell">
+        <h2 id="related-title" className="h2">
           {title}
         </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {children.map((c, i) => (
+            <li key={i}>{c}</li>
+          ))}
+        </ul>
       </div>
     </section>
   );
