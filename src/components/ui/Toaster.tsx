@@ -5,8 +5,8 @@ import { Icon } from "./Icon";
 
 const EVENT = "mb:toast";
 
-export function toast(message: string) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: message }));
+export function toast(message: string, ms = 3800) {
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { message, ms } }));
 }
 
 /** Small confirmation messages: indigo pill at the bottom. Fades only. */
@@ -16,9 +16,10 @@ export function Toaster() {
 
   useEffect(() => {
     const on = (e: Event) => {
-      setMsg((e as CustomEvent<string>).detail);
+      const d = (e as CustomEvent<{ message: string; ms: number }>).detail;
+      setMsg(d.message);
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setMsg(null), 3800);
+      timer.current = window.setTimeout(() => setMsg(null), d.ms);
     };
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);

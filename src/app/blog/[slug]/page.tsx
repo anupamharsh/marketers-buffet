@@ -12,7 +12,6 @@ import { Comments } from "@/components/article/Comments";
 import { TrackView } from "@/components/article/TrackView";
 import { Related, pickRelated } from "@/components/article/Related";
 import { EndBand } from "@/components/article/EndBand";
-import { getFits } from "@/lib/server/for-you";
 import { PostCard, dateLine } from "@/components/cards";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,9 +41,7 @@ export default async function PostPage({ params }: Props) {
   if (!p) notFound();
   const title = plain(p.title);
   const toc = headingsOf(p.body);
-  // A pool of 6; the reader's For you answers (if any) choose the best 3.
-  const related = pickRelated(all, p, (x) => x.tag === p.tag, 6);
-  const fits = await getFits(related.map((r) => `blog:${r.slug}`));
+  const related = pickRelated(all, p, (x) => x.tag === p.tag);
   return (
     <>
       <TrackView kind="blog" slug={p.slug} title={title} />
@@ -74,7 +71,7 @@ export default async function PostPage({ params }: Props) {
             <div id="article-body" className="min-w-0">
               <p className="reading !text-[clamp(1.1875rem,1.9vw,1.375rem)] !leading-[1.55]">{p.hook}</p>
               {p.takeaways.some(Boolean) ? (
-                <aside aria-labelledby="takeaways" className="mt-8 max-w-[680px] rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:p-6">
+                <aside aria-labelledby="takeaways" className="mt-8 max-w-[680px] rounded-[20px] border border-indigo/14 bg-white p-5 sm:p-6">
                   <h2 id="takeaways" className="label">
                     Key takeaways
                   </h2>
@@ -99,7 +96,7 @@ export default async function PostPage({ params }: Props) {
           </div>
         </div>
       </article>
-      <Related title="Read next" tone="lilac" order={{ keys: related.map((r) => `blog:${r.slug}`), fits }}>
+      <Related title="Read next" tone="lilac">
         {related.map((r, i) => (
           <PostCard key={r.slug} p={r} i={i} meta />
         ))}

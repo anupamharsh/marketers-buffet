@@ -32,12 +32,12 @@ export function ShopGrid() {
         {shown.map((p) => (
           <li key={p.slug}>
             <article className="card relative flex h-full flex-col">
-              <div className={`on-${packTone(p.slug)} grid grid-cols-2 gap-2 border-b-4 border-indigo p-4 sm:p-5`}>
+              <div className={`on-${packTone(p.slug)} grid grid-cols-2 gap-2 p-4 sm:p-5`}>
                 {p.free.map((s) => (
                   <img key={s.id} src={s.src} alt={s.name} width={160} height={160} loading="lazy" className="aspect-square w-full" />
                 ))}
               </div>
-              <div className="on-offwhite flex flex-1 flex-col p-5 sm:p-6">
+              <div className="on-white flex flex-1 flex-col p-5 sm:p-6">
                 <h2 className="h4 text-[1.35rem]">
                   <Link href={`/stickers/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">
                     {p.name}

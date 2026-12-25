@@ -108,7 +108,7 @@ export default async function PackPage({ params }: Props) {
             <p className="mt-3">Measured from cut edge to cut edge, at standard size.</p>
             <table className="mt-6 w-full border-collapse text-left text-[0.95rem]">
               <thead>
-                <tr className="border-b-2 border-indigo">
+                <tr className="border-b border-indigo/14">
                   <th scope="col" className="py-2.5 font-extrabold">
                     Sticker
                   </th>
@@ -119,7 +119,7 @@ export default async function PackPage({ params }: Props) {
               </thead>
               <tbody>
                 {[...p.free.map((s) => ({ label: s.name, w: s.w, h: s.h })), ...p.hidden.map((h, i) => ({ label: `Secret sticker ${i + 1}`, w: h.w, h: h.h }))].map((r) => (
-                  <tr key={r.label} className="border-b-2 border-indigo">
+                  <tr key={r.label} className="border-b border-indigo/14">
                     <td className="py-2.5 pr-4">{r.label}</td>
                     <td className="whitespace-nowrap py-2.5 text-right">{mm(r.w, r.h)}</td>
                   </tr>
@@ -129,9 +129,9 @@ export default async function PackPage({ params }: Props) {
           </div>
           <div>
             <h2 className="h2">Print details</h2>
-            <dl className="mt-6 border-t-2 border-indigo text-[0.95rem]">
+            <dl className="mt-6 border-t border-indigo/14 text-[0.95rem]">
               {PRINT.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[minmax(110px,0.35fr)_1fr] gap-4 border-b-2 border-indigo py-3">
+                <div key={k} className="grid grid-cols-[minmax(110px,0.35fr)_1fr] gap-4 border-b border-indigo/14 py-3">
                   <dt className="font-extrabold">{k}</dt>
                   <dd>{v}</dd>
                 </div>

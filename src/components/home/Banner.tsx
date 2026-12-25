@@ -7,6 +7,19 @@ import { LogoIcon } from "@/components/brand/Logo";
 import { openBuff, QUICK } from "@/lib/buff";
 
 /** The crew along the bottom of the banner (design 01), Buff in the middle. */
+/** Round 2: the name and page shown above each banner character on hover, focus or first tap. */
+const TAGS: Record<string, string> = {
+  copycat: "Copycat, Templates",
+  nib: "Nib, Blog",
+  cog: "Cog, Automations",
+  "miss-deck": "Miss Deck, Masterclasses",
+  buff: "Buff, the logo",
+  kabu: "Kabu, Newsletter",
+  zed: "Zed, AI in Marketing",
+  tring: "Tring, Book a Call",
+  boo: "Boo, the 404 page",
+};
+
 const CREW: { id: CharacterId; w: string; cls?: string }[] = [
   { id: "copycat", w: "w-[10%]" },
   { id: "nib", w: "w-[9.5%]" },
@@ -29,7 +42,7 @@ const CREW: { id: CharacterId; w: string; cls?: string }[] = [
  * "Ask" and the quick questions open the Buff AI chat with the question already sent.
  * The quick questions are editable in the admin (Site text › Buff AI).
  */
-export function Banner({ title1, title2, line, quick }: { title1: string; title2: string; line: string; quick: string[] }) {
+export function Banner({ title, line, quick }: { title: string; line: string; quick: string[] }) {
   const id = useId();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<CharacterId | null>(null);
@@ -44,10 +57,19 @@ export function Banner({ title1, title2, line, quick }: { title1: string; title2
   }
 
   return (
-    <section className="band on-yellow relative overflow-hidden" aria-labelledby="hero-title">
+    <section className="band pattern pat-rays on-yellow relative overflow-hidden" aria-labelledby="hero-title">
       <div className="shell pt-28 text-center md:pt-32">
-        <h1 id="hero-title" className="h1 mx-auto max-w-[12ch]">
-          {title1} <span className="block">{title2}</span>
+        {/* Line breaks come only from the admin (Enter in Site text › Hero headline). */}
+        {/* Line breaks come only from the admin (Enter in Site text › Hero headline). On small
+            screens the text shrinks just enough for the longest line to fit (Manrope 800 with this
+            tracking is about 0.47em a character; 0.5 leaves a margin), but never below 1.75rem,
+            so a very long line still wraps instead of becoming tiny. */}
+        <h1
+          id="hero-title"
+          className="h1 mx-auto max-w-[1100px] whitespace-pre-line"
+          style={{ fontSize: `min(clamp(2.5rem, 5.6vw, 4.5rem), max(1.75rem, calc((100vw - 2.5rem) / ${(Math.max(...title.trim().split("\n").map((l) => l.trim().length), 1) * 0.5).toFixed(2)})))` }}
+        >
+          {title.trim()}
         </h1>
         <p className="lead mx-auto mt-5 max-w-[560px]">{line}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -97,6 +119,7 @@ export function Banner({ title1, title2, line, quick }: { title1: string; title2
             <div key={c.id} className={`${c.w} ${c.cls ?? ""}`}>
               <Character
                 id={c.id}
+                tag={TAGS[c.id]}
                 onToggle={(on) => {
                   if (on && picked && picked !== c.id) {
                     setPicked(c.id);
@@ -110,11 +133,11 @@ export function Banner({ title1, title2, line, quick }: { title1: string; title2
         {/* Phone: Buff on top, then two rows of four (design 01, phone) */}
         <div className="md:hidden">
           <div className="mx-auto w-[52%]">
-            <Character id="buff" onToggle={(on) => setPicked(on ? "buff" : null)} />
+            <Character id="buff" tag={TAGS.buff} onToggle={(on) => setPicked(on ? "buff" : null)} />
           </div>
           <div className="mt-8 grid grid-cols-4 items-end gap-x-3 gap-y-6">
             {CREW.filter((c) => c.id !== "buff").map((c) => (
-              <Character key={c.id} id={c.id} onToggle={(on) => setPicked(on ? c.id : null)} />
+              <Character key={c.id} id={c.id} tag={TAGS[c.id]} onToggle={(on) => setPicked(on ? c.id : null)} />
             ))}
           </div>
         </div>

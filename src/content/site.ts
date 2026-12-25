@@ -15,14 +15,13 @@ export const site = {
   tagline: "The work behind the work.",
 };
 
-/** Menu (handoff): these six, plus one Book a call button. */
+/** Menu (round 2): these five, then search, Book a Call and the account button. Newsletter moved to the footer. */
 export const nav = [
   { href: "/blog", label: "Blog" },
   { href: "/automations", label: "Automations" },
   { href: "/ai-edge", label: "AI in Marketing" },
   { href: "/templates", label: "Templates" },
   { href: "/masterclasses", label: "Masterclasses" },
-  { href: "/newsletter", label: "Newsletter" },
 ];
 
 export const legal = [
@@ -59,7 +58,7 @@ export const SECTIONS: Record<"blog" | "automations" | "ai-edge" | "templates" |
   templates: { key: "templates", href: "/templates", label: "Templates", tone: "pink", character: "copycat", title: "Go on. Copy it.", intro: "Briefs, hooks and playbooks you can lift without the guilt. Change the names, at least." },
   masterclasses: { key: "masterclasses", href: "/masterclasses", label: "Masterclasses", tone: "yellow", character: "miss-deck", title: "Cameras optional. Questions not.", intro: "Live sessions taught by working marketers, 60 to 90 minutes each. Miss Deck keeps time." },
   newsletter: { key: "newsletter", href: "/newsletter", label: "Newsletter", tone: "lilac", character: "kabu", title: "Delivered by pigeon. Sort of.", intro: "What moved in marketing, every two weeks, in five minutes. Kabu does not do spam." },
-  "book-a-call": { key: "book-a-call", href: "/book-a-call", label: "Book a call", tone: "mint", character: "tring", title: "For once, not an email.", intro: "A free 30-minute intro call for feedback, ideas or a fresh angle. Tring picks up on the first ring." },
+  "book-a-call": { key: "book-a-call", href: "/book-a-call", label: "Book a Call", tone: "mint", character: "tring", title: "For once, not an email.", intro: "A free 30-minute intro call for feedback, ideas or a fresh angle. Tring picks up on the first ring." },
 };
 
 /**
@@ -74,7 +73,7 @@ export const CHARACTER_LINES: Partial<Record<CharacterId, { line: string; href: 
   copycat: { line: "Everything here is free to borrow. Mostly.", href: "/templates", cta: "Grab a template" },
   "miss-deck": { line: "Class starts soon. Phones away.", href: "/masterclasses", cta: "See masterclasses" },
   kabu: { line: "One letter, every two weeks. No spam.", href: "/newsletter", cta: "Get the newsletter" },
-  tring: { line: "Pick a slot. I'll ring on time.", href: "/book-a-call", cta: "Book a call" },
+  tring: { line: "Pick a slot. I'll ring on time.", href: "/book-a-call", cta: "Book a Call" },
   boo: { line: "I only show up when a page goes missing.", href: "/blog", cta: "Read something" },
   buff: { line: "I'm Buff. Ask me anything about the site.", href: "/blog", cta: "Read the blog" },
 };

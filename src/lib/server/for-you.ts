@@ -9,9 +9,9 @@ import { wordsOf, type Candidate } from "@/lib/for-you";
 import { plain } from "@/lib/text";
 
 /*
- * Everything the For you page can pick from: posts, automations, AI in
- * Marketing pages, templates and sticker packs, each with its tags, a word list
- * for "what are you stuck on" and how popular it was in the last 28 days.
+ * Everything Buff AI can suggest: posts, automations, AI in Marketing pages,
+ * templates and sticker packs, each with a word list (to match the question)
+ * and how popular it was in the last 28 days. (Round 2 removed the For you page.)
  */
 
 export const READ_KINDS = ["blog", "automations", "ai-edge", "templates", "stickers"] as const;
@@ -97,11 +97,4 @@ export async function getCandidates(): Promise<Candidate[]> {
       return { key, group: "take", label: `Sticker pack, ₹${p.price}`, tone: "yellow", title: `${p.name} sticker pack`, href: `/stickers/${p.slug}`, line: p.line, fit: fitOf(key), words: wordsOf(`${p.name} ${p.line} ${p.free.map((s) => s.name).join(" ")}`), popular: c(key) };
     }),
   ];
-}
-
-/** Scoring data only (no titles), for re-ordering cards that are already on the page. */
-export async function getFits(keys: string[]) {
-  const all = await getCandidates();
-  const want = new Set(keys);
-  return Object.fromEntries(all.filter((c) => want.has(c.key)).map((c) => [c.key, { fit: c.fit, words: c.words, popular: 0 }]));
 }

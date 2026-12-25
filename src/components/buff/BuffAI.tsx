@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { FAIL_TEXT, LIMITS, OPEN_BUFF, QUICK, SELECTION_CHIPS, START_CHIPS, type BuffLink, type BuffResponse, type Intent, type OpenBuff } from "@/lib/buff";
-import { useForYou } from "@/lib/for-you-store";
 import { Icon } from "@/components/ui/Icon";
 import { BuffHead } from "./BuffHead";
 
@@ -18,7 +17,7 @@ import { BuffHead } from "./BuffHead";
  */
 
 type Msg =
-  | { id: number; who: "buff"; text: string; links?: BuffLink[]; chips?: string[]; forYou?: boolean }
+  | { id: number; who: "buff"; text: string; links?: BuffLink[]; chips?: string[] }
   | { id: number; who: "user"; text: string }
   | { id: number; who: "quote"; text: string };
 type Pos = { x: number; y: number };
@@ -52,7 +51,6 @@ function pageText() {
 export function BuffAI() {
   const path = usePathname();
   const id = useId();
-  const { answers } = useForYou();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [parked, setParked] = useState(false);
@@ -170,7 +168,7 @@ export function BuffAI() {
         const r = await fetch("/api/buff", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ intent, question, selected, history, answers, page: { path, title: document.title, text: pageText() } }),
+          body: JSON.stringify({ intent, question, selected, history, page: { path, title: document.title, text: pageText() } }),
         });
         const d = (await r.json().catch(() => ({ ok: false, message: FAIL_TEXT }))) as BuffResponse;
         if (!d.ok) push({ who: "buff", text: d.message || FAIL_TEXT });
@@ -180,7 +178,6 @@ export function BuffAI() {
             text: d.text,
             links: d.links,
             chips: selected ? SELECTION_CHIPS.filter((c) => QUICK[c] !== intent) : undefined,
-            forYou: (intent === "read" || intent === "template") && !answers,
           });
       } catch {
         push({ who: "buff", text: FAIL_TEXT });
@@ -188,7 +185,7 @@ export function BuffAI() {
         setBusy(false);
       }
     },
-    [msgs, answers, path],
+    [msgs, path],
   );
 
   /** A tapped chip or a typed question. */
@@ -242,10 +239,11 @@ export function BuffAI() {
   }, [start]);
   useEffect(() => {
     const p = pending.current;
-    if (!open || !p) return;
+    // Wait for an answer in progress, then send the new question.
+    if (!open || !p || busy) return;
     pending.current = null;
     if (p.question) send(p.question, !p.intent || p.intent === "ask");
-  }, [open, send]);
+  }, [open, send, busy]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -359,11 +357,6 @@ export function BuffAI() {
                         ))}
                       </ul>
                     ) : null}
-                    {m.forYou ? (
-                      <Link href="/for-you" className="link justify-self-start text-[0.9rem]">
-                        Better picks: answer five quick questions
-                      </Link>
-                    ) : null}
                     {m.chips?.length ? (
                       <div className="flex flex-wrap gap-2 pt-1">
                         {m.chips.map((c) => (
@@ -384,7 +377,7 @@ export function BuffAI() {
             </ul>
           </div>
 
-          <form onSubmit={submit} className="flex items-center gap-2 border-t-2 border-indigo/10 px-4 py-3">
+          <form onSubmit={submit} className="flex items-center gap-2 border-t border-indigo/14/10 px-4 py-3">
             <label htmlFor={`${id}-in`} className="sr-only">
               {awaitRoast ? "Your headline" : "Ask Buff anything"}
             </label>
@@ -395,7 +388,7 @@ export function BuffAI() {
               onChange={(e) => setInput(e.target.value)}
               maxLength={LIMITS.question}
               placeholder={awaitRoast ? "Paste your headline" : "Or ask me anything"}
-              className="field field-lined !min-h-11 flex-1"
+              className="field !min-h-11 flex-1"
               autoComplete="off"
             />
             <button type="submit" className="btn btn-main btn-sm" disabled={busy || !input.trim()}>

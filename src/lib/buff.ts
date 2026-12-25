@@ -38,8 +38,6 @@ export type BuffRequest = {
   selected?: string;
   page?: { path: string; title: string; text: string };
   history?: BuffTurn[];
-  /** For you answers, used on the server to rank suggestions. Never sent to the AI. */
-  answers?: unknown;
 };
 export type BuffResponse = { ok: true; text: string; links: BuffLink[]; source: "ai" | "plain" } | { ok: false; message: string };
 

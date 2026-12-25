@@ -1,6 +1,7 @@
 /**
  * The small speech tail that joins one section to the next (handoff: Shapes).
- * Drawn in the colour of the section it hangs from, with the 5px indigo line.
+ * Round 2 removed the lines between sections, so the tail is just the section's
+ * colour, with no outline.
  */
 const FILL = {
   yellow: "#FFC72C",
@@ -18,11 +19,9 @@ export function Tail({ tone, side = "left", flip = false }: { tone: keyof typeof
       aria-hidden
       viewBox="0 0 72 46"
       className="tail"
-      style={{ [side]: "clamp(56px, 12vw, 120px)", transform: `translateY(100%)${flip ? " scaleX(-1)" : ""}` } as React.CSSProperties}
+      style={{ [side]: "clamp(56px, 12vw, 120px)", bottom: 1, transform: `translateY(100%)${flip ? " scaleX(-1)" : ""}` } as React.CSSProperties}
     >
-      {/* covers the 5px border under the tail so it reads as one shape */}
-      <path d="M2 0 H70 V3 H2 Z" fill={FILL[tone]} />
-      <path d="M4 0 C 10 18, 6 34, 2 44 C 26 40, 48 26, 66 0" fill={FILL[tone]} stroke="#1A0B4B" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M4 -2 C 10 18, 6 34, 2 44 C 26 40, 48 26, 66 -2 Z" fill={FILL[tone]} />
     </svg>
   );
 }

@@ -44,7 +44,7 @@ export function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div role="region" aria-label="Cookie preferences" className="on-white fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:bottom-5 sm:left-5 sm:right-auto">
+    <div role="region" aria-label="Cookie preferences" className="on-white fixed bottom-3 left-3 right-3 z-[130] max-w-[390px] rounded-[20px] border border-indigo/14 bg-white p-5 sm:bottom-5 sm:left-5 sm:right-auto">
       <p className="font-extrabold">A quick one about cookies.</p>
       <p className="mt-1.5 text-[0.9rem] leading-relaxed">
         They show which pages are useful. Nothing tracks you unless you say yes.{" "}
@@ -85,7 +85,7 @@ export function CookieBanner() {
 
 function Toggle({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled?: boolean; onChange?: (v: boolean) => void }) {
   return (
-    <label className={`flex min-h-11 items-center justify-between gap-4 rounded-[18px] border-2 border-indigo/15 bg-white px-4 py-2.5 ${disabled ? "opacity-70" : "cursor-pointer"}`}>
+    <label className={`flex min-h-11 items-center justify-between gap-4 rounded-[18px] border border-indigo/14 bg-white px-4 py-2.5 ${disabled ? "opacity-70" : "cursor-pointer"}`}>
       <span>
         <span className="block text-sm font-semibold">{label}</span>
         <span className="block text-xs">{hint}</span>

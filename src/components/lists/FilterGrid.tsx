@@ -83,7 +83,7 @@ export function FilterGrid({
             <input
               id={`${id}-q`}
               type="search"
-              className="field field-lined pl-12"
+              className="field pl-12"
               placeholder={searchLabel}
               value={query}
               onChange={(e) => setQuery(e.target.value)}

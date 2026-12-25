@@ -1,95 +1,103 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { legal, nav } from "@/content/site";
+import { useId, useState } from "react";
+import { legal } from "@/content/site";
 import type { SiteInfo } from "@/lib/server/content";
 import { track } from "@/lib/analytics";
+import { Logo } from "@/components/brand/Logo";
+import { Icon } from "@/components/ui/Icon";
 import { OPEN_COOKIES } from "./CookieBanner";
 
+type FooterLink = { href: string; label: string; external?: boolean; social?: "instagram" | "linkedin" };
+
 /**
- * Footer, indigo. On the homepage the sticker wall and the big name come just
- * before it (StickerFooter, design 06), so here it is only the social and legal
- * links. Other pages get the link columns and the big name, with no stickers
- * (handoff: stickers only in the homepage footer and the shop).
+ * Footer (round 2), the same on every page: indigo, links only, no stickers or pattern.
+ * Four columns on desktop, two on tablet; on phones each link column opens with a tap.
+ * Links are 17px with at least 44px of tap height and underline on hover.
  */
 export function Footer({ site }: { site: SiteInfo }) {
   const path = usePathname();
   if (path.startsWith("/admin")) return null;
-  if (path === "/") return <HomeFooterLinks site={site} />;
+
+  const columns: { title: string; links: FooterLink[] }[] = [
+    {
+      title: "Read",
+      links: [
+        { href: "/blog", label: "Blog" },
+        { href: "/automations", label: "Automations" },
+        { href: "/ai-edge", label: "AI in Marketing" },
+        { href: "/newsletter", label: "Newsletter" },
+      ],
+    },
+    {
+      title: "Get",
+      links: [
+        { href: "/templates", label: "Templates" },
+        { href: "/masterclasses", label: "Masterclasses" },
+        { href: "/masterclasses/ebooks", label: "E-books" },
+        { href: "/stickers", label: "Sticker packs" },
+      ],
+    },
+    {
+      title: "Talk",
+      links: [
+        { href: "/book-a-call", label: "Book a Call" },
+        { href: "/masterclasses/host", label: "Host a masterclass" },
+        { href: "/about", label: "About" },
+        { href: `mailto:${site.email}`, label: "Email", external: true },
+      ],
+    },
+  ];
+
   return (
     <footer className="on-indigo mt-auto" aria-label="Site footer">
       <div className="shell pb-10 pt-14 md:pt-20">
-        <nav aria-label="Footer" className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
-          <div>
-            <p className="label text-paleyellow">Explore</p>
-            <ul className="mt-3 grid gap-1">
-              {[...nav, { href: "/book-a-call", label: "Book a call" }, { href: "/stickers", label: "Sticker packs" }].map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} className="link-quiet inline-flex min-h-11 items-center">
-                    {n.label}
-                  </Link>
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="pb-6 sm:pb-0">
+            <Link href="/" aria-label="Marketers Buffet, home" className="inline-block">
+              <Logo variant="dark" className="h-10 w-auto" />
+            </Link>
+            <p className="mt-4 max-w-[300px] text-[17px]">{site.tagline}</p>
+            <ul className="mt-4 flex gap-2">
+              {(
+                [
+                  { href: site.instagram, label: "Instagram", social: "instagram" },
+                  { href: site.linkedin, label: "LinkedIn", social: "linkedin" },
+                ] as const
+              ).map((s) => (
+                <li key={s.social}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    onClick={() => track({ event: "social_click", platform: s.social })}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/10 transition-colors duration-150 hover:bg-white/20"
+                  >
+                    <Icon name={s.social === "instagram" ? "brand-instagram" : "brand-linkedin"} size={20} />
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
-          <div>
-            <p className="label text-paleyellow">About</p>
-            <ul className="mt-3 grid gap-1">
-              <li>
-                <Link href="/about" className="link-quiet inline-flex min-h-11 items-center">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/masterclasses/host" className="link-quiet inline-flex min-h-11 items-center">
-                  Host a masterclass
-                </Link>
-              </li>
-              <li>
-                <Link href="/for-you" className="link-quiet inline-flex min-h-11 items-center">
-                  Pick posts for me
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="label text-paleyellow">Say hello</p>
-            <ul className="mt-3 grid gap-1">
-              <li>
-                <a href={site.instagram} target="_blank" rel="noopener noreferrer" onClick={() => track({ event: "social_click", platform: "instagram" })} className="link-quiet inline-flex min-h-11 items-center">
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" onClick={() => track({ event: "social_click", platform: "linkedin" })} className="link-quiet inline-flex min-h-11 items-center">
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href={`mailto:${site.email}`} className="link-quiet inline-flex min-h-11 items-center break-all">
-                  {site.email}
-                </a>
-              </li>
-            </ul>
-          </div>
-        </nav>
+          {columns.map((c) => (
+            <FooterColumn key={c.title} title={c.title} links={c.links} />
+          ))}
+        </div>
 
-        <p aria-hidden className="mt-14 select-none text-center font-extrabold leading-[0.95] tracking-[-0.045em] text-yellow" style={{ fontSize: "clamp(2.4rem, 11.6vw, 10.5rem)" }}>
-          Marketers Buffet
-        </p>
-
-        <div className="mt-10 flex flex-col gap-4 small sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 text-[15px] sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Marketers Buffet</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1">
             {legal.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="link">
+                <Link href={l.href} className="link-quiet inline-flex min-h-11 items-center">
                   {l.label}
                 </Link>
               </li>
             ))}
             <li>
-              <button type="button" className="link" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIES))}>
+              <button type="button" className="link-quiet inline-flex min-h-11 items-center" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIES))}>
                 Cookie settings
               </button>
             </li>
@@ -100,43 +108,40 @@ export function Footer({ site }: { site: SiteInfo }) {
   );
 }
 
-/** Design 06, bottom row: Instagram, LinkedIn, email on the left; legal links on the right. */
-function HomeFooterLinks({ site }: { site: SiteInfo }) {
+/** One link column. Below 640px the title is a button that opens and closes the list. */
+function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <footer className="on-indigo" aria-label="Site footer">
-      <div className="shell flex flex-col gap-5 pb-10 small md:flex-row md:items-center md:justify-between">
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          <li>
-            <a href={site.instagram} target="_blank" rel="noopener noreferrer" onClick={() => track({ event: "social_click", platform: "instagram" })} className="link">
-              Instagram
-            </a>
-          </li>
-          <li>
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" onClick={() => track({ event: "social_click", platform: "linkedin" })} className="link">
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${site.email}`} className="link break-all">
-              {site.email}
-            </a>
-          </li>
-        </ul>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {legal.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className="link">
+    <nav aria-label={title} className="border-t border-white/15 sm:border-0">
+      <h2 className="m-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className="flex min-h-14 w-full items-center justify-between text-left label text-paleyellow sm:hidden"
+        >
+          {title}
+          <Icon name="chevron-down" size={18} className={`transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+        </button>
+        <span className="hidden label text-paleyellow sm:block">{title}</span>
+      </h2>
+      <ul id={id} className={`${open ? "grid" : "hidden"} gap-0 pb-4 sm:mt-3 sm:grid sm:pb-0`}>
+        {links.map((l) => (
+          <li key={l.href}>
+            {l.external ? (
+              <a href={l.href} className="link-quiet inline-flex min-h-11 items-center text-[17px]">
+                {l.label}
+              </a>
+            ) : (
+              <Link href={l.href} className="link-quiet inline-flex min-h-11 items-center text-[17px]">
                 {l.label}
               </Link>
-            </li>
-          ))}
-          <li>
-            <button type="button" className="link" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIES))}>
-              Cookie settings
-            </button>
+            )}
           </li>
-        </ul>
-      </div>
-    </footer>
+        ))}
+      </ul>
+    </nav>
   );
 }

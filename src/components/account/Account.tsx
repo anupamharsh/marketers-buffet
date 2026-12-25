@@ -8,8 +8,6 @@ import type { Kind } from "@/content/types";
 import { formatDate, formatPrice } from "@/lib/text";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
-import { useForYou } from "@/lib/for-you-store";
-import { GOALS, STAGES, TIMES, TOPICS, answered } from "@/content/for-you";
 
 type Me = {
   user: { email: string | null };
@@ -34,11 +32,11 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[22px] border-[3px] border-indigo bg-white p-8 text-center">{children}</p>;
+  return <p className="rounded-[20px] border border-indigo/14 bg-white p-8 text-center">{children}</p>;
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <li className="flex flex-wrap items-center gap-3 rounded-[22px] border-[3px] border-indigo bg-white p-4">{children}</li>;
+  return <li className="flex flex-wrap items-center gap-3 rounded-[20px] border border-indigo/14 bg-white p-4">{children}</li>;
 }
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -253,7 +251,7 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
   }
   return (
     <>
-    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[22px] border-[3px] border-indigo bg-white p-6">
+    <form onSubmit={save} className="grid max-w-xl gap-4 rounded-[20px] border border-indigo/14 bg-white p-6">
       <p className="text-sm">Used to fill in your comments automatically.</p>
       {(["name", "position", "company"] as const).map((k) => (
         <label key={k} className="grid gap-1.5 text-sm font-medium capitalize">
@@ -261,7 +259,7 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
           <input className="field" value={f[k]} maxLength={60} onChange={(e) => setF({ ...f, [k]: e.target.value })} autoComplete={k === "name" ? "name" : k === "company" ? "organization" : "organization-title"} />
         </label>
       ))}
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-[18px] border-2 border-indigo/15 bg-white px-4 py-2.5">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-[18px] border border-indigo/14 bg-white px-4 py-2.5">
         <span>
           <span className="block text-sm font-semibold">Newsletter</span>
           <span className="block text-xs">What moved in marketing, every two weeks.</span>
@@ -272,64 +270,6 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
         {busy ? "Saving…" : "Save settings"}
       </button>
     </form>
-    <ForYouSummary />
     </>
-  );
-}
-
-/** For you answers on the profile, with Change and Forget (HANDOFF.md "Privacy"). */
-function ForYouSummary() {
-  const { ready, answers, forget } = useForYou();
-  const [busy, setBusy] = useState(false);
-  if (!ready) return null;
-  const parts = answers && answered(answers)
-    ? [
-        STAGES.find((x) => x.id === answers.stage)?.label,
-        answers.topics.map((t) => TOPICS.find((x) => x.id === t)?.label).join(", "),
-        GOALS.find((x) => x.id === answers.goal)?.label,
-        TIMES.find((x) => x.id === answers.time)?.label,
-        answers.stuck ? `Stuck on: "${answers.stuck}"` : "",
-      ].filter(Boolean)
-    : [];
-  return (
-    <section aria-labelledby="fy-title" className="mt-6 grid max-w-xl gap-3 rounded-[22px] border-[3px] border-indigo bg-white p-6">
-      <h2 id="fy-title" className="h4">
-        For you answers
-      </h2>
-      {parts.length ? (
-        <ul className="grid gap-1 text-[0.95rem]">
-          {parts.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-[0.95rem]">No answers saved. They only decide what we show you first.</p>
-      )}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Link href="/for-you" className="btn btn-second btn-sm">
-          {parts.length ? "See my picks" : "Answer the questions"}
-        </Link>
-        {parts.length ? (
-          <button
-            type="button"
-            className="link text-[0.95rem]"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await forget();
-                toast("Done. Your answers are gone.");
-              } catch (e) {
-                toast((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Forget my answers
-          </button>
-        ) : null}
-      </div>
-    </section>
   );
 }

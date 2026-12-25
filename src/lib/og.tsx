@@ -7,15 +7,34 @@ import { ImageResponse } from "next/og";
 export type OgTone = "yellow" | "lilac" | "mint" | "blue" | "pink";
 const BG: Record<OgTone, string> = { yellow: "#FFC72C", lilac: "#D9C8FF", mint: "#9FE8C0", blue: "#2B4BEA", pink: "#FF9AD5" };
 
-async function manrope(weight: 600 | 800) {
-  try {
-    const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Manrope:wght@${weight}`, { headers: { "user-agent": "Mozilla/5.0 (X11; U; Linux) AppleWebKit/533 Version/5 Safari/533" } })).text();
-    const url = css.match(/src: url\((https:[^)]+)\)/)?.[1];
-    if (!url) return null;
-    return await (await fetch(url)).arrayBuffer();
-  } catch {
-    return null; // falls back to the default sans font; the image still renders
+/**
+ * Manrope for the share images, fetched while building. Google Fonts first, then the
+ * Fontsource copy on jsDelivr, two tries each, because one failed download would
+ * otherwise stop the whole build ("No fonts are loaded").
+ */
+async function manrope(weight: 600 | 800): Promise<ArrayBuffer | null> {
+  const get = async (url: string, init?: RequestInit) => {
+    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(String(r.status));
+    return r;
+  };
+  const sources = [
+    async () => {
+      const css = await (await get(`https://fonts.googleapis.com/css2?family=Manrope:wght@${weight}`, { headers: { "user-agent": "Mozilla/5.0 (X11; U; Linux) AppleWebKit/533 Version/5 Safari/533" } })).text();
+      const url = css.match(/src: url\((https:[^)]+)\)/)?.[1];
+      if (!url) throw new Error("no font url");
+      return (await get(url)).arrayBuffer();
+    },
+    async () => (await get(`https://cdn.jsdelivr.net/fontsource/fonts/manrope@latest/latin-${weight}-normal.woff`)).arrayBuffer(),
+  ];
+  for (const source of sources) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await source();
+      } catch {}
+    }
   }
+  return null;
 }
 
 /** The logo icon (public/logo/icon-light.svg and icon-dark.svg), inlined so it works in any runtime. */

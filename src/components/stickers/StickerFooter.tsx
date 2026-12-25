@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import { STICKER_PACKS, type FreeSticker } from "@/content/stickers";
 import { track } from "@/lib/analytics";
+import { Heading } from "@/components/ui/SectionHeader";
 
 /*
  * Homepage footer sticker wall (HANDOFF.md "How the homepage footer works", designs 01 and 06):
@@ -83,12 +84,10 @@ export function StickerFooter({ title, text }: { title: string; text: string }) 
   const filters = [{ id: "mix", label: view === "mix" ? "Shuffle" : "Mix" }, ...STICKER_PACKS.map((p) => ({ id: p.slug, label: p.name })), { id: "all", label: "All free ones" }];
 
   return (
-    <section className="on-indigo" aria-labelledby="footer-title">
+    <section className="band pattern pat-stickers on-darkpurple" aria-labelledby="footer-title">
       <div className="shell pt-14 md:pt-20">
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-          <h2 id="footer-title" className="h2">
-            {title}
-          </h2>
+          <Heading id="footer-title" name="Stickers" tagline={title} />
           <p className="max-w-[340px] text-[0.95rem]">{text}</p>
         </div>
 
@@ -103,7 +102,7 @@ export function StickerFooter({ title, text }: { title: string; text: string }) 
                 setView(f.id);
                 track({ event: "sticker_filter", filter: f.id });
               }}
-              className={`pill !min-h-10 !px-4 text-[0.95rem] ${view === f.id ? "!bg-yellow !text-indigo" : "!bg-darkpurple !text-white"}`}
+              className={`pill !min-h-10 !px-4 text-[0.95rem] ${view === f.id ? "!bg-yellow !text-indigo" : "!bg-indigo !text-white"}`}
             >
               {f.label}
             </button>

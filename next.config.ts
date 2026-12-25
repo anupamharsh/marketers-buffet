@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       { source: "/cookie-policy", destination: "/cookies", permanent: true },
       { source: "/refund-policy", destination: "/refunds", permanent: true },
       { source: "/library", destination: "/templates", permanent: true },
+      // Round 2 removed For you completely
+      { source: "/for-you", destination: "/blog", permanent: true },
     ];
   },
   async headers() {

@@ -14,6 +14,7 @@ next-env.d.ts
 # client source files (kept local, never pushed). client-changes/ holds PAID sticker files.
 client-side/
 client-changes/
+client-changes-2.0/
 
 # netlify local folder
 .netlify/

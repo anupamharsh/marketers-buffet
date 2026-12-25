@@ -4,8 +4,36 @@ import { Character } from "@/components/brand/Character";
 import { Tail } from "./Tail";
 
 /**
- * Page header for each section (design 08): flat section colour, small label,
- * big heading, one intro line, the section's character on the right.
+ * Round 2 headings: the section name, then the tagline (the joke line), then the copy.
+ * H1 for a page's own name, H2 for a section name on the homepage.
+ */
+export function Heading({ as = "h2", id, name, tagline, className = "" }: { as?: "h1" | "h2"; id?: string; name: ReactNode; tagline?: ReactNode; className?: string }) {
+  const H = as;
+  return (
+    <div className={className}>
+      <H id={id} className={as === "h1" ? "h-page" : "h-section"}>
+        {name}
+      </H>
+      {tagline ? <p className="tagline mt-3">{tagline}</p> : null}
+    </div>
+  );
+}
+
+/** Round 2: each section's background pattern (globals.css .pat-*). */
+const PATTERNS: Record<string, string> = {
+  blog: "pat-blog",
+  automations: "pat-automations",
+  "ai-edge": "pat-ai",
+  templates: "pat-templates",
+  masterclasses: "pat-masterclasses",
+  newsletter: "pat-newsletter",
+  "book-a-call": "pat-call",
+};
+
+/**
+ * Page header for each section (design 08): flat section colour, the page name,
+ * the tagline, one intro line, the section's character on the right.
+ * `title` overrides the tagline (it comes from the admin's site text).
  */
 export function SectionHeader({
   section,
@@ -21,12 +49,12 @@ export function SectionHeader({
   tail?: boolean;
 }) {
   const s = typeof section === "string" ? SECTIONS[section] : section;
+  const pat = PATTERNS[s.key];
   return (
-    <header className={`band on-${s.tone}`}>
+    <header className={`band on-${s.tone}${pat ? ` pattern ${pat}` : ""}`}>
       <div className="shell grid items-center gap-8 pb-12 pt-28 md:grid-cols-[1fr_auto] md:pb-14 md:pt-32">
         <div className="max-w-[640px]">
-          <p className="label">{s.label}</p>
-          <h1 className="h1 mt-2">{title ?? s.title}</h1>
+          <Heading as="h1" name={s.label} tagline={title ?? s.title} />
           <p className="mt-5 max-w-[420px]">{intro ?? s.intro}</p>
           {children ? <div className="mt-7">{children}</div> : null}
         </div>

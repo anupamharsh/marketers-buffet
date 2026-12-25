@@ -57,11 +57,11 @@ export async function POST(req: Request) {
 
     if (intent === "place") {
       await log("plain");
-      return json({ ok: true, text: cfg.place, links: [{ title: "Five questions, then picks for you", href: "/for-you", label: "For you" }], source: "plain" });
+      return json({ ok: true, text: cfg.place, links: [{ title: "Start with the blog", href: "/blog", label: "Blog" }], source: "plain" });
     }
 
     const lists = intent === "read" || intent === "template";
-    const items = await suggestions(intent, question, b?.answers, lists ? 4 : 5);
+    const items = await suggestions(intent, question, lists ? 4 : 5);
     const aiAllowed = cfg.on && use.today < cfg.daily && use.month < cfg.monthly;
 
     const plain = () => {

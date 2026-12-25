@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getCopy, getSite, lines, photosFrom, siteFrom } from "@/lib/server/content";
 import { rich } from "@/lib/text";
 import { SECTIONS } from "@/content/site";
+import { Heading } from "@/components/ui/SectionHeader";
 import { CharacterArt } from "@/components/brand/Character";
 import { CHARACTER_DATA } from "@/content/character-data";
 
@@ -37,8 +38,7 @@ export default async function AboutPage() {
       <header className="band on-offwhite">
         <div className="shell grid items-center gap-10 pb-14 pt-28 md:grid-cols-[1fr_auto] md:pb-16 md:pt-32">
           <div className="max-w-[640px]">
-            <p className="label">About</p>
-            <h1 className="h1 mt-2">{copy["home.about.title"]}</h1>
+            <Heading as="h1" name="About" tagline={copy["home.about.title"]} />
             <p className="mt-5 max-w-[480px]">{copy["home.behind.text"]}</p>
             <p className="label mt-6">
               {site.owner} · {site.role}, {site.company} · {site.city}
@@ -81,10 +81,10 @@ export default async function AboutPage() {
           </div>
           <div>
             <h2 className="h3">How I got here</h2>
-            <ol className="mt-6 grid border-l-4 border-indigo">
+            <ol className="mt-6 grid border-l-2 border-indigo/25">
               {JOURNEY.map((j, i) => (
                 <li key={j} className="relative pb-7 pl-8 last:pb-0">
-                  <span aria-hidden className={`absolute -left-[12px] top-1 h-5 w-5 rounded-full border-4 border-indigo ${i === JOURNEY.length - 1 ? "bg-pink" : "bg-white"}`} />
+                  <span aria-hidden className={`absolute -left-[11px] top-1 h-5 w-5 rounded-full border-2 border-indigo ${i === JOURNEY.length - 1 ? "bg-pink" : "bg-white"}`} />
                   <span className="h4 block">{j}</span>
                 </li>
               ))}
@@ -101,7 +101,7 @@ export default async function AboutPage() {
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {EXPLORE.map((s) => (
               <li key={s.key}>
-                <Link href={s.href} className={`card on-${s.tone} group flex items-end justify-between gap-3 !border-4 p-5`}>
+                <Link href={s.href} className={`card on-${s.tone} group flex items-end justify-between gap-3 p-5`}>
                   <span className="h4">{s.label}</span>
                   <span className="w-[88px] shrink-0 transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transition-none">
                     <CharacterArt id={s.character} face={restFace(s.character)} />

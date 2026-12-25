@@ -7,7 +7,7 @@ export function Toc({ items }: { items: H[] }) {
   if (items.length < 2) return null;
   return (
     <nav aria-label="On this page" className="lg:sticky lg:top-8">
-      <p className="label border-b-[3px] border-indigo pb-2">On this page</p>
+      <p className="label border-b border-indigo/14 pb-2">On this page</p>
       <ol className="mt-3 grid gap-0.5">
         {items.map((h) => (
           <li key={h.id} className={h.level === 3 ? "pl-4" : ""}>

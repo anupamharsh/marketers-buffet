@@ -20,7 +20,7 @@ export function ShareBar({ title, path, save }: { title: string; path: string; s
     <img src={src} alt="" width={18} height={18} className="h-[18px] w-[18px]" />
   );
   return (
-    <div role="group" aria-label="Share this page" className="mt-14 flex flex-wrap items-center gap-2 border-t-[3px] border-indigo pt-6">
+    <div role="group" aria-label="Share this page" className="mt-14 flex flex-wrap items-center gap-2 border-t border-indigo/14 pt-6">
       <span className="label mr-2">Share it</span>
       <button
         type="button"

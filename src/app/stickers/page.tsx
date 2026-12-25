@@ -3,6 +3,7 @@ import { STICKER_PACKS } from "@/content/stickers";
 import { ShopHeader } from "@/components/stickers/ShopHeader";
 import { ShopGrid } from "@/components/stickers/ShopGrid";
 import { BuyAll } from "@/components/stickers/BuyAll";
+import { Heading } from "@/components/ui/SectionHeader";
 
 export const metadata: Metadata = {
   title: "Sticker packs",
@@ -25,9 +26,7 @@ export default function StickersPage() {
       <section className="band on-pink" aria-labelledby="shop-title">
         <ShopHeader back={{ href: "/", label: "Back to the homepage" }} />
         <div className="shell pb-16 pt-8 md:pb-20 md:pt-10">
-          <h1 id="shop-title" className="h1 max-w-[640px]">
-            Your laptop has opinions now.
-          </h1>
+          <Heading as="h1" id="shop-title" name="Stickers" tagline="Proud days. Meeting days." />
           <p className="mt-4 max-w-[460px]">14 packs, 14 stickers each, ₹39 a pack. You get print-ready files to print at home or at any print shop.</p>
           <div className="mt-7">
             <ShopGrid />

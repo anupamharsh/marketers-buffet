@@ -1,37 +1,18 @@
 import type { ReactNode } from "react";
 import type { Tone } from "@/content/site";
-import type { Fit } from "@/content/for-you";
-import { PicksOrder } from "@/components/for-you/PicksOrder";
 
 /** "Related" block of 3 items at the end of every detail page (functional spec). One flat colour band. */
-/** With `order`, children are a pool and the visitor's For you answers pick the best three. */
-export function Related({
-  title,
-  tone = "offwhite",
-  children,
-  order,
-}: {
-  title: string;
-  tone?: Tone;
-  children: ReactNode[];
-  order?: { keys: string[]; fits: Record<string, { fit: Fit; words: string; popular: number }> };
-}) {
+export function Related({ title, tone = "offwhite", children }: { title: string; tone?: Tone; children: ReactNode[] }) {
   if (!children.length) return null;
-  const items = children.map((c, i) => <li key={order?.keys[i] ?? i}>{c}</li>);
+  const items = children.map((c, i) => <li key={i}>{c}</li>);
   return (
-    <section className={`band on-${tone} pad border-t-[5px] border-indigo`} aria-labelledby="related-title">
+    <section className={`band on-${tone} pad`} aria-labelledby="related-title">
       <div className="shell">
         <h2 id="related-title" className="h2">
           {title}
         </h2>
         <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {order ? (
-            <PicksOrder keys={order.keys} fits={order.fits} show={3}>
-              {items}
-            </PicksOrder>
-          ) : (
-            items.slice(0, 3)
-          )}
+          {items.slice(0, 3)}
         </ul>
       </div>
     </section>

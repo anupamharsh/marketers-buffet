@@ -2,7 +2,7 @@ import "server-only";
 import { q } from "./db";
 import { getCopy } from "./content";
 import { getCandidates } from "./for-you";
-import { cleanAnswers, cleanStuck } from "@/content/for-you";
+import { cleanStuck } from "@/content/for-you";
 import { rank, stuckWords, type Candidate } from "@/lib/for-you";
 import { LIMITS, type BuffLink, type BuffTurn, type Intent } from "@/lib/buff";
 
@@ -70,15 +70,13 @@ export async function logQuestion(row: { who: string; intent: Intent; question: 
 }
 
 // ── Suggestions from the site's own lists ───────────────────────────
-/** Up to `n` real items for an intent, best first: For you answers if any, then words in the question, then popularity. */
-export async function suggestions(intent: Intent, question: string, rawAnswers: unknown, n = 4): Promise<Candidate[]> {
+/** Up to `n` real items for an intent, best first: words in the question, then popularity. */
+export async function suggestions(intent: Intent, question: string, n = 4): Promise<Candidate[]> {
   const all = await getCandidates();
-  const answers = cleanAnswers(rawAnswers);
   const pool = intent === "read" ? all.filter((c) => c.group === "read") : intent === "template" ? all.filter((c) => c.key.startsWith("templates:")) : all;
-  // Words in the question count like "what you are stuck on".
-  const asked = answers ? { ...answers, stuck: [answers.stuck, question].filter(Boolean).join(" ") } : { v: 1 as const, topics: [], at: "", stuck: question };
+  // Words in the question score like a match on the item's words (lib/for-you scoring).
   const words = stuckWords(question);
-  const ranked = rank(pool, asked.stuck || answers ? asked : null);
+  const ranked = rank(pool, question ? { v: 1, topics: [], at: "", stuck: question } : null);
   if (intent === "read" || intent === "template") return ranked.slice(0, n);
   // Free questions: only items that share a word with the question.
   return ranked.filter((c) => words.some((w) => ` ${c.words} `.includes(` ${w}`))).slice(0, n);
@@ -142,9 +140,11 @@ export async function callAI(messages: { role: string; content: string }[]): Pro
         messages,
         max_tokens: 220,
         temperature: 0.6,
-        ...(ep.url.includes("api.cloudflare.com") ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        // rejectIfBusy: when Cloudflare is short of capacity it can queue a request for 30s+.
+        // Failing at once lets Buff fall back to the site's own lists straight away.
+        ...(ep.url.includes("api.cloudflare.com") ? { chat_template_kwargs: { enable_thinking: false }, options: { rejectIfBusy: true } } : {}),
       }),
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) {
       console.warn("buff: AI service answered", r.status);

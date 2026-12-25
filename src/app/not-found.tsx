@@ -31,7 +31,7 @@ export default function NotFound() {
         <div className="relative">
           <div aria-hidden className="shell flex items-end justify-center gap-[clamp(4px,1.5vw,20px)] pb-8 pt-10 md:pt-12">
             <span className={FOUR}>4</span>
-            <span className="float block w-[clamp(110px,20vw,210px)]">
+            <span className="block w-[clamp(110px,20vw,210px)]">
               <CharacterArt id="boo" face={{ eyes: "bored", mouth: "tongue", extra: "" }} />
             </span>
             <span className={FOUR}>4</span>

@@ -67,7 +67,7 @@ export default async function TemplatePage({ params }: Props) {
               <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Previews from inside">
                 {t.previews.slice(0, 4).map((p, i) => (
                   <li key={i}>
-                    <FaceArt seed={`${t.slug}-${i}`} tone={PREVIEW_TONES[i % PREVIEW_TONES.length]} image={p.image} className="aspect-[4/3] rounded-[16px] border-[3px] border-indigo" />
+                    <FaceArt seed={`${t.slug}-${i}`} tone={PREVIEW_TONES[i % PREVIEW_TONES.length]} image={p.image} className="aspect-[4/3] rounded-[16px] border border-indigo/14" />
                   </li>
                 ))}
               </ul>

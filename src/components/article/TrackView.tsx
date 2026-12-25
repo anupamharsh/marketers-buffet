@@ -2,13 +2,11 @@
 import { useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { track } from "@/lib/analytics";
-import { markSeen } from "@/lib/for-you-store";
 import type { Kind } from "@/content/types";
 
 /**
  * On every detail page: the analytics read event, Account › Recently viewed when
- * signed in, the anonymous daily read count (For you "most read"), and this
- * browser's list of opened items (For you drops what you already read).
+ * signed in, and the anonymous daily read count (Buff AI suggests popular pieces).
  */
 export function TrackView({ kind, slug, title }: { kind: Kind | "stickers"; slug: string; title: string }) {
   const { session, api } = useAuth();
@@ -21,7 +19,6 @@ export function TrackView({ kind, slug, title }: { kind: Kind | "stickers"; slug
   }, [session, api, kind, slug]);
   useEffect(() => {
     const key = `${kind}:${slug}`;
-    if (!session) markSeen(key);
     // Count once a day per browser.
     const day = new Date().toISOString().slice(0, 10);
     try {

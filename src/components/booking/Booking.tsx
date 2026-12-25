@@ -3,15 +3,19 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics";
 
-const INTRO = process.env.NEXT_PUBLIC_CAL_INTRO_URL || "";
-const PAID = process.env.NEXT_PUBLIC_CAL_PAID_URL || "";
+const INTRO = (process.env.NEXT_PUBLIC_CAL_INTRO_URL || "").trim();
+const PAID = (process.env.NEXT_PUBLIC_CAL_PAID_URL || "").trim();
 
 type Kind = "intro" | "paid";
 
-/** Cal ID is built on Cal.com, so its booking pages accept Cal.com's inline embed URL. */
+/**
+ * Cal ID inline embed. Its "/embed" path now answers with a redirect that forbids framing
+ * (frame-ancestors 'self'), so the iframe would show "refused to connect". The redirect's
+ * own target, the booking page with ?embed=inline, can be framed, so use that directly.
+ */
 function embedUrl(url: string) {
-  const u = new URL(url.replace(/\/$/, "") + "/embed");
-  u.searchParams.set("embed", "");
+  const u = new URL(url.replace(/\/$/, ""));
+  u.searchParams.set("embed", "inline");
   u.searchParams.set("embedType", "inline");
   u.searchParams.set("layout", "month_view");
   u.searchParams.set("theme", "light");
@@ -23,8 +27,8 @@ function embedUrl(url: string) {
  * Cal ID through its Razorpay app). The calendar is Cal ID's own page in an
  * iframe; a new-tab link is always there in case the embed is blocked.
  */
-export function Booking() {
-  const [kind, setKind] = useState<Kind>("intro");
+export function Booking({ only }: { only?: Kind } = {}) {
+  const [kind, setKind] = useState<Kind>(only || "intro");
   const [booked, setBooked] = useState(false);
   const url = kind === "intro" ? INTRO : PAID;
 
@@ -81,6 +85,7 @@ export function Booking() {
 
   return (
     <div className="card !bg-white p-2">
+      {only ? null : (
       <div role="tablist" aria-label="Call type" className="grid grid-cols-2 gap-2">
         {options.map((o) => (
           <button
@@ -104,7 +109,8 @@ export function Booking() {
           </button>
         ))}
       </div>
-      <div id="booking-panel" role="tabpanel" className="mt-2 overflow-hidden rounded-[20px]">
+      )}
+      <div id="booking-panel" role={only ? undefined : "tabpanel"} className={`${only ? "" : "mt-2 "}overflow-hidden rounded-[20px]`}>
         {src ? (
           <>
             <iframe key={src} src={src} title={`Book: ${options.find((o) => o.k === kind)!.title}`} loading="lazy" className="h-[720px] w-full border-0 bg-white" allow="payment" />

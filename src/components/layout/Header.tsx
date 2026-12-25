@@ -3,79 +3,106 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav } from "@/content/site";
-import { Logo, LogoTwoLine } from "@/components/brand/Logo";
+import { Logo, LogoIcon, LogoTwoLine } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
-import { useAuth } from "@/components/providers/AuthProvider";
 import { openSearch, SearchPanel } from "./SearchPanel";
 import { MobileMenu } from "./MobileMenu";
+import { AccountButton } from "./AccountButton";
 
-/** Pages with their own header colour (the menu sits on that colour, no bar of its own). */
-const TONE_BY_PATH: [RegExp, string][] = [
-  [/^\/$/, "yellow"],
-  [/^\/blog/, "lilac"],
-  [/^\/automations/, "mint"],
-  [/^\/ai-edge/, "blue"],
-  [/^\/templates/, "pink"],
-  [/^\/masterclasses/, "yellow"],
-  [/^\/newsletter/, "lilac"],
-  [/^\/book-a-call/, "mint"],
-  [/^\/stickers/, "indigo"],
-  [/^\/for-you/, "yellow"],
-];
+/** Pages whose top section is dark, so the bar's text is white until it shrinks. */
+const DARK_TOP: RegExp[] = [/^\/ai-edge(\/|$)/];
+/** Pages whose top section is lilac: the "current page" pill is white there, so it still shows. */
+const LILAC_TOP: RegExp[] = [/^\/blog(\/|$)/, /^\/newsletter/];
 
 /**
- * Menu (handoff): logo, Blog, Automations, AI in Marketing, Templates,
- * Masterclasses, Newsletter, and one Book a call button. Search and sign in sit
- * beside Book a call (open decision in the handoff, developer suggestion).
- * The bar sits on top of the page header colour, so there is no separate strip.
+ * Menu bar (round 2): stays on screen. At the top it is full width and shows the
+ * banner colour; after 80px of scroll it shrinks into one floating off-white bar
+ * (60px high, up to 1120px wide, 30px corners, 12px from the top, 85% with a 14px blur).
+ * Items: Blog, Automations, AI in Marketing, Templates, Masterclasses, then search,
+ * Book a Call and the account button. On phones: logo, search, account, menu.
  */
 export function Header() {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
-  const { session } = useAuth();
+  const [small, setSmall] = useState(false);
   useEffect(() => setMenu(false), [path]);
 
+  useEffect(() => {
+    // Clean up For you answers left in browsers from before round 2.
+    try {
+      localStorage.removeItem("mb-foryou-v1");
+      localStorage.removeItem("mb-seen-v1");
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const on = () => setSmall(window.scrollY > 80);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [path]);
+
   if (path.startsWith("/admin")) return null;
-  const tone = TONE_BY_PATH.find(([r]) => r.test(path))?.[1] ?? "offwhite";
-  const dark = tone === "blue" || tone === "indigo";
+  const dark = !small && DARK_TOP.some((r) => r.test(path));
+  const lilacTop = !small && LILAC_TOP.some((r) => r.test(path));
   const active = (href: string) => path === href || path.startsWith(href + "/");
 
   return (
     <>
-      <header className={`site-header absolute inset-x-0 top-0 z-[60] ${dark ? "text-white" : "text-indigo"}`}>
-        <div className="shell flex h-[84px] items-center justify-between gap-4">
+      <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-[60]">
+        <div
+          className={`pointer-events-auto mx-auto flex items-center justify-between gap-3 transition-all duration-[250ms] ease-out motion-reduce:transition-none ${
+            small
+              ? "mt-3 h-[60px] w-[calc(100%-24px)] max-w-[1120px] rounded-[30px] bg-offwhite/85 px-3 text-indigo [--second-bg:#ff9ad5] [&_.ring-soft]:shadow-[inset_0_0_0_1px_rgb(26_11_75/0.14)] shadow-[0_8px_28px_rgb(26_11_75/0.14)] backdrop-blur-[14px] supports-[not(backdrop-filter:blur(1px))]:bg-offwhite sm:px-5"
+              : `mt-0 h-[84px] w-full max-w-[calc(1280px+2*clamp(20px,4vw,48px))] px-[clamp(20px,4vw,48px)] ${dark ? "text-white" : "text-indigo"}`
+          }`}
+        >
           <Link href="/" aria-label="Marketers Buffet, home" className="shrink-0">
-            <Logo variant={dark ? "dark" : "light"} className="hidden h-[42px] w-auto sm:block" />
-            <LogoTwoLine variant={dark ? "dark" : "light"} className="h-[46px] w-auto sm:hidden" />
+            {small ? (
+              <>
+                <Logo variant="light" className="hidden h-[32px] w-auto md:block" />
+                <LogoIcon variant="light" className="h-[36px] w-auto md:hidden" />
+              </>
+            ) : (
+              <>
+                <Logo variant={dark ? "dark" : "light"} className="hidden h-[42px] w-auto sm:block" />
+                <LogoTwoLine variant={dark ? "dark" : "light"} className="hidden h-[40px] w-auto min-[360px]:block min-[400px]:h-[46px] sm:hidden" />
+                <LogoIcon variant={dark ? "dark" : "light"} className="h-[38px] w-auto min-[360px]:hidden" />
+              </>
+            )}
           </Link>
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-1">
               {nav.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} aria-current={active(n.href) ? "page" : undefined} className="small link-quiet inline-flex min-h-11 items-center px-2.5">
+                  <Link
+                    href={n.href}
+                    aria-current={active(n.href) ? "page" : undefined}
+                    className={`small inline-flex min-h-10 items-center rounded-full px-3 transition-colors hover:underline hover:decoration-2 hover:underline-offset-4 ${
+                      active(n.href) ? `${lilacTop ? "bg-white" : "bg-lilac"} text-indigo` : ""
+                    }`}
+                  >
                     {n.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={openSearch} className="hidden size-11 place-items-center rounded-full bg-white text-indigo xl:grid" aria-label="Search (Ctrl or Command + K)">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button type="button" onClick={openSearch} className="ring-soft grid size-11 place-items-center rounded-full bg-white text-indigo" aria-label="Search (Ctrl or Command + K)">
               <Icon name="search" size={19} />
             </button>
-            <Link href={session ? "/account" : "/signin"} className="hidden size-11 place-items-center rounded-full bg-white text-indigo xl:grid" aria-label={session ? "Your account" : "Sign in"}>
-              <Icon name="user" size={19} />
+            <Link href="/book-a-call" className="btn btn-second btn-sm hidden xl:inline-flex">
+              Book a Call
             </Link>
-            <Link href="/book-a-call" className="btn btn-second btn-sm">
-              Book a call
-            </Link>
-            <button type="button" onClick={() => setMenu(true)} className="grid size-11 place-items-center rounded-full bg-white text-indigo xl:hidden" aria-expanded={menu} aria-controls="mobile-menu" aria-label="Open menu">
+            <AccountButton />
+            <button type="button" onClick={() => setMenu(true)} className="ring-soft grid size-11 place-items-center rounded-full bg-white text-indigo xl:hidden" aria-expanded={menu} aria-controls="mobile-menu" aria-label="Open menu">
               <Icon name="menu-2" size={20} />
             </button>
           </div>
         </div>
       </header>
-      <MobileMenu open={menu} onClose={() => setMenu(false)} signedIn={Boolean(session)} />
+      <MobileMenu open={menu} onClose={() => setMenu(false)} />
       <SearchPanel />
     </>
   );

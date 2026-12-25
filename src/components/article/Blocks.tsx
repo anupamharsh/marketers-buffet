@@ -19,11 +19,11 @@ const caption = "mt-2 text-[0.9rem] font-semibold";
 
 function Media({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
   if (src) {
-    return <Image src={src} alt={alt} width={1600} height={1000} sizes="(min-width: 768px) 680px, 100vw" className={`h-auto w-full rounded-[22px] border-[3px] border-indigo ${className}`} />;
+    return <Image src={src} alt={alt} width={1600} height={1000} sizes="(min-width: 768px) 680px, 100vw" className={`h-auto w-full rounded-[20px] border border-indigo/14 ${className}`} />;
   }
   // Placeholder until the owner uploads the real image.
   return (
-    <div role="img" aria-label={alt} className={`grid aspect-[16/10] place-items-center rounded-[22px] border-[3px] border-indigo bg-lilac p-6 text-center ${className}`}>
+    <div role="img" aria-label={alt} className={`grid aspect-[16/10] place-items-center rounded-[20px] border border-indigo/14 bg-lilac p-6 text-center ${className}`}>
       <span className="text-[0.95rem] font-bold">{alt}</span>
     </div>
   );
@@ -32,7 +32,7 @@ function Media({ src, alt, className = "" }: { src?: string; alt: string; classN
 function ToolTile({ id }: { id: ToolId }) {
   const t = TOOLS[id] as { label: string; icon?: string };
   return (
-    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] border-[3px] border-indigo bg-white">
+    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] border border-indigo/14 bg-white">
       {t.icon ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={t.icon} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
@@ -55,7 +55,7 @@ function Compare({ head, row, cap }: { head: string[]; row: string[]; cap?: stri
     <figure>
       <div className={`grid gap-3 ${head.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {head.map((h, j) => (
-          <div key={j} className={`rounded-[22px] border-[3px] border-indigo p-5 ${tones[j] ?? "bg-white"}`}>
+          <div key={j} className={`rounded-[20px] border border-indigo/14 p-5 ${tones[j] ?? "bg-white"}`}>
             <p className="label">{h}</p>
             <p className="mt-2">{rich(row[j] ?? "")}</p>
           </div>
@@ -107,7 +107,7 @@ function render(b: Block, i: number, page: string) {
       return (
         <figure key={i}>
           {yt ? (
-            <div className="relative aspect-video overflow-hidden rounded-[22px] border-[3px] border-indigo">
+            <div className="relative aspect-video overflow-hidden rounded-[20px] border border-indigo/14">
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${yt}`}
                 title={b.title}
@@ -117,9 +117,9 @@ function render(b: Block, i: number, page: string) {
               />
             </div>
           ) : b.url ? (
-            <video src={b.url} controls preload="metadata" className="w-full rounded-[22px] border-[3px] border-indigo" aria-label={b.title} />
+            <video src={b.url} controls preload="metadata" className="w-full rounded-[20px] border border-indigo/14" aria-label={b.title} />
           ) : (
-            <div role="img" aria-label={b.title} className="grid aspect-video place-items-center rounded-[22px] border-[3px] border-indigo bg-blue text-white">
+            <div role="img" aria-label={b.title} className="grid aspect-video place-items-center rounded-[20px] border border-indigo/14 bg-blue text-white">
               <span className="flex items-center gap-3 font-bold">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-yellow text-indigo">▶</span>
                 {b.title}
@@ -132,8 +132,8 @@ function render(b: Block, i: number, page: string) {
     }
     case "prompt":
       return (
-        <div key={i} className="overflow-hidden rounded-[22px] border-[3px] border-indigo bg-white">
-          <div className="on-lilac flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-indigo px-5 py-3">
+        <div key={i} className="overflow-hidden rounded-[20px] border border-indigo/14 bg-white">
+          <div className="on-lilac flex flex-wrap items-center justify-between gap-3 px-5 py-3">
             <span className="flex flex-wrap items-center gap-2">
               <span className="label">Prompt</span>
               {b.tool ? <ToolPill id={b.tool} /> : null}
@@ -142,7 +142,7 @@ function render(b: Block, i: number, page: string) {
           </div>
           <pre className="whitespace-pre-wrap break-words px-5 py-4 font-sans text-[1rem] font-medium leading-relaxed">{b.prompt}</pre>
           {b.output ? (
-            <div className="border-t-[3px] border-indigo bg-offwhite px-5 py-4">
+            <div className="border-t border-indigo/14 bg-offwhite px-5 py-4">
               <p className="label mb-2">What came out</p>
               <p className="whitespace-pre-line text-[0.98rem] leading-relaxed">{b.output}</p>
             </div>
@@ -151,7 +151,7 @@ function render(b: Block, i: number, page: string) {
       );
     case "flow":
       return (
-        <figure key={i} className="rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:p-6">
+        <figure key={i} className="rounded-[20px] border border-indigo/14 bg-white p-5 sm:p-6">
           <ol className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {b.steps.map((s, j) => (
               <li key={j} className="flex items-center gap-3 sm:flex-1 sm:flex-col sm:text-center">
@@ -170,7 +170,7 @@ function render(b: Block, i: number, page: string) {
       return (
         <ol key={i} className="!list-none !pl-0 grid gap-3">
           {b.items.map((s, j) => (
-            <li key={j} className="!mt-0 flex gap-4 rounded-[22px] border-[3px] border-indigo bg-white p-4 sm:p-5">
+            <li key={j} className="!mt-0 flex gap-4 rounded-[20px] border border-indigo/14 bg-white p-4 sm:p-5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-yellow text-[0.95rem] font-extrabold">{j + 1}</span>
               <span>
                 <span className="block font-extrabold leading-snug">{s.title}</span>
@@ -182,7 +182,7 @@ function render(b: Block, i: number, page: string) {
       );
     case "code":
       return (
-        <div key={i} className="overflow-hidden rounded-[22px] bg-indigo text-white">
+        <div key={i} className="overflow-hidden rounded-[20px] bg-indigo text-white">
           <div className="flex items-center justify-between gap-3 border-b border-white/15 px-5 py-2.5">
             <span className="label text-lilac">{b.lang ?? "code"}</span>
             <CopyButton text={b.code} page={page} />
@@ -196,12 +196,12 @@ function render(b: Block, i: number, page: string) {
       if (b.rows.length === 1 && b.head.length >= 2 && b.head.length <= 3) return <Compare key={i} head={b.head} row={b.rows[0]} cap={b.caption} />;
       return (
         <figure key={i}>
-          <div className="overflow-x-auto rounded-[22px] border-[3px] border-indigo bg-white">
+          <div className="overflow-x-auto rounded-[20px] border border-indigo/14 bg-white">
             <table className="w-full min-w-[480px] border-collapse text-left text-[0.98rem]">
               <thead className="bg-lilac">
                 <tr>
                   {b.head.map((h, j) => (
-                    <th key={j} scope="col" className="border-b-[3px] border-indigo px-4 py-3 font-extrabold">
+                    <th key={j} scope="col" className=" px-4 py-3 font-extrabold">
                       {h}
                     </th>
                   ))}
@@ -209,7 +209,7 @@ function render(b: Block, i: number, page: string) {
               </thead>
               <tbody>
                 {b.rows.map((r, j) => (
-                  <tr key={j} className="border-b-2 border-indigo/15 last:border-0">
+                  <tr key={j} className="border-b border-indigo/14/15 last:border-0">
                     {r.map((c, k) => (
                       <td key={k} className="px-4 py-3 align-top">
                         {rich(c)}
@@ -226,7 +226,7 @@ function render(b: Block, i: number, page: string) {
     case "quote":
       // Yellow quote box, no outline (design 07)
       return (
-        <blockquote key={i} className="!my-10 rounded-[22px] bg-yellow px-6 py-6 sm:px-7">
+        <blockquote key={i} className="!my-10 rounded-[20px] bg-yellow px-6 py-6 sm:px-7">
           <p className="text-[1.2rem] font-extrabold leading-[1.4] sm:text-[1.3rem]">{rich(b.text)}</p>
           {b.cite ? <cite className="label mt-3 block not-italic">{b.cite}</cite> : null}
         </blockquote>
@@ -243,7 +243,7 @@ function render(b: Block, i: number, page: string) {
     }
     case "callout":
       return (
-        <aside key={i} className="rounded-[22px] border-[3px] border-indigo bg-mint p-5">
+        <aside key={i} className="rounded-[20px] border border-indigo/14 bg-mint p-5">
           {b.title ? <p className="label">{b.title}</p> : null}
           <p className={`${b.title ? "mt-2" : ""} text-[1rem] leading-relaxed`}>{rich(b.text)}</p>
         </aside>

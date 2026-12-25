@@ -34,8 +34,7 @@ export const COPY: CopyField[] = [
   f(G_SITE, "site.description", "Site description (Google and share previews)", "text", "A behind-the-scenes look at how marketing really works, run by Anupam Harsh. Blogs, automations, AI in marketing and templates."),
 
   // ── Homepage ────────────────────────────────────────────────────
-  f(G_HOME, "home.hero.title1", "Hero headline, first part", "line", "The work behind"),
-  f(G_HOME, "home.hero.title2", "Hero headline, second line", "line", "the work."),
+  f(G_HOME, "home.hero.title", "Hero headline", "text", "The work behind\nthe work.", "Press Enter where you want a new line. Without Enter, the headline stays on one line, and only wraps on screens too narrow for it."),
   f(G_HOME, "home.hero.line", "Hero line under the headline", "text", "How marketing really works, from the inside. Including the 11 pm \"small change\" to the creative."),
   f(G_HOME, "home.photos", "Your photo for the About section", "photos", "[]", "Add one photo. Until then the frame says \"Your photo\"."),
   f(G_HOME, "home.footer.title", "Footer headline", "line", "Proud days. Meeting days."),
@@ -50,6 +49,8 @@ export const COPY: CopyField[] = [
   f(G_HOME, "home.newsletter.title1", "Newsletter headline", "line", "Delivered by pigeon. Sort of."),
   f(G_HOME, "home.masterclass.text", "Masterclasses intro (homepage)", "text", "Live masterclasses taught by working marketers, 60 to 90 minutes each. The first one is being planned. Leave your email and Miss Deck will take attendance."),
   f(G_HOME, "home.newsletter.text", "Newsletter text (homepage)", "text", "What moved in marketing, every two weeks, in five minutes. Free. Kabu does not do spam."),
+  f(G_HOME, "home.newsletter.last", "Latest newsletter issue title", "line", "", "Shown under the email box with a \"Read the last one\" link. Leave empty until the first issue is out."),
+  f(G_HOME, "home.newsletter.lastUrl", "Latest newsletter issue link", "line", "", "Full web link to the issue, for example the Brevo \"view in browser\" link."),
   f(G_HOME, "home.call.title1", "Book a call headline", "line", "For once, not an email."),
   f(G_HOME, "home.about.title", "About headline", "line", "The only human here."),
   f(G_HOME, "home.call.text", "Book a call text (homepage)", "text", "A free 30-minute intro call for feedback, ideas or a fresh angle. It really is 30 minutes."),

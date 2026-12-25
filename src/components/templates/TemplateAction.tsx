@@ -111,7 +111,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
             inputMode="email"
             autoComplete="email"
             placeholder="you@company.com"
-            className="field field-lined"
+            className="field"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);

@@ -78,7 +78,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
       ) : (
         <ol className="mt-6 grid gap-3">
           {list.map((c) => (
-            <li key={c.id} className="rounded-[22px] border-[3px] border-indigo bg-white p-5">
+            <li key={c.id} className="rounded-[20px] border border-indigo/14 bg-white p-5">
               <p className="flex flex-wrap items-baseline gap-x-2 text-[0.95rem]">
                 <span className="font-extrabold">{c.name}</span>
                 {c.position || c.company ? <span className="font-semibold">{[c.position, c.company].filter(Boolean).join(" · ")}</span> : null}
@@ -91,32 +91,32 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
       )}
 
       {state === "done" ? (
-        <p role="status" className="mt-8 flex items-center gap-3 rounded-[22px] bg-mint p-5 font-bold">
+        <p role="status" className="mt-8 flex items-center gap-3 rounded-[20px] bg-mint p-5 font-bold">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-indigo">
             <Icon name="check" size={15} />
           </span>
           Thanks. Your comment will show here once it&apos;s approved.
         </p>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-8 grid gap-4 rounded-[22px] border-[3px] border-indigo bg-white p-5 sm:p-6">
+        <form onSubmit={submit} noValidate className="mt-8 grid gap-4 rounded-[20px] border border-indigo/14 bg-white p-5 sm:p-6">
           <p className="h4">Add a comment</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5 label">
               Name
-              <input className="field field-lined" value={f.name} onChange={set("name")} maxLength={60} autoComplete="name" required />
+              <input className="field" value={f.name} onChange={set("name")} maxLength={60} autoComplete="name" required />
             </label>
             <label className="grid gap-1.5 label">
               Position <span className="sr-only">(optional)</span>
-              <input className="field field-lined" value={f.position} onChange={set("position")} maxLength={60} autoComplete="organization-title" placeholder="Optional" />
+              <input className="field" value={f.position} onChange={set("position")} maxLength={60} autoComplete="organization-title" placeholder="Optional" />
             </label>
             <label className="grid gap-1.5 label">
               Company <span className="sr-only">(optional)</span>
-              <input className="field field-lined" value={f.company} onChange={set("company")} maxLength={60} autoComplete="organization" placeholder="Optional" />
+              <input className="field" value={f.company} onChange={set("company")} maxLength={60} autoComplete="organization" placeholder="Optional" />
             </label>
           </div>
           <label className="grid gap-1.5 label">
             Comment
-            <textarea className="field field-lined" value={f.body} onChange={set("body")} maxLength={2000} rows={4} required />
+            <textarea className="field" value={f.body} onChange={set("body")} maxLength={2000} rows={4} required />
           </label>
           {/* Honeypot: hidden from people, bots tend to fill it. */}
           <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

@@ -20,7 +20,7 @@ export function NotFoundCrew() {
           </p>
         </div>
       </div>
-      <section className="band on-blue border-t-[5px] border-indigo" aria-label="Ask the team">
+      <section className="band on-blue" aria-label="Ask the team">
         <ul className="shell grid grid-cols-4 gap-x-4 gap-y-8 py-10 sm:grid-cols-7 sm:gap-6 md:py-12">
           {CREW.map((id) => (
             <li key={id} className="mx-auto w-full max-w-[120px]">

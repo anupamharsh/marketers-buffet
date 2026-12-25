@@ -90,10 +90,9 @@
     margin-inline: auto;
     padding-inline: clamp(20px, 4vw, 48px);
   }
-  /* Sections: full width, one flat colour, 5px indigo line below. 56 to 84px inside. */
+  /* Sections: full width, one flat colour. Round 2: no line between sections, the colour change is enough. */
   .band {
     position: relative;
-    border-bottom: 5px solid #1a0b4b;
   }
   .pad {
     padding-block: clamp(56px, 6vw, 84px);
@@ -120,6 +119,33 @@
     line-height: 1.2;
     letter-spacing: -0.045em;
     word-spacing: 0.07em;
+  }
+  /* Round 2 headings: name, then tagline, then copy.
+     Page name (H1) 52 to 96px, section name on the homepage (H2) 40 to 64px, tagline 22 to 32px at 700. */
+  .h-page {
+    font-size: clamp(3.25rem, 7.4vw, 6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+  .h-section {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    word-spacing: 0.07em;
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+  .tagline {
+    font-size: clamp(1.375rem, 2.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .h4 {
     font-size: clamp(1.125rem, 1.6vw, 1.25rem);
@@ -195,12 +221,22 @@
     color: #1a0b4b;
   }
 
-  /* ── Cards: off-white, 4px indigo outline, 28px corners ───────── */
+  /* ── Cards (round 2): white, 20px corners. No line on a coloured section,
+     a 1px indigo line at 14% on off-white or white (--card-line, set by .on-*).
+     Cards that are links lift 4px with a soft shadow on hover. ── */
   .card {
-    background: #f7f5f0;
-    border: 4px solid #1a0b4b;
-    border-radius: 28px;
+    background: #ffffff;
+    border: 1px solid var(--card-line, rgb(26 11 75 / 0.14));
+    border-radius: 20px;
     overflow: hidden;
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+  a.card:hover,
+  .card:has(a:hover) {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgb(26 11 75 / 0.14);
   }
   /* Soft box: no line, 28px corners */
   .soft {
@@ -259,6 +295,7 @@
     --main-bg: #ff9ad5;
     --main-fg: #1a0b4b;
     --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-pink {
     background: #ff9ad5;
@@ -266,6 +303,7 @@
     --main-bg: #ffc72c;
     --main-fg: #1a0b4b;
     --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-lilac {
     background: #d9c8ff;
@@ -273,6 +311,7 @@
     --main-bg: #2b4bea;
     --main-fg: #ffffff;
     --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-mint {
     background: #9fe8c0;
@@ -280,6 +319,7 @@
     --main-bg: #2b4bea;
     --main-fg: #ffffff;
     --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-blue {
     background: #2b4bea;
@@ -287,6 +327,7 @@
     --main-bg: #ffc72c;
     --main-fg: #1a0b4b;
     --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-indigo {
     background: #1a0b4b;
@@ -294,6 +335,15 @@
     --main-bg: #ffc72c;
     --main-fg: #1a0b4b;
     --second-bg: #ffffff;
+    --card-line: transparent;
+  }
+  .on-darkpurple {
+    background: #3a2a73;
+    color: #ffffff;
+    --main-bg: #ffc72c;
+    --main-fg: #1a0b4b;
+    --second-bg: #ffffff;
+    --card-line: transparent;
   }
   .on-offwhite {
     background: #f7f5f0;
@@ -301,6 +351,7 @@
     --main-bg: #2b4bea;
     --main-fg: #ffffff;
     --second-bg: #ff9ad5;
+    --card-line: rgb(26 11 75 / 0.14);
   }
   .on-white {
     background: #ffffff;
@@ -308,14 +359,16 @@
     --main-bg: #2b4bea;
     --main-fg: #ffffff;
     --second-bg: #ff9ad5;
+    --card-line: rgb(26 11 75 / 0.14);
   }
 
   /* Inputs: white, no outline, fully round */
+  /* Text boxes (round 2): 1px indigo line at 40%, 2px blue while in use */
   .field {
     width: 100%;
     min-height: 54px;
     padding: 0 22px;
-    border: 0;
+    border: 1px solid rgb(26 11 75 / 0.4);
     border-radius: 27px;
     background: #ffffff;
     color: #1a0b4b;
@@ -331,17 +384,18 @@
     color: rgb(26 11 75 / 0.55);
     font-weight: 500;
   }
+  .field:focus,
   .field:focus-visible {
-    outline: 4px solid #ff6a3d;
-    outline-offset: 2px;
+    outline: none;
+    border-color: #2b4bea;
+    box-shadow: 0 0 0 1px #2b4bea;
   }
   .field[aria-invalid="true"] {
-    box-shadow: inset 0 0 0 3px #ff6a3d;
+    border-color: #ff6a3d;
   }
-  /* On off-white pages, inputs need a light line to be visible */
-  .on-offwhite .field,
-  .field-lined {
-    box-shadow: inset 0 0 0 2px rgb(26 11 75 / 0.18);
+  .field[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 1px #ff6a3d;
+    border-color: #ff6a3d;
   }
 
   /* Pills / chips: no outline */
@@ -437,6 +491,50 @@
   /* The 404 page draws its own small header (design 09) */
   body:has([data-own-header]) .site-header {
     display: none;
+  }
+
+  /* Background patterns (round 2): one quiet pattern per section, from the client's files at
+     their own strength. They never sit behind the text: the pattern fades out towards the
+     middle of the section, where the heading and copy are. Patterns do not move. */
+  .pattern {
+    isolation: isolate;
+  }
+  .pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--pat);
+    background-repeat: repeat;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 30%, #000 85%);
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 30%, #000 85%);
+  }
+  .pat-rays::before {
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: max(100%, 1440px) auto;
+    /* Rays come from behind the characters at the bottom, and fade before the headline. */
+    -webkit-mask-image: linear-gradient(to top, #000 35%, transparent 75%);
+    mask-image: linear-gradient(to top, #000 35%, transparent 75%);
+  }
+  .pat-rays { --pat: url("/patterns/banner-rays.svg"); }
+  .pat-blog { --pat: url("/patterns/blog-lines.svg"); }
+  .pat-automations { --pat: url("/patterns/automations-dots.svg"); }
+  .pat-ai { --pat: url("/patterns/ai-stars.svg"); }
+  .pat-templates { --pat: url("/patterns/templates-crop-marks.svg"); }
+  .pat-masterclasses { --pat: url("/patterns/masterclasses-chalk.svg"); }
+  .pat-newsletter { --pat: url("/patterns/newsletter-envelope.svg"); }
+  .pat-call { --pat: url("/patterns/call-waves.svg"); }
+  .pat-stickers { --pat: url("/patterns/stickers-dots.svg"); }
+
+  /* Moving characters (round 2): each copy starts at its own moment and pauses off screen.
+     The files' own CSS stops everything with reduced motion. */
+  .mv [class] {
+    animation-delay: var(--mv-delay, 0s);
+  }
+  .mv-paused [class] {
+    animation-play-state: paused;
   }
 
   /* Buff AI never shows during checkout (HANDOFF.md) */
@@ -546,6 +644,10 @@
 
 /* Reduced motion: nothing floats, roams or lifts */
 @media (prefers-reduced-motion: reduce) {
+  a.card:hover,
+  .card:has(a:hover) {
+    transform: none;
+  }
   *,
   *::before,
   *::after {

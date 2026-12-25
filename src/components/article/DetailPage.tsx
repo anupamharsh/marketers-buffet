@@ -62,7 +62,7 @@ export function DetailPage({
           <div className="shell pb-16 pt-12 md:pt-16">
             <div id="article-body" className="mx-auto max-w-[680px]">
               {cover.image ? (
-                <img src={cover.image.src} alt={cover.image.alt} className="mb-10 aspect-[16/9] w-full rounded-[22px] border-[3px] border-indigo object-cover" />
+                <img src={cover.image.src} alt={cover.image.alt} className="mb-10 aspect-[16/9] w-full rounded-[20px] border border-indigo/14 object-cover" />
               ) : null}
               <Blocks blocks={body} page={path.slice(1)} />
               <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />

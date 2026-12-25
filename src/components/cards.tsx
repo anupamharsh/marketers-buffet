@@ -27,7 +27,7 @@ export function PostCard({ p, i = 0, h = 3, meta = false }: { p: Post; i?: numbe
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={p.slug} tone={artFor(i)} image={cover(p.cover)} className="aspect-[16/9] border-b-4 border-indigo" />
+      <FaceArt seed={p.slug} tone={artFor(i)} image={cover(p.cover)} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">{p.tag === "Case study" && /^what if/i.test(p.title) ? "What if" : p.tag}</p>
         <H className="h4 mt-2 text-[1.3rem] leading-[1.2] tracking-[-0.02em]">
@@ -50,10 +50,10 @@ export function PostCard({ p, i = 0, h = 3, meta = false }: { p: Post; i?: numbe
 export function AutomationRows({ items, note }: { items: Automation[]; note?: string }) {
   return (
     <div className="card">
-      {note ? <p className="border-b-4 border-indigo bg-yellow px-6 py-5 small">{note}</p> : null}
+      {note ? <p className=" bg-yellow px-6 py-5 small">{note}</p> : null}
       <ul>
         {items.map((a, n) => (
-          <li key={a.slug} className={`relative grid items-center gap-x-6 gap-y-2 px-6 py-5 sm:grid-cols-[1fr_auto_auto] ${n ? "border-t-4 border-indigo" : ""}`}>
+          <li key={a.slug} className={`relative grid items-center gap-x-6 gap-y-2 px-6 py-5 sm:grid-cols-[1fr_auto_auto] ${n ? "border-t border-indigo/10" : ""}`}>
             <h3 className="h4">
               <Link href={`/automations/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
                 {a.name}
@@ -75,7 +75,7 @@ export function AutomationCard({ a, i = 0, h = 3 }: { a: Automation; i?: number;
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={a.slug} tone={artFor(i + 1)} image={cover(a.cover)} className="aspect-[16/9] border-b-4 border-indigo" />
+      <FaceArt seed={a.slug} tone={artFor(i + 1)} image={cover(a.cover)} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">{toolNames(a.tools)}</p>
         <H className="h4 mt-2 text-[1.3rem] leading-[1.2] tracking-[-0.02em]">
@@ -117,7 +117,7 @@ export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 |
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={a.slug} tone={artFor(i + 2)} image={cover(a.cover)} className="aspect-[16/9] border-b-4 border-indigo" />
+      <FaceArt seed={a.slug} tone={artFor(i + 2)} image={cover(a.cover)} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">
           {a.tag} · {toolNames(a.tools)}
@@ -145,7 +145,7 @@ export function TemplateCard({ t, i = 0, h = 3 }: { t: Template; i?: number; h?:
   const onDark = tone === "blue";
   return (
     <article className="card group relative flex h-full flex-col">
-      <div className={`relative border-b-4 border-indigo ${onDark ? "text-white" : ""}`}>
+      <div className={`relative ${onDark ? "text-white" : ""}`}>
         <FaceArt seed={t.slug} tone={tone} image={cover(t.cover)} className="aspect-[4/3]" />
         <H className="h3 absolute left-5 right-5 top-5 sm:left-6 sm:right-6 sm:top-6">
           <Link href={`/templates/${t.slug}`} className="after:absolute after:inset-[-200px] after:content-['']">
@@ -153,7 +153,7 @@ export function TemplateCard({ t, i = 0, h = 3 }: { t: Template; i?: number; h?:
           </Link>
         </H>
       </div>
-      <div className="on-offwhite flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="on-white flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <span className="h4">{t.price === null ? "Free" : formatPrice(t.price)}</span>
         <span className="btn btn-main btn-sm pointer-events-none" aria-hidden>
           Get it

@@ -113,7 +113,7 @@ export function SearchPanel() {
       }}
     >
       <div role="dialog" aria-modal="true" aria-label="Search" className="card w-full max-w-[640px] bg-white">
-        <div className="flex items-center gap-3 border-b-4 border-indigo px-5">
+        <div className="flex items-center gap-3 px-5">
           <Icon name="search" size={20} />
           <label htmlFor="mb-search" className="sr-only">
             Search blogs, automations, AI edge and templates
@@ -157,7 +157,7 @@ export function SearchPanel() {
             ))
           )}
         </ul>
-        <div className="flex justify-between border-t-4 border-indigo px-5 py-3 text-xs font-bold">
+        <div className="flex justify-between border-t border-indigo/10 px-5 py-3 text-xs font-bold">
           <span>↑ ↓ to move · Enter to open</span>
           <span>Esc to close</span>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { shouldAskAfterSignIn } from "@/lib/for-you-store";
+import { JUST_SIGNED_IN } from "@/components/layout/AccountButton";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { authConfigured, supabase } from "@/lib/supabase-browser";
@@ -16,7 +16,7 @@ function safeNext(v: string | null) {
 export function SignIn() {
   const id = useId();
   const router = useRouter();
-  const { session, ready, api } = useAuth();
+  const { session, ready } = useAuth();
   const [next, setNext] = useState("/account");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -32,28 +32,21 @@ export function SignIn() {
     if (e) setErr(e.slice(0, 200));
   }, []);
 
-  // Once after sign up (For you, HANDOFF.md): if this person was never asked and has
-  // no answers, show the questions instead of the account page. A specific `next`
-  // (a pack, a template, checkout) always wins.
+  // Back to the page they came from (round 2). The header passes it as ?next=.
   useEffect(() => {
-    if (!ready || !session) return;
-    let live = true;
-    (async () => {
-      const ask = next === "/account" && (await shouldAskAfterSignIn(session.user.id, api));
-      if (live) router.replace(ask ? "/for-you" : next);
-    })();
-    return () => {
-      live = false;
-    };
-  }, [ready, session, next, router, api]);
+    if (ready && session) router.replace(next);
+  }, [ready, session, next, router]);
 
   if (!authConfigured()) {
-    return <p className="rounded-[22px] border-[3px] border-indigo bg-white p-5">Sign-in isn&apos;t switched on yet. Check back soon.</p>;
+    return <p className="rounded-[20px] border border-indigo/14 bg-white p-5">Sign-in isn&apos;t switched on yet. Check back soon.</p>;
   }
 
   async function google() {
     setErr(null);
     setBusy(true);
+    try {
+      sessionStorage.setItem(JUST_SIGNED_IN, "1");
+    } catch {}
     const { error } = await supabase()!.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/signin?next=${encodeURIComponent(next)}` },
@@ -86,6 +79,11 @@ export function SignIn() {
     setBusy(true);
     setErr(null);
     const { error } = await supabase()!.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+    if (!error) {
+      try {
+        sessionStorage.setItem(JUST_SIGNED_IN, "1");
+      } catch {}
+    }
     setBusy(false);
     if (error) setErr("That code didn't work. Check it, or ask for a new one.");
   }

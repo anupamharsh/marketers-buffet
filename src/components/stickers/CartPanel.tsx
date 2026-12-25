@@ -82,8 +82,8 @@ export function CartPanel() {
   return (
     <div data-checkout className="fixed inset-0 z-[140] flex justify-end" role="presentation">
       <button type="button" aria-label="Close cart" tabIndex={-1} className="absolute inset-0 cursor-default bg-indigo/50" onClick={() => !busy && setOpen(false)} />
-      <div role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="on-offwhite relative flex h-full w-full max-w-[460px] flex-col overflow-y-auto border-l-[5px] border-indigo">
-        <div className="flex items-center justify-between gap-4 border-b-[3px] border-indigo px-6 py-5">
+      <div role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="on-offwhite relative flex h-full w-full max-w-[460px] flex-col overflow-y-auto">
+        <div className="flex items-center justify-between gap-4 border-b border-indigo/14 px-6 py-5">
           <h2 id={`${id}-t`} className="h3">
             {done ? "It's yours." : "Your cart"}
           </h2>
@@ -163,7 +163,7 @@ export function CartPanel() {
                 </div>
               </div>
             ) : null}
-            <div className="grid gap-1 border-t-[3px] border-indigo pt-4">
+            <div className="grid gap-1 border-t border-indigo/14 pt-4">
               {discount ? (
                 <>
                   <p className="flex items-baseline justify-between text-[0.95rem]">
