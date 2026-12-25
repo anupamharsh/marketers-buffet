@@ -3,14 +3,13 @@ import type { AiEdge, Automation, Post, Template } from "@/content/types";
 import { postMinutes } from "@/content";
 import { TOOLS } from "@/content/tools";
 import { formatPrice } from "@/lib/text";
-import { FaceArt, type ArtTone } from "@/components/ui/FaceArt";
+import { FaceArt } from "@/components/ui/FaceArt";
+import { CardArt } from "@/components/ui/CardArt";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 
 /* Card shapes from design 01. Cards: off-white, 4px indigo outline, 28px corners.
    The whole card is the link (the title's ::after covers it); the bookmark sits above. */
 
-const ART: ArtTone[] = ["orange", "mint", "yellow", "pink", "lilac", "blue"];
-const artFor = (i: number) => ART[i % ART.length];
 
 /** "12 Nov 2026 · 4 min read" (functional spec: date and read time clearly separated) */
 export function dateLine(iso: string, minutes?: number) {
@@ -19,7 +18,6 @@ export function dateLine(iso: string, minutes?: number) {
   return minutes ? `${date} · ${minutes} min read` : date;
 }
 
-const cover = (c: { image?: { src: string; alt: string } }) => c.image;
 const toolNames = (ids: string[]) => ids.map((t) => TOOLS[t as keyof typeof TOOLS]?.label ?? t).join(", ");
 
 /** Blog post card (homepage Blog section): big face on colour, label, title. */
@@ -27,7 +25,7 @@ export function PostCard({ p, i = 0, h = 3, meta = false }: { p: Post; i?: numbe
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={p.slug} tone={artFor(i)} image={cover(p.cover)} className="aspect-[16/9]" />
+      <CardArt kind="blog" seed={p.slug} image={p.cover.image} className="aspect-[4/3]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">{p.tag === "Case study" && /^what if/i.test(p.title) ? "What if" : p.tag}</p>
         <H className="h4 mt-2 text-[1.3rem] leading-[1.2] tracking-[-0.02em]">
@@ -75,7 +73,7 @@ export function AutomationCard({ a, i = 0, h = 3 }: { a: Automation; i?: number;
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={a.slug} tone={artFor(i + 1)} image={cover(a.cover)} className="aspect-[16/9]" />
+      <CardArt kind="automations" seed={a.slug} image={a.cover.image} className="aspect-[4/3]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">{toolNames(a.tools)}</p>
         <H className="h4 mt-2 text-[1.3rem] leading-[1.2] tracking-[-0.02em]">
@@ -117,7 +115,7 @@ export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 |
   const H = h === 2 ? "h2" : "h3";
   return (
     <article className="card group relative flex h-full flex-col">
-      <FaceArt seed={a.slug} tone={artFor(i + 2)} image={cover(a.cover)} className="aspect-[16/9]" />
+      <CardArt kind="ai-edge" seed={a.slug} image={a.cover.image} className="aspect-[4/3]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="label">
           {a.tag} · {toolNames(a.tools)}
@@ -137,23 +135,22 @@ export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 |
   );
 }
 
-/** Template card (homepage Templates section): colour block with name and face, price and Get it below. */
-const TPL_TONES: ArtTone[] = ["yellow", "lilac", "mint", "orange", "blue"];
-export function TemplateCard({ t, i = 0, h = 3 }: { t: Template; i?: number; h?: 2 | 3 }) {
+/** Template card (homepage Templates section): the 4:5 cover with the name on it, price and Get it below. */
+export function TemplateCard({ t, h = 3 }: { t: Template; i?: number; h?: 2 | 3 }) {
   const H = h === 2 ? "h2" : "h3";
-  const tone = TPL_TONES[i % TPL_TONES.length];
-  const onDark = tone === "blue";
+  const pictured = Boolean(t.cover.image);
   return (
     <article className="card group relative flex h-full flex-col">
-      <div className={`relative ${onDark ? "text-white" : ""}`}>
-        <FaceArt seed={t.slug} tone={tone} image={cover(t.cover)} className="aspect-[4/3]" />
-        <H className="h3 absolute left-5 right-5 top-5 sm:left-6 sm:right-6 sm:top-6">
-          <Link href={`/templates/${t.slug}`} className="after:absolute after:inset-[-200px] after:content-['']">
+      <div className={pictured ? "" : "relative"}>
+        <CardArt kind="templates" seed={t.slug} image={t.cover.image} place="bottom" className="aspect-[4/5]" />
+        {/* With a cover picture the name sits under it, so it never covers the picture. */}
+        <H className={pictured ? "h4 px-5 pt-4 sm:px-6" : "h3 absolute left-5 right-5 top-5 sm:left-6 sm:right-6 sm:top-6"}>
+          <Link href={`/templates/${t.slug}`} className={`after:absolute after:content-[''] ${pictured ? "after:inset-0" : "after:inset-[-200px]"}`}>
             {t.name}
           </Link>
         </H>
       </div>
-      <div className="on-white flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="on-white mt-auto flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <span className="h4">{t.price === null ? "Free" : formatPrice(t.price)}</span>
         <span className="btn btn-main btn-sm pointer-events-none" aria-hidden>
           Get it

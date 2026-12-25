@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AI_TAGS } from "@/content/types";
 import { TOOLS } from "@/content/tools";
-import { blocksText } from "@/content";
+import { bodyText } from "@/content";
 import { getAiEdgeList } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
@@ -28,7 +28,7 @@ export default async function AiEdgePage() {
             items={all.map((a, i) => ({
               id: a.slug,
               facets: [a.tag],
-              text: `${a.title} ${a.line} ${a.tools.map((t) => TOOLS[t].label).join(" ")} ${blocksText(a.body)}`,
+              text: `${a.title} ${a.line} ${a.tools.map((t) => TOOLS[t].label).join(" ")} ${bodyText(a)}`,
               node: <AiEdgeCard a={a} i={i} h={2} />,
             }))}
             empty="Nothing in that category yet. Zed is still testing."

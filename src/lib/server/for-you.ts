@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { q } from "./db";
 import { getAiEdgeList, getAutomations, getPosts, getTemplates } from "./content";
-import { blocksText, postMinutes } from "@/content";
+import { bodyText, postMinutes } from "@/content";
 import { STICKER_PACKS } from "@/content/stickers";
 import { STARTER_FIT, type Fit } from "@/content/for-you";
 import { wordsOf, type Candidate } from "@/lib/for-you";
@@ -65,17 +65,17 @@ export async function getCandidates(): Promise<Candidate[]> {
         href: `/blog/${p.slug}`,
         line: p.hook,
         fit: fitOf(key, p.fit, postMinutes(p)),
-        words: wordsOf(`${plain(p.title)} ${p.hook} ${p.tag} ${p.takeaways.join(" ")} ${blocksText(p.body)}`),
+        words: wordsOf(`${plain(p.title)} ${p.hook} ${p.tag} ${p.takeaways.join(" ")} ${bodyText(p)}`),
         popular: c(key),
       };
     }),
     ...autos.map((a): Candidate => {
       const key = `automations:${a.slug}`;
-      return { key, group: "work", label: "Automation", tone: "mint", title: a.name, href: `/automations/${a.slug}`, line: a.what, fit: fitOf(key, a.fit), words: wordsOf(`${a.name} ${a.what} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
+      return { key, group: "work", label: "Automation", tone: "mint", title: a.name, href: `/automations/${a.slug}`, line: a.what, fit: fitOf(key, a.fit), words: wordsOf(`${a.name} ${a.what} ${a.tools.join(" ")} ${bodyText(a)}`), popular: c(key) };
     }),
     ...ai.map((a): Candidate => {
       const key = `ai-edge:${a.slug}`;
-      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-edge/${a.slug}`, line: a.line, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
+      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-edge/${a.slug}`, line: a.line, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${bodyText(a)}`), popular: c(key) };
     }),
     ...templates.map((t): Candidate => {
       const key = `templates:${t.slug}`;

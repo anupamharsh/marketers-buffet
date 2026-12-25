@@ -4,21 +4,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
 import { fail, Field, TextInput, useAdminApi, type Item } from "./kit";
+import { usePictureUpload } from "./pictures/upload";
 
 type Pick = { url: string; alt: string };
 
-/** Uploads one image: asks the server for a signed link, then sends the file straight to storage. */
+/** Uploads one picture to the library (see pictures/upload.ts). */
 export function useUploader() {
-  const { send } = useAdminApi();
+  const upload = usePictureUpload();
   return useCallback(
     async (file: File, alt = ""): Promise<Pick> => {
-      if (file.size > 10 * 1024 * 1024) throw new Error("Images can be up to 10 MB.");
-      const out = await send<{ uploadUrl: string; url: string }>("/api/admin/upload", "POST", { target: "image", name: file.name, type: file.type, size: file.size, alt });
-      const put = await fetch(out.uploadUrl, { method: "PUT", headers: { "content-type": file.type }, body: file });
-      if (!put.ok) throw new Error("The upload didn't finish. Check your connection and try again.");
-      return { url: out.url, alt };
+      const m = await upload(file, { alt });
+      return { url: m.url, alt };
     },
-    [send],
+    [upload],
   );
 }
 
@@ -92,11 +90,11 @@ export function MediaPicker({ open, onClose, onPick, multiple = false }: { open:
           </button>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple={multiple} className="sr-only" id="mb-upload" onChange={(e) => files(e.target.files)} />
+          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple={multiple} className="sr-only" id="mb-upload" onChange={(e) => files(e.target.files)} />
           <label htmlFor="mb-upload" className={`adm-btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
             {busy ? "Uploading…" : "Upload from your computer"}
           </label>
-          <p className="text-sm text-indigo/65">PNG, JPG, WebP, GIF or AVIF, up to 10 MB. Photos of real work and real people work best.</p>
+          <p className="text-sm text-indigo/65">JPG, PNG, WebP or SVG, up to 8 MB. Photos of real work and real people work best.</p>
         </div>
         <div className="mt-6">
           {media === null ? (
@@ -111,7 +109,7 @@ export function MediaPicker({ open, onClose, onPick, multiple = false }: { open:
                   <li key={m.id}>
                     <button type="button" onClick={() => (multiple ? toggle(m) : (onPick([{ url: m.url, alt: m.alt || "" }]), onClose()))} aria-pressed={on} className={`group block w-full overflow-hidden rounded-xl border text-left ${on ? "border-accent ring-2 ring-accent" : "border-indigo/12"}`}>
                       <img src={m.url} alt={m.alt || ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                      <span className="block truncate px-2 py-1.5 text-xs text-indigo/65">{m.alt || m.path.split("/").pop()}</span>
+                      <span className="block truncate px-2 py-1.5 text-xs text-indigo/65">{m.alt || m.name || m.path.split("/").pop()}</span>
                     </button>
                   </li>
                 );

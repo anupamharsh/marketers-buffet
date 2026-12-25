@@ -66,7 +66,7 @@ function Compare({ head, row, cap }: { head: string[]; row: string[]; cap?: stri
   );
 }
 
-function render(b: Block, i: number, page: string) {
+export function renderBlock(b: Block, i: number, page: string) {
   switch (b.type) {
     case "p":
       return <p key={i}>{rich(b.text)}</p>;
@@ -253,5 +253,5 @@ function render(b: Block, i: number, page: string) {
 
 /** Renders CMS body blocks in any order inside the reading column. */
 export function Blocks({ blocks, page }: { blocks: Block[]; page: string }) {
-  return <div className="reading">{blocks.map((b, i) => render(b, i, page))}</div>;
+  return <div className="reading">{blocks.map((b, i) => renderBlock(b, i, page))}</div>;
 }

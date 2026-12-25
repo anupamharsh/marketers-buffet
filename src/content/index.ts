@@ -1,4 +1,5 @@
-import type { Block, Kind, Post } from "./types";
+import type { Block, Doc, Kind } from "./types";
+import { docText } from "./doc";
 import { readMinutes } from "@/lib/text";
 
 /*
@@ -39,7 +40,9 @@ export function blocksText(blocks: Block[]): string {
     .join(" ");
 }
 
-export const postMinutes = (p: Pick<Post, "body">) => readMinutes(blocksText(p.body));
+/** Plain text of an item's page: the writing editor's text, or the older blocks. */
+export const bodyText = (x: { body?: Block[]; doc?: Doc }) => (x.doc ? docText(x.doc) : blocksText(x.body ?? []));
+export const postMinutes = (p: { body?: Block[]; doc?: Doc }) => readMinutes(bodyText(p));
 
 export const KIND_PATH: Record<Kind, string> = {
   blog: "/blog",

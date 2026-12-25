@@ -6,7 +6,7 @@ import { formatDate, formatPrice } from "@/lib/text";
 import type { Kind } from "@/content/types";
 import { toast } from "@/components/ui/Toaster";
 import { fail, statusPill, useAdminApi, type Item } from "./kit";
-import { ItemEditor } from "./ItemEditor";
+import { ArticleEditor } from "./ArticleEditor";
 
 const NAMES: Record<Kind, { plural: string; one: string }> = {
   blog: { plural: "Posts", one: "post" },
@@ -49,7 +49,7 @@ export function ContentList({ kind }: { kind: Kind }) {
 
   if (edit) {
     return (
-      <ItemEditor
+      <ArticleEditor
         key={`${edit.slug}-${edit.from}`}
         kind={kind}
         slug={edit.slug}
@@ -130,6 +130,7 @@ export function ContentList({ kind }: { kind: Kind }) {
                 </span>
               </span>
               {statusPill(r.status, r.publishAt)}
+              {r.changes ? <span className="adm-pill ml-1 bg-pink">Changes not live</span> : null}
               <span className="flex flex-wrap gap-2">
                 <button type="button" className="adm-btn adm-btn-quiet" onClick={() => setEdit({ slug: r.slug })}>
                   Edit

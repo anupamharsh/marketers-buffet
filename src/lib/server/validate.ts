@@ -1,7 +1,8 @@
 import "server-only";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { cleanFit } from "@/content/for-you";
-import { AI_TAGS, BLOG_TAGS, type AiEdge, type Automation, type Block, type Cover, type Format, type Kind, type Post, type Shape, type Template } from "@/content/types";
+import { AI_TAGS, BLOG_TAGS, type AiEdge, type Automation, type Block, type Cover, type Format, type Kind, type Pic, type Post, type Shape, type Template, type Writing } from "@/content/types";
+import { cleanDoc } from "./doc-clean";
 
 /*
  * Everything the admin dashboard saves passes through here first. Anything that
@@ -45,13 +46,49 @@ function tools(v: unknown): ToolId[] {
   return [...new Set(arr(v).filter((t): t is ToolId => typeof t === "string" && t in TOOLS))].slice(0, 8);
 }
 
+/** A chosen picture: link, alt text, pixel size and the important spot (0-100 %). */
+export function pic(v: unknown, label: string): Pic | undefined {
+  if (!isObj(v) || typeof v.src !== "string" || !v.src) return undefined;
+  const out: Pic = { src: url(v.src, { allowEmpty: false }), alt: str(v.alt, 200) || label };
+  const w = Math.round(Number(v.w));
+  const h = Math.round(Number(v.h));
+  if (w > 0 && h > 0 && w <= 20000 && h <= 20000) Object.assign(out, { w, h });
+  if (isObj(v.focus)) {
+    const x = Number(v.focus.x);
+    const y = Number(v.focus.y);
+    if (x >= 0 && x <= 100 && y >= 0 && y <= 100 && !(x === 50 && y === 50)) out.focus = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  }
+  return out;
+}
+
 function cover(v: unknown): Cover {
   const o = isObj(v) ? v : {};
   const shape = SHAPES.includes(o.shape as Shape) ? (o.shape as Shape) : "dots";
   const out: Cover = { shape };
-  if (isObj(o.image) && typeof o.image.src === "string" && o.image.src) {
-    out.image = { src: url(o.image.src, { allowEmpty: false }), alt: str(o.image.alt, 200) || "Cover image" };
+  const image = pic(o.image, "Cover image");
+  if (image) out.image = image;
+  return out;
+}
+
+/** Round 2 writing fields: editor text, top and share pictures, Google title and description, tags. */
+function writing(o: Obj, { doc = true, top = true } = {}): Writing {
+  const out: Writing = {};
+  if (doc) {
+    const d = cleanDoc(o.doc);
+    if (d) out.doc = d;
   }
+  if (top) {
+    const t = pic(o.top, "Top picture");
+    if (t) out.top = t;
+  }
+  const share = pic(o.share, "Share picture");
+  if (share) out.share = share;
+  const seoTitle = str(o.seoTitle, 120);
+  if (seoTitle) out.seoTitle = seoTitle;
+  const seoDescription = str(o.seoDescription, 300);
+  if (seoDescription) out.seoDescription = seoDescription;
+  const tags = [...new Set(lines(o.tags, 12, 40).map((t) => t.replace(/^#/, "")))].filter(Boolean);
+  if (tags.length) out.tags = tags;
   return out;
 }
 
@@ -68,7 +105,7 @@ function image(v: unknown, label: string) {
   return { src, alt: str(o.alt, 200) || label, caption: str(o.caption, 300) || undefined, label: str(o.label, 40) || undefined };
 }
 
-function block(raw: unknown): Block | null {
+export function cleanBlock(raw: unknown): Block | null {
   if (!isObj(raw)) return null;
   switch (raw.type) {
     case "p":
@@ -151,7 +188,7 @@ function block(raw: unknown): Block | null {
 function blocks(v: unknown): Block[] {
   return arr(v)
     .slice(0, 300)
-    .map(block)
+    .map(cleanBlock)
     .filter((b): b is Block => b !== null);
 }
 
@@ -184,7 +221,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         takeaways: [t[0] ?? "", t[1] ?? "", t[2] ?? ""],
         body: blocks(o.body),
         fit: cleanFit(o.fit),
-        seoDescription: str(o.seoDescription, 300) || undefined,
+        ...writing(o),
       };
     }
     case "automations":
@@ -197,6 +234,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         cover: cover(o.cover),
         body: blocks(o.body),
         fit: cleanFit(o.fit),
+        ...writing(o),
       };
     case "ai-edge": {
       const tag = AI_TAGS.includes(o.tag as (typeof AI_TAGS)[number]) ? (o.tag as AiEdge["tag"]) : AI_TAGS[0];
@@ -210,6 +248,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         cover: cover(o.cover),
         body: blocks(o.body),
         fit: cleanFit(o.fit),
+        ...writing(o),
       };
     }
     case "templates": {
@@ -232,11 +271,14 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         priceTbd: o.priceTbd === true && price !== null ? true : undefined,
         formats: [...new Set(arr(o.formats).filter((x): x is Format => FORMATS.includes(x as Format)))],
         cover: cover(o.cover),
-        previews: arr(o.previews).slice(0, 4).map(cover),
+        previews: arr(o.previews).slice(0, 6).map(cover),
         inside: lines(o.inside, 12, 200),
         whoFor: lines(o.whoFor, 8, 200),
         files,
         fit: cleanFit(o.fit),
+        ...writing(o, { doc: false, top: false }),
+        ...(cleanDoc(o.docAbove) ? { docAbove: cleanDoc(o.docAbove) } : {}),
+        ...(cleanDoc(o.docBelow) ? { docBelow: cleanDoc(o.docBelow) } : {}),
       };
     }
   }

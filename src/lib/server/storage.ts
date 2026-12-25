@@ -46,3 +46,19 @@ export async function signedUpload(bucket: string, key: string, contentType: str
 export async function removeObject(bucket: string, key: string) {
   await s3().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }
+
+/** Server-side upload (SVGs after their safety check, and pictures copied from a paste). */
+export async function putObject(bucket: string, key: string, body: Buffer, contentType: string) {
+  await s3().send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }));
+}
+
+/** Size and type of a stored file, or null if it isn't there. */
+export async function headObject(bucket: string, key: string) {
+  const { HeadObjectCommand } = await import("@aws-sdk/client-s3");
+  try {
+    const r = await s3().send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return { size: r.ContentLength ?? 0, type: r.ContentType ?? "" };
+  } catch {
+    return null;
+  }
+}

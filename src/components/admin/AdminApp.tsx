@@ -21,7 +21,7 @@ const TABS: Tab[] = [
   { id: "ai-edge", label: "AI in marketing", group: "Content" },
   { id: "templates", label: "Templates", group: "Content" },
   { id: "text", label: "Site text", group: "Site" },
-  { id: "media", label: "Images", group: "Site" },
+  { id: "media", label: "Pictures", group: "Site" },
   { id: "comments", label: "Comments", group: "People" },
   { id: "people", label: "People and emails", admin: true, group: "People" },
   { id: "orders", label: "Orders", admin: true, group: "People" },

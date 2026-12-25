@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BLOG_TAGS } from "@/content/types";
-import { blocksText } from "@/content";
+import { bodyText } from "@/content";
 import { plain } from "@/lib/text";
 import { getPosts } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -30,7 +30,7 @@ export default async function BlogPage() {
             items={all.map((p, i) => ({
               id: p.slug,
               facets: [p.tag],
-              text: `${plain(p.title)} ${p.hook} ${p.tag} ${blocksText(p.body)}`,
+              text: `${plain(p.title)} ${p.hook} ${p.tag} ${bodyText(p)}`,
               node: <PostCard p={p} i={i} h={2} meta />,
             }))}
             empty="Nothing here yet. Nib is on it. Probably at 1 am."

@@ -1,10 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
-import type { Block, Cover as CoverT, Kind } from "@/content/types";
+import type { Block, Doc, Kind, Pic } from "@/content/types";
 import { SECTIONS } from "@/content/site";
 import { Character } from "@/components/brand/Character";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
-import { Blocks } from "./Blocks";
+import { Body } from "./Doc";
+import { CardArt } from "@/components/ui/CardArt";
 import { ShareBar } from "./ShareBar";
 import { Comments } from "./Comments";
 import { TrackView } from "./TrackView";
@@ -23,8 +23,8 @@ export function DetailPage({
   line,
   pills,
   date,
-  cover,
-  body,
+  item,
+  preview = false,
   children,
 }: {
   kind: "automations" | "ai-edge";
@@ -33,8 +33,10 @@ export function DetailPage({
   line: string;
   pills: ReactNode;
   date: string;
-  cover: CoverT;
-  body: Block[];
+  /** Page text and the optional top picture. */
+  item: { doc?: Doc; body?: Block[]; top?: Pic };
+  /** Private draft preview: no view counting, sharing or comments. */
+  preview?: boolean;
   children?: ReactNode;
 }) {
   const s = SECTIONS[kind];
@@ -42,7 +44,7 @@ export function DetailPage({
   const k: Kind = kind;
   return (
     <>
-      <TrackView kind={k} slug={slug} title={title} />
+      {preview ? null : <TrackView kind={k} slug={slug} title={title} />}
       <article>
         <header className={`band on-${s.tone}`}>
           <div className="shell grid items-end gap-8 pb-10 pt-28 md:grid-cols-[1fr_auto] md:pb-12 md:pt-32">
@@ -61,12 +63,14 @@ export function DetailPage({
         <div className="on-offwhite">
           <div className="shell pb-16 pt-12 md:pt-16">
             <div id="article-body" className="mx-auto max-w-[680px]">
-              {cover.image ? (
-                <img src={cover.image.src} alt={cover.image.alt} className="mb-10 aspect-[16/9] w-full rounded-[20px] border border-indigo/14 object-cover" />
-              ) : null}
-              <Blocks blocks={body} page={path.slice(1)} />
-              <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
-              <Comments kind={kind} slug={slug} />
+              {item.top ? <CardArt kind={k} seed={slug} image={item.top} sizes="(min-width: 768px) 680px, 100vw" className="mb-10 aspect-[16/9] w-full rounded-[20px]" /> : null}
+              <Body item={item} page={path.slice(1)} />
+              {preview ? null : (
+                <>
+                  <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
+                  <Comments kind={kind} slug={slug} />
+                </>
+              )}
             </div>
           </div>
         </div>

@@ -4,11 +4,32 @@
  */
 import type { ToolId } from "./tools";
 import type { Fit } from "./for-you";
+import type { Doc } from "./doc";
+export type { Doc } from "./doc";
 
 /** "dots", "grid" and "contours" are the brand patterns. The older names fall back to the dot field. */
 export type Shape = "dots" | "grid" | "contours" | "lines" | "circles" | "waves" | "linecircle";
 export type Tone = "indigo" | "lilac" | "coal";
-export type Cover = { shape: Shape; tone?: Tone; image?: { src: string; alt: string } };
+/**
+ * A picture chosen for a slot (round 2 "Pictures"). w and h are the file's pixel size,
+ * focus is the important spot in % (kept in view when a phone crops the picture).
+ */
+export type Pic = { src: string; alt: string; w?: number; h?: number; focus?: { x: number; y: number } };
+export type Cover = { shape: Shape; tone?: Tone; image?: Pic };
+/**
+ * Round 2 writing editor fields, shared by every kind. `doc` is the page text from the
+ * writing editor; items saved before it have only `body` blocks, which still render.
+ */
+export type Writing = {
+  doc?: Doc;
+  /** Top picture, 16:9, optional (posts, automations, AI pages). */
+  top?: Pic;
+  /** Share picture, 1200 × 630. Without one, a picture is made from the title and character. */
+  share?: Pic;
+  seoTitle?: string;
+  seoDescription?: string;
+  tags?: string[];
+};
 
 /** Flexible body blocks (handoff: "CMS blocks needed") */
 export type Block =
@@ -44,10 +65,9 @@ export type Post = {
   featured?: boolean;
   takeaways: [string, string, string];
   body: Block[];
-  seoDescription?: string;
   /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
   fit?: Fit;
-};
+} & Writing;
 
 export type Automation = {
   slug: string;
@@ -59,7 +79,7 @@ export type Automation = {
   body: Block[];
   /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
   fit?: Fit;
-};
+} & Writing;
 
 export type AiEdge = {
   slug: string;
@@ -72,7 +92,7 @@ export type AiEdge = {
   body: Block[];
   /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
   fit?: Fit;
-};
+} & Writing;
 
 export type Format = "PDF" | "Notion" | "Docs" | "Sheets" | "Canva" | "ZIP";
 
@@ -92,6 +112,9 @@ export type Template = {
   files: { label: string; key: string }[];
   /** For you tags: topics, goals, who it suits, minutes needed (admin › For you). */
   fit?: Fit;
-};
+  /** Writing editor text above and below the template (round 2). */
+  docAbove?: Doc;
+  docBelow?: Doc;
+} & Omit<Writing, "doc" | "top">;
 
 export type Kind = "blog" | "automations" | "ai-edge" | "templates";

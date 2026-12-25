@@ -323,6 +323,34 @@ from (select distinct on (email) email, source, created_at from mb.email_sources
 where f.email = p.email and l.email = p.email
   and (p.first_source <> f.source or p.latest_source <> l.source or p.created_at > f.created_at or p.updated_at < l.created_at);
 
+-- Writing editor (round 2, step 4).
+-- draft: the working copy of a published item. Autosave writes here, so visitors keep seeing
+-- `data` until "Update the live page". Null means the working copy is `data` itself.
+alter table mb.content add column if not exists draft jsonb;
+alter table mb.content add column if not exists draft_at timestamptz;
+alter table mb.content add column if not exists draft_by text;
+-- Private preview and share link for a draft (random, can be replaced to switch the old link off).
+alter table mb.content add column if not exists preview_token text;
+create unique index if not exists content_preview_idx on mb.content (preview_token) where preview_token is not null;
+-- Version history, kept 90 days (daily cron).
+create table if not exists mb.content_versions (
+  id bigserial primary key,
+  kind text not null,
+  slug text not null,
+  data jsonb not null,
+  name text,
+  reason text not null default 'autosave', -- autosave | publish | named | restore
+  created_at timestamptz not null default now(),
+  created_by text
+);
+create index if not exists content_versions_item_idx on mb.content_versions (kind, slug, created_at desc);
+-- Picture library: size, file name for search, and which upload a crop came from.
+alter table mb.media add column if not exists width integer;
+alter table mb.media add column if not exists height integer;
+alter table mb.media add column if not exists name text;
+alter table mb.media add column if not exists parent uuid;
+update mb.media set name = regexp_replace(path, '^.*/[0-9a-f]{8}-', '') where name is null;
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

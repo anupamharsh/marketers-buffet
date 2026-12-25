@@ -1,4 +1,8 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { CHARACTER_DATA } from "@/content/character-data";
+import type { CharacterId } from "@/components/brand/Character";
 
 /**
  * Brand share image (1200x630), handoff look: one flat section colour, the logo
@@ -44,7 +48,58 @@ function icon(dark: boolean) {
   return `data:image/svg+xml;base64,${Buffer.from(s).toString("base64")}`;
 }
 
-export async function ogImage({ kicker, title, line, tone = "yellow" }: { kicker: string; title: string; line?: string; tone?: OgTone }) {
+type Pos = { centreX: number; eyesY: number; mouthY: number; eyesWidth: number; mouthWidth: number; extraWidth: number; default: { eyes: string; mouth: string; extra: string } };
+
+/**
+ * The section's character with its resting face, as one self-contained SVG (the body and
+ * face pieces embedded), for the made-up share picture. Null if the files can't be read.
+ */
+async function characterSvg(id: CharacterId) {
+  try {
+    const dir = path.join(process.cwd(), "public", "characters");
+    const b64 = async (file: string) => Buffer.from(await readFile(path.join(dir, file))).toString("base64");
+    const box = (CHARACTER_DATA.bodies as unknown as Record<string, number[]>)[id];
+    const p = (CHARACTER_DATA.positions as unknown as Record<string, Pos>)[id];
+    const faces = CHARACTER_DATA.faces as unknown as Record<string, number[]>;
+    if (!box || !p) return null;
+    const [bx, by, bw, bh] = box;
+    const part = async (file: string, cx: number, cy: number, width: number) => {
+      const f = faces[file];
+      if (!f) return "";
+      const w = (width / 100) * bw;
+      const h = w * (f[3] / f[2]);
+      return `<image href="data:image/svg+xml;base64,${await b64(`faces/${file}.svg`)}" x="${bx + (cx / 100) * bw - w / 2}" y="${by + (cy / 100) * bh - h / 2}" width="${w}" height="${h}"/>`;
+    };
+    const f = p.default;
+    const pieces = await Promise.all([
+      f.eyes ? part(`eyes-${f.eyes}`, p.centreX, p.eyesY, p.eyesWidth) : "",
+      f.mouth ? part(`mouth-${f.mouth}`, p.centreX, p.mouthY, p.mouthWidth) : "",
+      f.extra ? part(`extra-${f.extra}`, p.centreX, p.eyesY, p.extraWidth) : "",
+    ]);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${bw}" height="${bh}"><image href="data:image/svg+xml;base64,${await b64(`${id}.svg`)}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>${pieces.join("")}</svg>`;
+    return { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, ratio: bw / bh };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The share picture for an item: the one chosen in the editor (1200 × 630) when there is
+ * one, otherwise one made from the title and the section's character.
+ */
+export async function shareImage(opts: { share?: { src: string }; kicker: string; title: string; line?: string; tone?: OgTone; character?: CharacterId }) {
+  if (opts.share?.src && /^https:\/\//.test(opts.share.src)) {
+    try {
+      const r = await fetch(opts.share.src, { signal: AbortSignal.timeout(8000) });
+      const type = r.headers.get("content-type") || "";
+      if (r.ok && /^image\/(png|jpeg|webp)/.test(type)) return new Response(await r.arrayBuffer(), { headers: { "content-type": type, "cache-control": "public, max-age=300, s-maxage=3600" } });
+    } catch {}
+  }
+  return ogImage(opts);
+}
+
+export async function ogImage({ kicker, title, line, tone = "yellow", character }: { kicker: string; title: string; line?: string; tone?: OgTone; character?: CharacterId }) {
+  const art = character ? await characterSvg(character) : null;
   const [semi, heavy] = await Promise.all([manrope(600), manrope(800)]);
   const fonts = [
     ...(semi ? [{ name: "Manrope", data: semi, weight: 600 as const }] : []),
@@ -64,9 +119,13 @@ export async function ogImage({ kicker, title, line, tone = "yellow" }: { kicker
           </div>
           <div style={{ display: "flex", fontSize: 26, fontWeight: 800 }}>{kicker}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: size, lineHeight: 1.05, letterSpacing: -2.5, fontWeight: 800, maxWidth: 1020 }}>{title}</div>
-          {line ? <div style={{ display: "flex", marginTop: 26, fontSize: 28, fontWeight: 600, maxWidth: 940 }}>{line}</div> : null}
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40 }}>
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: art ? 800 : 1020 }}>
+            <div style={{ display: "flex", fontSize: art ? Math.min(size, 72) : size, lineHeight: 1.05, letterSpacing: -2.5, fontWeight: 800 }}>{title}</div>
+            {line ? <div style={{ display: "flex", marginTop: 26, fontSize: 28, fontWeight: 600, maxWidth: 760 }}>{line}</div> : null}
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {art ? <img src={art.src} width={Math.round(300 * art.ratio)} height={300} alt="" /> : null}
         </div>
       </div>
     ),

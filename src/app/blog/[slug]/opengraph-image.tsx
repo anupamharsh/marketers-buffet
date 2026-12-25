@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { plain } from "@/lib/text";
 import { getPost, getPosts } from "@/lib/server/content";
-import { ogImage } from "@/lib/og";
+import { shareImage } from "@/lib/og";
 
 export const revalidate = 300;
 export const alt = "Marketers Buffet blog post";
@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const x = await getPost((await params).slug);
   if (!x) notFound();
-  return ogImage({ kicker: x.tag, title: plain(x.title), line: x.hook, tone: "lilac" });
+  return shareImage({ share: x.share, kicker: x.tag, title: plain(x.title), line: x.hook, tone: "lilac", character: "nib" });
 }

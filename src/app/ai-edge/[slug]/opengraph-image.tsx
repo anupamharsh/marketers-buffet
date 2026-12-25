@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { plain } from "@/lib/text";
 import { getAiEdge, getAiEdgeList } from "@/lib/server/content";
-import { ogImage } from "@/lib/og";
+import { shareImage } from "@/lib/og";
 
 export const revalidate = 300;
 export const alt = "Marketers Buffet AI in marketing";
@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const x = await getAiEdge((await params).slug);
   if (!x) notFound();
-  return ogImage({ kicker: x.tag, title: plain(x.title), line: x.line, tone: "blue" });
+  return shareImage({ share: x.share, kicker: x.tag, title: plain(x.title), line: x.line, tone: "blue", character: "zed" });
 }

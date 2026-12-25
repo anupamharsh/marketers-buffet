@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TOOLS, type ToolId } from "@/content/tools";
-import { blocksText } from "@/content";
+import { bodyText } from "@/content";
 import { getAutomations } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
@@ -28,7 +28,7 @@ export default async function AutomationsPage() {
             items={all.map((a, i) => ({
               id: a.slug,
               facets: a.tools,
-              text: `${a.name} ${a.what} ${blocksText(a.body)}`,
+              text: `${a.name} ${a.what} ${bodyText(a)}`,
               node: <AutomationCard a={a} i={i} h={2} />,
             }))}
             empty="No automations use that tool yet. Cog is asleep."

@@ -220,6 +220,52 @@
   .reading li::marker {
     color: #1a0b4b;
   }
+  /* Writing editor text (round 2): the extra styles it can produce. */
+  .reading h4 {
+    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+    font-weight: 800;
+    line-height: 1.3;
+    margin-top: 1.4em;
+    scroll-margin-top: 110px;
+  }
+  .reading mark {
+    background: #ffe28f;
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 0.15em;
+  }
+  .reading hr {
+    border: 0;
+    border-top: 1px solid rgb(26 11 75 / 0.14);
+    margin-block: 2em;
+  }
+  .reading a.btn {
+    color: var(--main-fg);
+    text-decoration: none;
+  }
+  .reading a.btn-second {
+    color: #1a0b4b;
+  }
+  .reading li > p + p,
+  .reading li > p + ul,
+  .reading li > p + ol {
+    margin-top: 0.4em;
+  }
+  .reading .tasks {
+    list-style: none;
+    padding-left: 0;
+  }
+  .reading .box > * + * {
+    margin-top: 0.8em;
+  }
+  .reading details > summary {
+    cursor: pointer;
+    font-weight: 800;
+    list-style-position: outside;
+  }
+  .reading details[open] > summary {
+    margin-bottom: 0.6em;
+  }
 
   /* ── Cards (round 2): white, 20px corners. No line on a coloured section,
      a 1px indigo line at 14% on off-white or white (--card-line, set by .on-*).
@@ -639,6 +685,404 @@
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 700;
+  }
+
+  /* ── Writing editor (round 2): a 760px page, sticky toolbar, boxes like the site ── */
+  .ed-paper {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(26 11 75 / 0.06), 0 8px 30px rgb(26 11 75 / 0.06);
+    padding: clamp(20px, 5vw, 40px);
+    min-height: 70vh;
+  }
+  .ed-title {
+    display: block;
+    width: 100%;
+    resize: none;
+    overflow: hidden;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6em;
+  }
+  .ed-title::placeholder {
+    color: rgb(26 11 75 / 0.3);
+  }
+  .ed-section-label {
+    margin: 1.2em 0 0.4em;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: rgb(26 11 75 / 0.6);
+  }
+  .ed-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0 -8px 14px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 0 1px rgb(26 11 75 / 0.1), 0 4px 14px rgb(26 11 75 / 0.06);
+  }
+  .ed-tool {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: #1a0b4b;
+  }
+  .ed-tool:hover {
+    background: rgb(26 11 75 / 0.07);
+  }
+  .ed-tool[aria-pressed="true"] {
+    background: #1a0b4b;
+    color: #ffffff;
+  }
+  .ed-tool[disabled] {
+    opacity: 0.35;
+  }
+  .ed-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: rgb(26 11 75 / 0.14);
+  }
+  .ed-select {
+    min-height: 32px;
+    padding: 0 8px;
+    border: 1px solid rgb(26 11 75 / 0.18);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .ed-input {
+    min-height: 34px;
+    width: 100%;
+    padding: 0 10px;
+    border: 1px solid rgb(26 11 75 / 0.18);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.9rem;
+  }
+  .ed-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgb(26 11 75 / 0.1);
+  }
+  .ed-menu {
+    display: grid;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(26 11 75 / 0.1), 0 12px 32px rgb(26 11 75 / 0.16);
+  }
+  .ed-menuitem {
+    display: grid;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .ed-menuitem:hover,
+  .ed-menuitem.is-on {
+    background: rgb(26 11 75 / 0.07);
+  }
+  .ed-bubble {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(26 11 75 / 0.12), 0 10px 26px rgb(26 11 75 / 0.18);
+  }
+  .ed-status {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgb(26 11 75 / 0.55);
+  }
+  .ed-page {
+    outline: 0;
+    min-height: 55vh;
+    max-width: none;
+  }
+  .ed-page.ed-compact {
+    min-height: 120px;
+  }
+  .ed-page p.is-editor-empty:first-child::before,
+  .ed-page .is-empty:only-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: rgb(26 11 75 / 0.35);
+  }
+  .ed-page h2:first-child {
+    margin-top: 0;
+  }
+  .ed-page blockquote {
+    margin-block: 1.4em;
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: #ffc72c;
+    font-weight: 800;
+    font-size: 1.15em;
+  }
+  .ed-page pre {
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #1a0b4b;
+    color: #fff;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+  }
+  .ed-page code {
+    border-radius: 6px;
+    background: rgb(26 11 75 / 0.07);
+    padding: 0.05em 0.35em;
+    font-size: 0.9em;
+  }
+  .ed-page pre code {
+    background: none;
+    padding: 0;
+  }
+  .ed-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .ed-page th,
+  .ed-page td {
+    border: 1px solid rgb(26 11 75 / 0.16);
+    padding: 8px 10px;
+    vertical-align: top;
+    position: relative;
+  }
+  .ed-page th {
+    background: #d9c8ff;
+    font-weight: 800;
+    text-align: left;
+  }
+  .ed-page .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(43 75 234 / 0.12);
+    pointer-events: none;
+  }
+  .ed-page .tableWrapper {
+    overflow-x: auto;
+  }
+  .ed-page ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+  }
+  .ed-page ul[data-type="taskList"] li {
+    display: flex;
+    gap: 10px;
+  }
+  .ed-page ul[data-type="taskList"] li > label {
+    margin-top: 0.3em;
+  }
+  .ed-page ul[data-type="taskList"] li > div {
+    flex: 1;
+  }
+  .ed-page hr.ProseMirror-selectednode,
+  .ed-page .ProseMirror-selectednode {
+    outline: 3px solid #2b4bea;
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+  .ed-find {
+    background: rgb(255 199 44 / 0.55);
+    border-radius: 3px;
+  }
+  .ed-find-now {
+    background: #ff6a3d;
+    color: #fff;
+  }
+  .ed-boxhead {
+    margin-bottom: 8px;
+  }
+  .ed-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .ed-hint {
+    font-size: 0.75rem;
+    color: rgb(26 11 75 / 0.6);
+  }
+  .ed-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: rgb(26 11 75 / 0.07);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .ed-mini[aria-pressed="true"] {
+    background: #1a0b4b;
+    color: #fff;
+  }
+  .ed-warn {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(255 106 61 / 0.15);
+    color: #b3320b;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .ed-prompt,
+  .ed-callout,
+  .ed-takeaways,
+  .ed-box {
+    margin-block: 1.2em;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .ed-prompt {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(26 11 75 / 0.16);
+  }
+  .ed-prompt .ed-boxhead {
+    margin: -14px -16px 10px;
+    padding: 8px 16px;
+    border-radius: 16px 16px 0 0;
+    background: #d9c8ff;
+  }
+  .ed-prompt-text {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-weight: 500;
+    background: none !important;
+    color: inherit !important;
+    padding: 0 !important;
+    margin: 0;
+  }
+  .ed-prompt-out {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(26 11 75 / 0.12);
+  }
+  .ed-callout-tip {
+    background: #9fe8c0;
+  }
+  .ed-callout-warning {
+    background: #ff9ad5;
+  }
+  .ed-callout-example {
+    background: #d9c8ff;
+  }
+  .ed-takeaways {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(26 11 75 / 0.16);
+  }
+  .ed-boxbody > * + * {
+    margin-top: 0.6em;
+  }
+  .ed-box {
+    background: #f7f5f0;
+    box-shadow: inset 0 0 0 1px rgb(26 11 75 / 0.12);
+  }
+  .ed-figure {
+    margin-block: 1.2em;
+    position: relative;
+  }
+  .ed-figure.ed-size-medium {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .ed-figure.ed-size-small {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+  .ed-figbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .ed-figure:hover .ed-figbar,
+  .ed-figure.is-selected .ed-figbar,
+  .ed-figure:focus-within .ed-figbar {
+    opacity: 1;
+  }
+  .ed-figure:has(.ed-warn) .ed-figbar {
+    opacity: 1;
+  }
+  .ed-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-block: 1.2em;
+  }
+  .ed-column {
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px dashed rgb(26 11 75 / 0.2);
+    outline: 1px dashed rgb(26 11 75 / 0.25);
+  }
+  .ed-details {
+    margin-block: 1.2em;
+    padding: 12px 16px;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px rgb(26 11 75 / 0.16);
+    display: flex;
+    gap: 8px;
+  }
+  .ed-details > button {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgb(26 11 75 / 0.08);
+  }
+  .ed-details > button::before {
+    content: "▸";
+    display: block;
+    line-height: 22px;
+    text-align: center;
+  }
+  .ed-details.is-open > button::before {
+    content: "▾";
+  }
+  .ed-details > div {
+    flex: 1;
+  }
+  .ed-details summary {
+    font-weight: 800;
+    list-style: none;
+  }
+  .ed-details:not(.is-open) [data-type="detailsContent"] {
+    display: none;
+  }
+  .ed-wrap.is-focus .ed-paper {
+    box-shadow: none;
   }
 }
 

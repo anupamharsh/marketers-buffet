@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { plain } from "@/lib/text";
 import { getTemplate, getTemplates } from "@/lib/server/content";
-import { ogImage } from "@/lib/og";
+import { shareImage } from "@/lib/og";
 
 export const revalidate = 300;
 export const alt = "Marketers Buffet template";
@@ -15,5 +15,5 @@ export async function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const x = await getTemplate((await params).slug);
   if (!x) notFound();
-  return ogImage({ kicker: x.price === null ? "Free template" : "Template", title: plain(x.name), line: x.what, tone: "pink" });
+  return shareImage({ share: x.share, kicker: x.price === null ? "Free template" : "Template", title: plain(x.name), line: x.what, tone: "pink", character: "copycat" });
 }

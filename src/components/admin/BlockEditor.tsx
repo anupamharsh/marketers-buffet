@@ -122,7 +122,7 @@ export function BlockEditor({ blocks, onChange }: { blocks: Item[]; onChange: (b
   );
 }
 
-function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
+export function BlockFields({ b, set }: { b: Item; set: (p: Item) => void }) {
   switch (b.type) {
     case "p":
       return <TextArea value={b.text} rows={5} max={6000} onChange={(text) => set({ text })} placeholder="Write your paragraph…" />;
