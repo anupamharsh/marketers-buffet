@@ -20,12 +20,13 @@ export type Candidate = {
   title: string;
   href: string;
   fit: Fit;
+  line?: string; // one-line summary (given to Buff AI)
   words: string; // unique lowercase words from the item, space separated
   popular: number; // reads and downloads in the last 28 days
 };
 export type Picked = Candidate & { score: number; reason: string };
 
-const STOP = new Set("a an and are but can for from get got had has have how into its just like more most much not now our out own per that the their them then there they this too was were what when which who why will with you your about after again also been being does doing done each even ever every here just keep make many must need only over same some such than very week this month".split(" "));
+const STOP = new Set("a an and are but can for from get got had has have how into its just like more most much not now our out own per that the their them then there they this too was were what when which who why will with you your about after again also been being does doing done each even ever every here just keep make many must need only over same some such than very week this month please write tell give show want know best good help does should would could".split(" "));
 
 /** Meaningful words from the stuck line: 3+ letters, no filler words. */
 export function stuckWords(stuck?: string) {

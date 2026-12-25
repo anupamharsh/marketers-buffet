@@ -63,6 +63,7 @@ export async function getCandidates(): Promise<Candidate[]> {
         tone: "lilac",
         title: plain(p.title),
         href: `/blog/${p.slug}`,
+        line: p.hook,
         fit: fitOf(key, p.fit, postMinutes(p)),
         words: wordsOf(`${plain(p.title)} ${p.hook} ${p.tag} ${p.takeaways.join(" ")} ${blocksText(p.body)}`),
         popular: c(key),
@@ -70,11 +71,11 @@ export async function getCandidates(): Promise<Candidate[]> {
     }),
     ...autos.map((a): Candidate => {
       const key = `automations:${a.slug}`;
-      return { key, group: "work", label: "Automation", tone: "mint", title: a.name, href: `/automations/${a.slug}`, fit: fitOf(key, a.fit), words: wordsOf(`${a.name} ${a.what} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
+      return { key, group: "work", label: "Automation", tone: "mint", title: a.name, href: `/automations/${a.slug}`, line: a.what, fit: fitOf(key, a.fit), words: wordsOf(`${a.name} ${a.what} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
     }),
     ...ai.map((a): Candidate => {
       const key = `ai-edge:${a.slug}`;
-      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-edge/${a.slug}`, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
+      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-edge/${a.slug}`, line: a.line, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${blocksText(a.body)}`), popular: c(key) };
     }),
     ...templates.map((t): Candidate => {
       const key = `templates:${t.slug}`;
@@ -85,6 +86,7 @@ export async function getCandidates(): Promise<Candidate[]> {
         tone: "pink",
         title: t.name,
         href: `/templates/${t.slug}`,
+        line: t.what,
         fit: fitOf(key, t.fit),
         words: wordsOf(`${t.name} ${t.what} ${t.inside.join(" ")} ${t.whoFor.join(" ")}`),
         popular: c(key),
@@ -92,7 +94,7 @@ export async function getCandidates(): Promise<Candidate[]> {
     }),
     ...STICKER_PACKS.map((p): Candidate => {
       const key = `stickers:${p.slug}`;
-      return { key, group: "take", label: `Sticker pack, ₹${p.price}`, tone: "yellow", title: `${p.name} sticker pack`, href: `/stickers/${p.slug}`, fit: fitOf(key), words: wordsOf(`${p.name} ${p.line} ${p.free.map((s) => s.name).join(" ")}`), popular: c(key) };
+      return { key, group: "take", label: `Sticker pack, ₹${p.price}`, tone: "yellow", title: `${p.name} sticker pack`, href: `/stickers/${p.slug}`, line: p.line, fit: fitOf(key), words: wordsOf(`${p.name} ${p.line} ${p.free.map((s) => s.name).join(" ")}`), popular: c(key) };
     }),
   ];
 }

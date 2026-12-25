@@ -191,6 +191,21 @@ create table if not exists mb.for_you_counts (
 -- Signed-in answers live on the profile. for_you_asked: the one prompt after sign up was shown.
 alter table mb.profiles add column if not exists for_you jsonb;
 alter table mb.profiles add column if not exists for_you_asked boolean not null default false;
+-- Buff AI (step 4). One row per question: the admin log, per-visitor daily limits and the caps.
+-- `who` is the same salted IP hash used for rate limits; emails and phone numbers are removed
+-- from `question`. Rows are deleted after 90 days by the daily cron.
+create table if not exists mb.buff_log (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  who text not null,
+  intent text not null,
+  question text,
+  path text,
+  status text not null, -- ai | plain | limited | capped | off | error
+  tokens integer not null default 0
+);
+create index if not exists buff_log_who_idx on mb.buff_log (who, created_at);
+create index if not exists buff_log_time_idx on mb.buff_log (created_at);
 -- Bundle discount on the order (paise). orders.amount is what was charged, after the discount.
 alter table mb.orders add column if not exists discount integer not null default 0;
 

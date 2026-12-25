@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { CHARACTER_LINES } from "@/content/site";
 import { Character, CHARACTER_NAMES, type CharacterId } from "@/components/brand/Character";
 import { LogoIcon } from "@/components/brand/Logo";
-import { openSearch } from "@/components/layout/SearchPanel";
+import { openBuff, QUICK } from "@/lib/buff";
 
 /** The crew along the bottom of the banner (design 01), Buff in the middle. */
 const CREW: { id: CharacterId; w: string; cls?: string }[] = [
@@ -20,11 +19,6 @@ const CREW: { id: CharacterId; w: string; cls?: string }[] = [
   { id: "boo", w: "w-[10%]" },
 ];
 
-const QUICK = [
-  { q: "Find me a read", href: "/blog" },
-  { q: "Pick me a template", href: "/templates" },
-  { q: "Roast my headline", href: "/blog/the-three-second-hook-test" },
-];
 
 /**
  * Homepage banner (designs 01 and 02): yellow, heading, two buttons, the Buff AI
@@ -32,12 +26,11 @@ const QUICK = [
  * quick questions for that character's line and a link to their page; tapping
  * again brings the questions back.
  *
- * Buff AI's chat is step 4. Until then "Ask" opens site search with the question,
- * and the quick questions go to the matching page.
+ * "Ask" and the quick questions open the Buff AI chat with the question already sent.
+ * The quick questions are editable in the admin (Site text › Buff AI).
  */
-export function Banner({ title1, title2, line }: { title1: string; title2: string; line: string }) {
+export function Banner({ title1, title2, line, quick }: { title1: string; title2: string; line: string; quick: string[] }) {
   const id = useId();
-  const router = useRouter();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<CharacterId | null>(null);
   const [key, setKey] = useState(0); // remounts the crew so only the latest tapped character stays tapped
@@ -45,8 +38,9 @@ export function Banner({ title1, title2, line }: { title1: string; title2: strin
 
   function ask(e: FormEvent) {
     e.preventDefault();
-    window.dispatchEvent(new CustomEvent("mb:search", { detail: q.trim() }));
-    openSearch();
+    if (!q.trim()) return;
+    openBuff({ question: q.trim() });
+    setQ("");
   }
 
   return (
@@ -87,9 +81,9 @@ export function Banner({ title1, title2, line }: { title1: string; title2: strin
               </Link>
             </p>
           ) : (
-            QUICK.map((x) => (
-              <button key={x.q} type="button" onClick={() => router.push(x.href)} className="pill bg-paleyellow">
-                {x.q}
+            quick.map((x) => (
+              <button key={x} type="button" onClick={() => openBuff({ intent: QUICK[x] ?? "ask", question: x })} className="pill bg-paleyellow">
+                {x}
               </button>
             ))
           )}

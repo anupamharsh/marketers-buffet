@@ -51,6 +51,7 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
             <Stat label="Revenue" value={`₹${Number(s.revenue ?? 0).toLocaleString("en-IN")}`} />
             <Stat label="Free downloads" value={s.downloads ?? "0"} />
             <Stat label="Upcoming calls" value={s.upcoming_calls ?? "0"} onClick={() => go("calls")} />
+            <Stat label="Buff AI answers this month" value={s.buff_month ?? "0"} onClick={() => go("buff")} />
           </>
         ) : null}
       </div>

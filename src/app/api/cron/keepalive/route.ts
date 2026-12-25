@@ -16,5 +16,7 @@ export async function GET(req: Request) {
      where for_you ? 'stuckAt' and (for_you->>'stuckAt')::timestamptz < now() - interval '90 days'`,
   );
   await q("delete from mb.reads where day < current_date - 90");
+  // Buff AI question log: 90 days (Privacy page).
+  await q("delete from mb.buff_log where created_at < now() - interval '90 days'");
   return NextResponse.json({ ok: true, pingedAt: rows[0]?.pinged_at });
 }

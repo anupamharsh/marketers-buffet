@@ -439,6 +439,11 @@
     display: none;
   }
 
+  /* Buff AI never shows during checkout (HANDOFF.md) */
+  body:has([data-checkout]) .buff {
+    display: none;
+  }
+
   /* Ghost float on the 404 page (the only looping motion besides Buff AI) */
   .float {
     animation: mb-float 3.6s ease-in-out infinite;

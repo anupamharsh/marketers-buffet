@@ -10,6 +10,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Analytics } from "@/components/layout/Analytics";
 import { Toaster } from "@/components/ui/Toaster";
+import { BuffAI } from "@/components/buff/BuffAI";
 
 // Manrope (SIL Open Font License), the client's file, self-hosted. The only font on the site.
 const manrope = localFont({
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </main>
           <Footer site={site} />
+          <BuffAI />
           <CookieBanner />
           <Toaster />
           <Analytics />

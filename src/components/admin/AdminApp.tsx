@@ -25,6 +25,7 @@ const TABS: Tab[] = [
   { id: "subscribers", label: "Subscribers", admin: true, group: "People" },
   { id: "orders", label: "Orders", admin: true, group: "People" },
   { id: "calls", label: "Booked calls", admin: true, group: "People" },
+  { id: "buff", label: "Buff AI questions", admin: true, group: "People" },
 ];
 
 /** The admin dashboard: one place to change everything on the site. */
@@ -111,6 +112,7 @@ export function AdminApp() {
         {tab === "subscribers" && me.role === "admin" ? <DataTable what="subscribers" /> : null}
         {tab === "orders" && me.role === "admin" ? <DataTable what="orders" /> : null}
         {tab === "calls" && me.role === "admin" ? <DataTable what="calls" /> : null}
+        {tab === "buff" && me.role === "admin" ? <DataTable what="buff" /> : null}
       </div>
     </div>
   );

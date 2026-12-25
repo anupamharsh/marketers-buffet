@@ -80,7 +80,7 @@ export function CartPanel() {
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[140] flex justify-end" role="presentation">
+    <div data-checkout className="fixed inset-0 z-[140] flex justify-end" role="presentation">
       <button type="button" aria-label="Close cart" tabIndex={-1} className="absolute inset-0 cursor-default bg-indigo/50" onClick={() => !busy && setOpen(false)} />
       <div role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} className="on-offwhite relative flex h-full w-full max-w-[460px] flex-col overflow-y-auto border-l-[5px] border-indigo">
         <div className="flex items-center justify-between gap-4 border-b-[3px] border-indigo px-6 py-5">

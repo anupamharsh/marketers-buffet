@@ -18,6 +18,7 @@ const G_SITE = "Contact and social";
 const G_HOME = "Homepage and page intros";
 const G_ABOUT = "About page";
 const G_BOOK = "Book a call";
+const G_BUFF = "Buff AI";
 const G_LEGAL = "Legal pages";
 
 export const COPY: CopyField[] = [
@@ -69,6 +70,13 @@ Marketers Buffet is that notebook: what I tried, what worked, what didn't, share
   f(G_ABOUT, "about.skills", "What I work on (one per line)", "list", "Brand Strategy\nSocial Media\nPersonal Branding\nCRM\nInfluencer campaigns\nPerformance ads\nNewsletters\nAutomation\nAI in marketing"),
   f(G_ABOUT, "about.journey", "Journey timeline (one stop per line, oldest first)", "list", "College\nMimic Productions\nRoyal Brothers"),
 
+  // ── Buff AI ─────────────────────────────────────────────────────
+  f(G_BUFF, "buff.enabled", "Buff AI on or off (type on or off)", "line", "on", "Off hides the AI answers. Find me a read and Pick me a template still work, because they use the site's own lists."),
+  f(G_BUFF, "buff.perVisitor", "Questions per visitor per day", "line", "20"),
+  f(G_BUFF, "buff.daily", "AI answers per day, whole site", "line", "1000", "The free AI plan covers about 1,200 a day. After this many, Buff answers from the site's own lists only."),
+  f(G_BUFF, "buff.monthly", "AI answers per month, whole site", "line", "30000"),
+  f(G_BUFF, "buff.quick", "Quick questions under the homepage bar (one per line)", "list", "Find me a read\nPick me a template\nRoast my headline"),
+  f(G_BUFF, "buff.place", "Answer to What is this place?", "text", "Marketers Buffet is where Anupam Harsh writes down how marketing really works: essays, automations that save real hours, honest AI experiments and templates you can copy. Five minutes here should save you an afternoon."),
   // ── Book a call ─────────────────────────────────────────────────
   f(G_BOOK, "call.topics", "Topics you can talk about (one per line)", "list", "Campaign feedback\nContent strategy\nCareer guidance\nFreelance projects"),
 
@@ -87,6 +95,7 @@ Marketers Buffet is that notebook: what I tried, what worked, what didn't, share
 - **Purchase records**: what you bought, the amount and the payment reference. We never see or store card or UPI details.
 - **Booking details**: the time you pick and what you want to talk about.
 - **Account activity** when signed in: saved items and pages you viewed, so they show in your account.
+- **Buff AI questions**: what you ask Buff, with emails and phone numbers removed, and the page you asked from. Kept for 90 days so we can see what people need and stop misuse. Do not type personal details into the chat.
 - **Security data**: a one-way hash of your IP address and a random browser ID, used only to stop spam and limit repeated form submissions. We never store your raw IP.
 - **Usage data** (pages visited, device type, rough location) only if you accept analytics cookies.
 
@@ -97,6 +106,7 @@ Marketers Buffet is that notebook: what I tried, what worked, what didn't, share
 - Razorpay (payments).
 - Cal ID (call booking).
 - Cloudflare Turnstile (spam protection on forms).
+- Cloudflare Workers AI (writes Buff AI's answers). It gets your question, any text you selected and the text of the page you are on. Cloudflare says it does not keep this content or use it to train AI models.
 - Google Analytics and Meta Pixel, only with your consent.
 
 ## How long we keep it

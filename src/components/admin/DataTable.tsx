@@ -28,6 +28,17 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
       { key: "status", label: "Status" },
     ],
   },
+  buff: {
+    title: "Buff AI questions",
+    hint: "What visitors asked Buff in the last 90 days. Emails and phone numbers are removed. Status: ai = answered by the AI, plain = answered from the site's lists, limited = visitor hit the daily limit, capped = the site hit its daily or monthly cap, error = the AI service failed.",
+    cols: [
+      { key: "created_at", label: "When", render: (v) => (v ? `${formatDate(String(v))} ${new Date(String(v)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "") },
+      { key: "question", label: "Question" },
+      { key: "intent", label: "Type" },
+      { key: "path", label: "Page" },
+      { key: "status", label: "Status" },
+    ],
+  },
   calls: {
     title: "Booked calls",
     hint: "Filled in by the Cal ID webhook.",
@@ -42,7 +53,7 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
 };
 
 /** Read-only tables of customer data (admins only) with a CSV download. */
-export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" }) {
+export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" | "buff" }) {
   const { call, raw } = useAdminApi();
   const [rows, setRows] = useState<Item[] | null>(null);
   const [q, setQ] = useState("");

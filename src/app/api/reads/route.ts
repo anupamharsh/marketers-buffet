@@ -12,6 +12,8 @@ import type { Kind } from "@/content/types";
  * sends each item at most once a day.
  */
 export async function POST(req: Request) {
+  // Local test runs share the live database: don't let them change the live counts.
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get("host") || "")) return NextResponse.json({ ok: true, skipped: "local" });
   const b = await readJson<{ kind?: unknown; slug?: unknown }>(req, 1024);
   const kind = READ_KINDS.includes(b?.kind as ReadKind) ? (b!.kind as ReadKind) : null;
   const slug = typeof b?.slug === "string" ? b.slug.slice(0, 120) : "";

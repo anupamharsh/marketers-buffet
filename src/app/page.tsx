@@ -2,7 +2,7 @@ import { Banner } from "@/components/home/Banner";
 import { AboutSection, AiSection, AutomationsSection, BlogSection, MasterclassSection, NewsletterAndCall, TemplatesSection, type HomeData } from "@/components/home/Sections";
 import { getFits } from "@/lib/server/for-you";
 import { StickerFooter } from "@/components/stickers/StickerFooter";
-import { getAiEdgeList, getAutomations, getCopy, getPosts, getTemplates, photosFrom, siteFrom } from "@/lib/server/content";
+import { getAiEdgeList, getAutomations, getCopy, getPosts, getTemplates, lines, photosFrom, siteFrom } from "@/lib/server/content";
 
 // Rebuilt at least every 5 minutes, and straight away when something is saved in the admin dashboard.
 export const revalidate = 300;
@@ -15,7 +15,7 @@ export default async function Home() {
   const d: HomeData = { copy, site: siteFrom(copy), photos: photosFrom(copy), posts, automations, aiEdge, templates, fits };
   return (
     <>
-      <Banner title1={copy["home.hero.title1"]} title2={copy["home.hero.title2"]} line={copy["home.hero.line"]} />
+      <Banner title1={copy["home.hero.title1"]} title2={copy["home.hero.title2"]} line={copy["home.hero.line"]} quick={lines(copy["buff.quick"]).slice(0, 4)} />
       <BlogSection d={d} />
       <AutomationsSection d={d} />
       <AiSection d={d} />
