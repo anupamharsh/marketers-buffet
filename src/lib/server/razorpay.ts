@@ -4,6 +4,8 @@ import { q } from "./db";
 import { sendEmail } from "./brevo";
 import { itemsOfOrder } from "./shop";
 import { BUNDLE_PERCENT, rupees } from "@/lib/pricing";
+import { remember } from "./people";
+import { WORDING, type SourceCode } from "@/lib/sources";
 
 const auth = () => "Basic " + Buffer.from(`${process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
 
@@ -43,13 +45,38 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
  * both arrive) and emails the buyer once a sender is configured.
  */
 export async function markPaid(orderId: string, paymentId: string) {
-  const rows = await q<{ template_slug: string | null; email: string | null; emailed: boolean; amount: number; discount: number }>(
+  const rows = await q<{
+    template_slug: string | null;
+    email: string | null;
+    emailed: boolean;
+    amount: number;
+    discount: number;
+    user_id: string | null;
+    newsletter: boolean;
+    page: string | null;
+    utm: unknown;
+  }>(
     `update mb.orders set status = 'paid', razorpay_payment_id = $2, paid_at = coalesce(paid_at, now())
      where razorpay_order_id = $1 and status in ('created','failed','paid')
-     returning template_slug, email, emailed, amount, discount`,
+     returning template_slug, email, emailed, amount, discount, user_id, newsletter, page, utm`,
     [orderId, paymentId],
   );
   const o = rows[0];
+  if (o?.email) {
+    // Source label, once per order and kind (the callback and the webhook both land here).
+    const items = await itemsOfOrder(orderId);
+    const byKind = new Map<SourceCode, string[]>();
+    for (const i of items) {
+      const s: SourceCode = i.kind === "sticker_pack" ? "sticker_purchase" : "template_purchase";
+      byKind.set(s, [...(byKind.get(s) ?? []), i.slug]);
+    }
+    for (const [source, slugs] of byKind) {
+      // A label problem must never block a paid order or its receipt.
+      await remember({ email: o.email, source, consent: o.newsletter, wording: WORDING.newsletterTick, page: o.page, item: slugs.join(", "), utm: o.utm, userId: o.user_id, ref: orderId }).catch((e) =>
+        console.error("email label failed", orderId, (e as Error).message),
+      );
+    }
+  }
   if (o && o.email && !o.emailed) {
     const items = await itemsOfOrder(orderId);
     const site = process.env.NEXT_PUBLIC_SITE_URL || "";

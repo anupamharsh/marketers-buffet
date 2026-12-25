@@ -32,7 +32,7 @@ export default async function MasterclassesPage() {
           <div className="card !bg-white p-6 sm:p-7">
             <p className="h4">Tell me when it opens</p>
             <div className="mt-4">
-              <NewsletterForm location="masterclass_waitlist" button="Tell me first" success="You're on the list. Miss Deck will take attendance." />
+              <NewsletterForm location="masterclass_waitlist" source="masterclass_waitlist" button="Tell me first" success="You're on the list. Miss Deck will take attendance." />
             </div>
           </div>
         </div>

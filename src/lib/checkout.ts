@@ -29,8 +29,12 @@ function loadRazorpay() {
   });
 }
 
-export async function checkout({ api, items, email, token }: { api: Api; items: CheckoutItem[]; email: string; token?: string }): Promise<{ links: DownloadLink[]; amount: number }> {
-  const [, r] = await Promise.all([loadRazorpay(), api("/api/checkout/order", { method: "POST", body: JSON.stringify({ items, email, token }) })]);
+import { getUtms } from "@/lib/analytics";
+
+/** `consent`: the newsletter tick box at checkout (starts empty). Receipts go out either way. */
+export async function checkout({ api, items, email, consent = false, token }: { api: Api; items: CheckoutItem[]; email: string; consent?: boolean; token?: string }): Promise<{ links: DownloadLink[]; amount: number }> {
+  const body = { items, email, consent, page: window.location.pathname, utm: getUtms(), token };
+  const [, r] = await Promise.all([loadRazorpay(), api("/api/checkout/order", { method: "POST", body: JSON.stringify(body) })]);
   const o = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(o.message || "Something broke on our end. Try again in a moment.");
   const links = await new Promise<DownloadLink[]>((resolve, reject) => {

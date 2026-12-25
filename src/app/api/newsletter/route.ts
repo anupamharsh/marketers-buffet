@@ -1,26 +1,37 @@
 import { NextResponse } from "next/server";
-import { q } from "@/lib/server/db";
-import { guard, isEmail, readJson, error, clean } from "@/lib/server/security";
-import { addToNewsletter } from "@/lib/server/brevo";
+import { guard, isEmail, readJson, error } from "@/lib/server/security";
+import { remember } from "@/lib/server/people";
+import { WORDING } from "@/lib/sources";
 
-/** Newsletter signup: Turnstile + 5/hour limit → our table → Brevo list. */
+/** Forms that post here, and whether the form itself is the newsletter agreement. */
+const FORMS = {
+  newsletter: { joins: true },
+  popup: { joins: true },
+  masterclass_waitlist: { joins: false },
+} as const;
+type Form = keyof typeof FORMS;
+
+/**
+ * Newsletter and waitlist sign-ups: Turnstile + rate limit → mb.people with a source
+ * label → Brevo (only for people who agreed).
+ * Body: { email, source, consent?, page?, utm?, token }
+ */
 export async function POST(req: Request) {
-  const body = await readJson<{ email?: unknown; location?: unknown; utm?: unknown; token?: unknown }>(req);
+  const body = await readJson<{ email?: unknown; source?: unknown; consent?: unknown; page?: unknown; utm?: unknown; token?: unknown }>(req);
   if (!body) return error(400, "invalid", "Something broke on our end. Try again in a moment.");
   if (!isEmail(body.email)) return error(422, "invalid_email", "That email doesn't look right. Check for typos?");
-
   const blocked = await guard(req, "newsletter", body.token);
   if (blocked) return blocked;
-
-  const email = body.email.trim().toLowerCase();
-  const source = clean(body.location, 40) || "site";
-  const utm = body.utm && typeof body.utm === "object" ? JSON.stringify(body.utm).slice(0, 600) : null;
-  await q(
-    `insert into mb.subscribers (email, source, utm) values ($1, $2, $3::jsonb)
-     on conflict (email) do update set unsubscribed = false`,
-    [email, source, utm],
-  );
-  const synced = await addToNewsletter(email, { SOURCE: source });
-  if (synced) await q("update mb.subscribers set brevo_synced = true where email = $1", [email]);
+  const source: Form = typeof body.source === "string" && body.source in FORMS ? (body.source as Form) : "newsletter";
+  const joins = FORMS[source].joins;
+  const consent = joins || body.consent === true;
+  await remember({
+    email: body.email,
+    source,
+    consent,
+    wording: joins ? WORDING.newsletterForm : WORDING.newsletterTick,
+    page: body.page,
+    utm: body.utm,
+  });
   return NextResponse.json({ ok: true });
 }

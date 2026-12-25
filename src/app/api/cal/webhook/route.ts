@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { q } from "@/lib/server/db";
+import { remember } from "@/lib/server/people";
 
 /**
  * Cal ID webhook (Cal ID is built on Cal.com and signs the same way:
  * x-cal-signature-256 = HMAC-SHA256(raw body, secret), hex).
  * Events: BOOKING_CREATED, BOOKING_RESCHEDULED, BOOKING_CANCELLED, BOOKING_PAID.
- * Stores calls so they show in Account › My calls.
+ * Stores calls so they show in Account › My calls, and gives the email its "call"
+ * source label on a new booking. Newsletter only if the Cal ID booking form has a
+ * yes/no question with the identifier "newsletter" and they ticked it; its label is
+ * saved as the wording. The page comes from the embed's metadata[page].
  */
 function validSignature(raw: string, sig: string) {
   const secret = process.env.CAL_WEBHOOK_SECRET;
@@ -26,6 +30,8 @@ type Payload = {
     startTime?: string;
     endTime?: string;
     attendees?: { email?: string; name?: string }[];
+    metadata?: Record<string, unknown>;
+    responses?: Record<string, { label?: string; value?: unknown } | undefined>;
   };
 };
 
@@ -59,5 +65,18 @@ export async function POST(req: Request) {
        title = coalesce($4, mb.calls.title), status = $7, updated_at = now()`,
     [p.uid, who.email.slice(0, 254), (who.name || "").slice(0, 80), (p.title || "").slice(0, 160), p.startTime ?? null, p.endTime ?? null, status === "rescheduled" ? "booked" : status],
   );
+  if (evt.triggerEvent === "BOOKING_CREATED") {
+    const tick = p.responses?.newsletter;
+    const consent = tick?.value === true || tick?.value === "true" || (Array.isArray(tick?.value) && tick.value.length > 0);
+    await remember({
+      email: who.email.slice(0, 254),
+      source: "call",
+      consent,
+      wording: typeof tick?.label === "string" ? tick.label.slice(0, 300) : null,
+      page: typeof p.metadata?.page === "string" ? p.metadata.page : null,
+      item: (p.title || "").slice(0, 160) || null,
+      ref: p.uid,
+    }).catch((e) => console.error("email label failed", p.uid, (e as Error).message));
+  }
   return NextResponse.json({ ok: true });
 }

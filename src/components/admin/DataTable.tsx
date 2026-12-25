@@ -6,16 +6,6 @@ import { fail, useAdminApi, type Item } from "./kit";
 type Col = { key: string; label: string; render?: (v: unknown, row: Item) => React.ReactNode };
 
 const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
-  subscribers: {
-    title: "Subscribers",
-    hint: "Everyone who joined the newsletter or downloaded a free template. Send newsletters from Brevo.",
-    cols: [
-      { key: "email", label: "Email" },
-      { key: "source", label: "Where from" },
-      { key: "created_at", label: "Joined", render: (v) => (v ? formatDate(String(v)) : "") },
-      { key: "unsubscribed", label: "Status", render: (v) => (v ? "Unsubscribed" : "Subscribed") },
-    ],
-  },
   orders: {
     title: "Orders",
     hint: "Paid and attempted purchases from Razorpay.",
@@ -53,7 +43,7 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
 };
 
 /** Read-only tables of customer data (admins only) with a CSV download. */
-export function DataTable({ what }: { what: "subscribers" | "orders" | "calls" | "buff" }) {
+export function DataTable({ what }: { what: "orders" | "calls" | "buff" }) {
   const { call, raw } = useAdminApi();
   const [rows, setRows] = useState<Item[] | null>(null);
   const [q, setQ] = useState("");

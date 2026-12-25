@@ -8,6 +8,7 @@ import type { Kind } from "@/content/types";
 import { formatDate, formatPrice } from "@/lib/text";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
+import { WORDING } from "@/lib/sources";
 
 type Me = {
   user: { email: string | null };
@@ -262,7 +263,7 @@ function Settings({ me, onSaved }: { me: Me; onSaved: () => void }) {
       <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-[18px] border border-indigo/14 bg-white px-4 py-2.5">
         <span>
           <span className="block text-sm font-semibold">Newsletter</span>
-          <span className="block text-xs">What moved in marketing, every two weeks.</span>
+          <span className="block text-xs">{WORDING.accountSwitch.replace(/^Newsletter: /, "").replace(/^./, (c) => c.toUpperCase())}</span>
         </span>
         <input type="checkbox" role="switch" checked={f.newsletter} onChange={(e) => setF({ ...f, newsletter: e.target.checked })} className="h-5 w-5 accent-[#1a0b4b]" />
       </label>

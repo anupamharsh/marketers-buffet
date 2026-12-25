@@ -18,6 +18,22 @@ export async function addToNewsletter(email: string, attributes: Record<string, 
   }
 }
 
+/** Takes a contact off the newsletter list (the contact itself stays). Returns true on success. */
+export async function removeFromNewsletter(email: string) {
+  if (!process.env.BREVO_API_KEY || !process.env.BREVO_LIST_ID) return false;
+  try {
+    const res = await fetch(`${API}/contacts/lists/${Number(process.env.BREVO_LIST_ID)}/contacts/remove`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ emails: [email] }),
+    });
+    // 400 "contact already removed / not in list" counts as done.
+    return res.ok || res.status === 400 || res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Transactional email. Sends only once a verified domain sender is set
  * (BREVO_SENDER_EMAIL); until then it quietly returns false.

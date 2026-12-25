@@ -18,9 +18,9 @@ export default function EbooksPage() {
       <SectionHeader section={{ ...SECTIONS.masterclasses, label: "E-books", title: "Long reads. Short on fluff." }} intro="Short, practical e-books for working marketers. The first ones are being written." />
       <section className="band on-offwhite pad">
         <div className="shell grid items-center gap-6 md:grid-cols-[1fr_auto]">
-          <p className="max-w-[520px]">Leave your email and you will hear when the first e-book is out.</p>
+          <p className="max-w-[520px]">The first e-book will be announced in the newsletter. Join it to hear first.</p>
           <div className="w-full max-w-[440px]">
-            <NewsletterForm location="ebook_waitlist" button="Tell me first" success="You're on the list. You'll hear when the first e-book is out." />
+            <NewsletterForm location="ebooks_page" success="You're in. The first e-book will land in your inbox." />
           </div>
         </div>
       </section>

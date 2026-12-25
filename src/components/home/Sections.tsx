@@ -148,7 +148,7 @@ export function MasterclassSection({ d }: { d: HomeData }) {
           <Heading id="mc-title" name="Masterclasses" tagline="Cameras optional. Questions not." />
           <p className="mt-4 max-w-[420px]">{d.copy["home.masterclass.text"]}</p>
           <div className="mt-7 max-w-[420px]">
-            <NewsletterForm location="masterclass_waitlist" button="Tell me first" success="You're on the list. Miss Deck will take attendance." />
+            <NewsletterForm location="masterclass_waitlist" source="masterclass_waitlist" button="Tell me first" success="You're on the list. Miss Deck will take attendance." />
           </div>
         </div>
         <div className="mx-auto w-[190px] md:w-[230px]">

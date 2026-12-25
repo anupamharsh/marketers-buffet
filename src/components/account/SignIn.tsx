@@ -4,6 +4,7 @@ import { JUST_SIGNED_IN } from "@/components/layout/AccountButton";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { authConfigured, supabase } from "@/lib/supabase-browser";
+import { SIGNUP_PREF, WHY, WORDING } from "@/lib/sources";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -24,6 +25,13 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  /** Kept until the account exists (AuthProvider sends it to /api/me/hello). */
+  function keepPref() {
+    try {
+      sessionStorage.setItem(SIGNUP_PREF, JSON.stringify({ newsletter: consent, page: next }));
+    } catch {}
+  }
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -47,6 +55,7 @@ export function SignIn() {
     try {
       sessionStorage.setItem(JUST_SIGNED_IN, "1");
     } catch {}
+    keepPref();
     const { error } = await supabase()!.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/signin?next=${encodeURIComponent(next)}` },
@@ -78,6 +87,7 @@ export function SignIn() {
     if (!/^\d{6,10}$/.test(token)) return setErr("Enter the code from the email (numbers only).");
     setBusy(true);
     setErr(null);
+    keepPref();
     const { error } = await supabase()!.auth.verifyOtp({ email: email.trim(), token, type: "email" });
     if (!error) {
       try {
@@ -90,6 +100,10 @@ export function SignIn() {
 
   return (
     <div className="grid gap-6">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.95rem]">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
+        <span>{WORDING.newsletterTick}</span>
+      </label>
       <button type="button" onClick={google} disabled={busy} className="btn btn-second min-h-12 w-full gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/tools/google.svg" alt="" width={18} height={18}/>
@@ -116,6 +130,7 @@ export function SignIn() {
               setErr(null);
             }}
           />
+          <p className="-mt-1 text-sm">{WHY.signin}</p>
           <button type="submit" className="btn btn-main w-full" disabled={busy}>
             {busy ? "Sending…" : "Email me a code"}
           </button>

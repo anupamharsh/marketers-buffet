@@ -4,7 +4,8 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { Icon } from "@/components/ui/Icon";
-import { track } from "@/lib/analytics";
+import { getUtms, track } from "@/lib/analytics";
+import { WHY, WORDING } from "@/lib/sources";
 import { checkout } from "@/lib/checkout";
 
 type Link_ = { label: string; url: string };
@@ -12,8 +13,8 @@ type Link_ = { label: string; url: string };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * Free: "Download" asks for an email first (skipped when signed in) and adds
- * it to the newsletter list. Paid: "Buy now" opens Razorpay Checkout; the
+ * Free: "Download" asks for an email first (skipped when signed in). The newsletter
+ * is a separate tick box that starts empty. Paid: "Buy now" opens Razorpay Checkout; the
  * server creates the order, verifies the payment and returns the files.
  */
 export function TemplateAction({ slug, name, price }: { slug: string; name: string; price: number | null }) {
@@ -21,6 +22,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   const { session, api } = useAuth();
   const ts = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [links, setLinks] = useState<Link_[] | null>(null);
@@ -43,7 +45,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   }
 
   async function download() {
-    const r = await api("/api/templates/download", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), token: await ts.current?.wait() }) });
+    const r = await api("/api/templates/download", { method: "POST", body: JSON.stringify({ slug, email: email.trim(), consent, page: window.location.pathname, utm: getUtms(), token: await ts.current?.wait() }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");
     setLinks(d.links);
@@ -52,7 +54,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   }
 
   async function buy() {
-    const r = await checkout({ api, items: [{ kind: "template", slug }], email: email.trim(), token: await ts.current?.wait() });
+    const r = await checkout({ api, items: [{ kind: "template", slug }], email: email.trim(), consent, token: await ts.current?.wait() });
     setLinks(r.links);
     track({ event: "template_purchase", template_name: name, price: price ?? 0 });
   }
@@ -103,7 +105,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
       {!session ? (
         <>
           <label htmlFor={`${id}-e`} className="label">
-            {free ? "Your email" : "Email for your receipt"}
+            Your email
           </label>
           <input
             id={`${id}-e`}
@@ -118,10 +120,17 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
               setErr(null);
             }}
             aria-invalid={err ? true : undefined}
-            aria-describedby={err ? `${id}-err` : undefined}
+            aria-describedby={err ? `${id}-err` : `${id}-why`}
           />
+          <p id={`${id}-why`} className="-mt-1 text-[0.9rem] font-semibold">
+            {free ? WHY.templateFree : WHY.checkout}
+          </p>
         </>
       ) : null}
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.95rem]">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
+        <span>{WORDING.newsletterTick}</span>
+      </label>
       <Turnstile ref={ts} />
       <button type="submit" className="btn btn-main w-full" disabled={busy}>
         {busy ? (free ? "Preparing…" : "Opening checkout…") : free ? "Download" : "Buy now"}
@@ -133,7 +142,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
       ) : null}
       <p className="text-[0.9rem] font-semibold">
         {free ? (
-          <>You&apos;ll also get the fortnightly newsletter. Unsubscribe in one click.</>
+          <>Free. The download starts right away.</>
         ) : (
           <>
             Secure payment by Razorpay (UPI, cards, netbanking).{" "}

@@ -3,21 +3,26 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { track, getUtms } from "@/lib/analytics";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
+import { WHY, WORDING } from "@/lib/sources";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Email signup (design 01): "Your email" label above a white round field, the
  * main button beside it. The main button colour follows the section (.on-*).
- * Also used for the masterclass waitlist (location "masterclass_waitlist").
+ * `source` is the saved label: a newsletter form is itself the agreement; the
+ * masterclass waitlist asks with a tick box that starts empty.
+ * `location` is only the analytics label.
  */
 export function NewsletterForm({
   location,
+  source = "newsletter",
   success = "You're in. See you in your inbox soon.",
   button = "Count me in",
   label = "Your email",
 }: {
   location: string;
+  source?: "newsletter" | "masterclass_waitlist";
   success?: string;
   button?: string;
   label?: string;
@@ -27,6 +32,8 @@ export function NewsletterForm({
   const id = useId();
   const ts = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const joins = source === "newsletter";
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
 
@@ -42,7 +49,7 @@ export function NewsletterForm({
       const r = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), location, utm: getUtms(), token: await ts.current?.wait() }),
+        body: JSON.stringify({ email: email.trim(), source, consent: joins || consent, page: window.location.pathname, utm: getUtms(), token: await ts.current?.wait() }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");
@@ -87,6 +94,17 @@ export function NewsletterForm({
           {state === "loading" ? "Sending…" : button}
         </button>
       </div>
+      {joins ? (
+        <p className="mt-2 text-[0.9rem] font-semibold">{WORDING.newsletterForm}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-[0.9rem] font-semibold">{WHY.waitlist}</p>
+          <label className="mt-2 flex min-h-11 cursor-pointer items-start gap-3 text-[0.95rem]">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
+            <span>{WORDING.newsletterTick}</span>
+          </label>
+        </>
+      )}
       <Turnstile ref={ts} />
       {err ? (
         <p id={`${id}-err`} role="alert" className="mt-2 text-[0.95rem] font-bold">

@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
 import { guard, readJson, error, clean, ipHash } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
+import { remember } from "@/lib/server/people";
+import { KIND_PATH } from "@/content";
+import type { Kind } from "@/content/types";
 
 const KINDS = new Set(["blog", "automations", "ai-edge"]);
 const SLUG = /^[a-z0-9-]{1,120}$/;
@@ -47,5 +50,9 @@ export async function POST(req: Request) {
      values ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [kind, slug, name, position, company, text, user?.id ?? null, ipHash(req)],
   );
+  // The form asks for no email; a signed-in commenter's email gets the "comment" label (never the newsletter).
+  if (user?.email) {
+    await remember({ email: user.email, source: "comment", consent: false, page: `${KIND_PATH[kind as Kind]}/${slug}`, item: `${kind}/${slug}`, userId: user.id }).catch(() => {});
+  }
   return NextResponse.json({ ok: true, status: "pending" });
 }

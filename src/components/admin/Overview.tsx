@@ -45,8 +45,9 @@ export function Overview({ go, role }: { go: (tab: string) => void; role: "admin
         <Stat label="Comments waiting" value={s.pending_comments ?? "0"} onClick={() => go("comments")} />
         {role === "admin" ? (
           <>
-            <Stat label="Subscribers" value={s.subscribers ?? "0"} onClick={() => go("subscribers")} />
-            <Stat label="Joined in the last 7 days" value={s.new_subscribers ?? "0"} />
+            <Stat label="On the newsletter" value={s.subscribers ?? "0"} onClick={() => go("people")} />
+            <Stat label="People (all emails)" value={s.people ?? "0"} onClick={() => go("people")} />
+            <Stat label="New people, last 7 days" value={s.new_subscribers ?? "0"} onClick={() => go("people")} />
             <Stat label="Paid orders" value={s.paid_orders ?? "0"} onClick={() => go("orders")} />
             <Stat label="Revenue" value={`₹${Number(s.revenue ?? 0).toLocaleString("en-IN")}`} />
             <Stat label="Free downloads" value={s.downloads ?? "0"} />

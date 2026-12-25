@@ -209,6 +209,120 @@ create index if not exists buff_log_time_idx on mb.buff_log (created_at);
 -- Bundle discount on the order (paise). orders.amount is what was charged, after the discount.
 alter table mb.orders add column if not exists discount integer not null default 0;
 
+-- Email source labels (round 2, step 3). One email is one person (mb.people); every time
+-- they come in through a form adds a row to mb.email_sources with where, what, campaign
+-- details and whether they agreed to emails, with the exact wording they agreed to.
+-- mb.subscribers is kept, read-only, as the record from before labels.
+create table if not exists mb.people (
+  email text primary key,          -- always lower case
+  user_id uuid,
+  first_source text not null,
+  latest_source text not null,
+  newsletter boolean not null default false, -- on the newsletter list right now
+  brevo_synced boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists people_created_idx on mb.people (created_at desc);
+create table if not exists mb.email_sources (
+  id bigserial primary key,
+  email text not null references mb.people (email) on delete cascade,
+  source text not null check (source in ('signup','newsletter','popup','masterclass_waitlist','masterclass_purchase',
+    'template_free','template_purchase','sticker_purchase','ebook_purchase','call','comment','host')),
+  page text,
+  item text,
+  utm jsonb,
+  consent boolean not null default false,
+  consent_text text,
+  ref text,   -- outside id (order, booking) so a retried webhook is saved once
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists email_sources_email_idx on mb.email_sources (email, created_at);
+create index if not exists email_sources_source_idx on mb.email_sources (source, created_at);
+create unique index if not exists email_sources_ref_idx on mb.email_sources (source, ref) where ref is not null;
+-- Checkout remembers the tick box and page until the payment arrives.
+alter table mb.orders add column if not exists newsletter boolean not null default false;
+alter table mb.orders add column if not exists page text;
+alter table mb.orders add column if not exists utm jsonb;
+
+-- Backfill from before labels. Safe to run again: each insert skips what is already there.
+-- Old newsletter sign-ups (homepage, newsletter page, waitlist) were newsletter forms; no wording was saved then.
+insert into mb.people (email, first_source, latest_source, newsletter, brevo_synced, created_at, updated_at)
+select lower(s.email),
+  case when s.source = 'masterclass_waitlist' then 'masterclass_waitlist' when s.source = 'template' then 'template_free' when s.source = 'account' then 'newsletter' else 'newsletter' end,
+  case when s.source = 'masterclass_waitlist' then 'masterclass_waitlist' when s.source = 'template' then 'template_free' when s.source = 'account' then 'newsletter' else 'newsletter' end,
+  -- Free-template emails were only told about the newsletter (no tick box), so they are not counted as agreed.
+  (not s.unsubscribed and s.source <> 'template'), s.brevo_synced, s.created_at, s.created_at
+from mb.subscribers s
+on conflict (email) do nothing;
+insert into mb.email_sources (email, source, utm, consent, consent_text, note, created_at)
+select lower(s.email),
+  case when s.source = 'masterclass_waitlist' then 'masterclass_waitlist' when s.source = 'template' then 'template_free' else 'newsletter' end,
+  s.utm,
+  s.source <> 'template',
+  case when s.source = 'account' then 'Account settings newsletter switch (wording not saved before labels)'
+       when s.source <> 'template' then 'Newsletter sign-up form (wording not saved before labels)' end,
+  'Before labels. Old label: ' || s.source,
+  s.created_at
+from mb.subscribers s
+where s.source <> 'template'
+  and not exists (select 1 from mb.email_sources e where e.email = lower(s.email) and e.created_at = s.created_at);
+-- Free template downloads, with the template.
+insert into mb.people (email, first_source, latest_source, created_at, updated_at)
+select distinct on (lower(d.email)) lower(d.email), 'template_free', 'template_free', d.created_at, d.created_at
+from mb.downloads d where d.email is not null order by lower(d.email), d.created_at
+on conflict (email) do nothing;
+insert into mb.email_sources (email, source, item, consent, note, created_at)
+select lower(d.email), 'template_free', d.template_slug, false,
+  'Before labels. Shown: "You''ll also get the fortnightly newsletter. Unsubscribe in one click." (no tick box)', d.created_at
+from mb.downloads d
+where d.email is not null
+  and not exists (select 1 from mb.email_sources e where e.email = lower(d.email) and e.source = 'template_free' and e.created_at = d.created_at);
+-- Paid orders.
+insert into mb.people (email, first_source, latest_source, user_id, created_at, updated_at)
+select distinct on (lower(o.email)) lower(o.email),
+  case when exists (select 1 from mb.order_items i where i.order_id = o.id and i.kind = 'sticker_pack') then 'sticker_purchase' else 'template_purchase' end,
+  case when exists (select 1 from mb.order_items i where i.order_id = o.id and i.kind = 'sticker_pack') then 'sticker_purchase' else 'template_purchase' end,
+  o.user_id, coalesce(o.paid_at, o.created_at), coalesce(o.paid_at, o.created_at)
+from mb.orders o where o.status = 'paid' and o.email is not null order by lower(o.email), o.paid_at
+on conflict (email) do nothing;
+insert into mb.email_sources (email, source, item, ref, consent, note, created_at)
+select lower(o.email),
+  case when exists (select 1 from mb.order_items i where i.order_id = o.id and i.kind = 'sticker_pack') then 'sticker_purchase' else 'template_purchase' end,
+  coalesce((select string_agg(i.slug, ', ' order by i.id) from mb.order_items i where i.order_id = o.id), o.template_slug),
+  o.razorpay_order_id, false, 'Before labels', coalesce(o.paid_at, o.created_at)
+from mb.orders o where o.status = 'paid' and o.email is not null
+on conflict do nothing;
+-- Booked calls.
+insert into mb.people (email, first_source, latest_source, created_at, updated_at)
+select distinct on (c.email) c.email, 'call', 'call', c.updated_at, c.updated_at
+from mb.calls c order by c.email, c.updated_at
+on conflict (email) do nothing;
+insert into mb.email_sources (email, source, item, ref, consent, note, created_at)
+select c.email, 'call', c.title, c.uid, false, 'Before labels', c.updated_at from mb.calls c
+on conflict do nothing;
+-- Accounts (Supabase sign-ups).
+insert into mb.people (email, user_id, first_source, latest_source, created_at, updated_at)
+select lower(u.email), u.id, 'signup', 'signup', u.created_at, u.created_at
+from auth.users u where u.email is not null
+on conflict (email) do update set user_id = coalesce(mb.people.user_id, excluded.user_id);
+insert into mb.email_sources (email, source, consent, note, created_at)
+select lower(u.email), 'signup', false, 'Before labels', u.created_at
+from auth.users u
+where u.email is not null
+  and not exists (select 1 from mb.email_sources e where e.email = lower(u.email) and e.source = 'signup');
+-- First and latest source follow the dates, now that everything is in.
+update mb.people p set
+  first_source = f.source,
+  latest_source = l.source,
+  created_at = least(p.created_at, f.created_at),
+  updated_at = greatest(p.updated_at, l.created_at)
+from (select distinct on (email) email, source, created_at from mb.email_sources order by email, created_at, id) f,
+     (select distinct on (email) email, source, created_at from mb.email_sources order by email, created_at desc, id desc) l
+where f.email = p.email and l.email = p.email
+  and (p.first_source <> f.source or p.latest_source <> l.source or p.created_at > f.created_at or p.updated_at < l.created_at);
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

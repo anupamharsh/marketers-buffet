@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics";
 
@@ -13,8 +14,10 @@ type Kind = "intro" | "paid";
  * (frame-ancestors 'self'), so the iframe would show "refused to connect". The redirect's
  * own target, the booking page with ?embed=inline, can be framed, so use that directly.
  */
-function embedUrl(url: string) {
+function embedUrl(url: string, page: string) {
   const u = new URL(url.replace(/\/$/, ""));
+  // Comes back in the booking webhook, so the dashboard knows which page the call was booked from.
+  u.searchParams.set("metadata[page]", page);
   u.searchParams.set("embed", "inline");
   u.searchParams.set("embedType", "inline");
   u.searchParams.set("layout", "month_view");
@@ -63,7 +66,8 @@ export function Booking({ only }: { only?: Kind } = {}) {
     return () => window.removeEventListener("message", on);
   }, []);
 
-  const src = useMemo(() => (url ? embedUrl(url) : ""), [url]);
+  const page = usePathname() || "/book-a-call";
+  const src = useMemo(() => (url ? embedUrl(url, page) : ""), [url, page]);
 
   if (booked) {
     return (

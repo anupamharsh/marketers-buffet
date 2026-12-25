@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
 import { getUser } from "@/lib/server/auth";
 import { error, readJson, clean } from "@/lib/server/security";
-import { addToNewsletter } from "@/lib/server/brevo";
+import { leaveNewsletter, onNewsletter, remember } from "@/lib/server/people";
+import { WORDING } from "@/lib/sources";
 import { getSearchIndex, getTemplates } from "@/lib/server/content";
 import { KIND_PATH } from "@/content";
 import type { Kind } from "@/content/types";
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
     ),
     q("select template_slug, created_at from mb.downloads where user_id = $1 or lower(email) = lower($2) order by created_at desc limit 50", [user.id, user.email ?? ""]),
     q("select kind, slug, viewed_at from mb.views where user_id = $1 order by viewed_at desc limit 20", [user.id]),
-    q("select unsubscribed from mb.subscribers where email = lower($1)", [user.email ?? ""]),
+    onNewsletter(user.email ?? ""),
     q("select uid, title, start_at, end_at, status from mb.calls where email = lower($1) and status <> 'cancelled' order by start_at desc limit 50", [user.email ?? ""]),
   ]);
   const p = (profile[0] as Record<string, unknown> | undefined) ?? {};
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     user: { email: user.email },
-    profile: { name: p.name ?? "", position: p.position ?? "", company: p.company ?? "", newsletter: sub.length ? !(sub[0] as { unsubscribed: boolean }).unsubscribed : false },
+    profile: { name: p.name ?? "", position: p.position ?? "", company: p.company ?? "", newsletter: sub },
     bookmarks,
     purchases,
     downloads,
@@ -62,12 +63,10 @@ export async function PUT(req: Request) {
     [user.id, clean(b.name, 60), clean(b.position, 60), clean(b.company, 60), newsletter],
   );
   if (user.email) {
-    await q(
-      `insert into mb.subscribers (email, source, unsubscribed) values (lower($1), 'account', $2)
-       on conflict (email) do update set unsubscribed = $2`,
-      [user.email, !newsletter],
-    );
-    if (newsletter) void addToNewsletter(user.email, { SOURCE: "account" });
+    // Only a change counts: turning it on adds a "newsletter" source with the switch's words.
+    const was = await onNewsletter(user.email);
+    if (newsletter && !was) await remember({ email: user.email, source: "newsletter", consent: true, wording: WORDING.accountSwitch, page: "/account", userId: user.id });
+    if (!newsletter && was) await leaveNewsletter(user.email);
   }
   return NextResponse.json({ ok: true });
 }

@@ -2,16 +2,19 @@ import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
 import { guard, isEmail, readJson, error } from "@/lib/server/security";
 import { getUser } from "@/lib/server/auth";
-import { addToNewsletter } from "@/lib/server/brevo";
+import { remember } from "@/lib/server/people";
+import { WORDING } from "@/lib/sources";
 import { signedDownload } from "@/lib/server/storage";
 import { getTemplate } from "@/lib/server/content";
 
 /**
- * Free template download. Asks for an email (skipped when signed in), adds it
- * to the newsletter list, then returns short-lived signed links.
+ * Free template download. Asks for an email (skipped when signed in), saves it with
+ * the "template_free" label, adds it to the newsletter only if the box was ticked,
+ * then returns short-lived signed links.
+ * Body: { slug, email?, consent?, page?, utm?, token }
  */
 export async function POST(req: Request) {
-  const b = await readJson<{ slug?: unknown; email?: unknown; token?: unknown }>(req);
+  const b = await readJson<{ slug?: unknown; email?: unknown; consent?: unknown; page?: unknown; utm?: unknown; token?: unknown }>(req);
   const t = typeof b?.slug === "string" ? await getTemplate(b.slug) : undefined;
   if (!b || !t) return error(404, "not_found", "That template doesn't exist.");
   if (t.price !== null) return error(402, "paid", "This one is paid. Use Buy now.");
@@ -25,8 +28,7 @@ export async function POST(req: Request) {
     if (blocked) return blocked;
   }
 
-  await q(`insert into mb.subscribers (email, source) values ($1, 'template') on conflict (email) do nothing`, [email]);
-  void addToNewsletter(email, { SOURCE: "template" });
+  await remember({ email, source: "template_free", consent: b.consent === true, wording: WORDING.newsletterTick, page: b.page, item: t.slug, utm: b.utm, userId: user?.id });
   await q("insert into mb.downloads (template_slug, email, user_id) values ($1,$2,$3)", [t.slug, email, user?.id ?? null]);
 
   const links = await Promise.all(t.files.map(async (f) => ({ label: f.label, url: await signedDownload(f.key, f.key.split("/").pop() || "download") })));

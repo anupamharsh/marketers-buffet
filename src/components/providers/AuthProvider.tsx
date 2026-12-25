@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase-browser";
 import type { Kind } from "@/content/types";
+import { SIGNUP_PREF } from "@/lib/sources";
+import { getUtms } from "@/lib/analytics";
 
 type Ctx = {
   session: Session | null;
@@ -54,6 +56,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [session],
   );
+
+  // Once per browser session per account: lets the server give a new account its
+  // "signup" label, with the sign-in page's newsletter tick box if there was one.
+  useEffect(() => {
+    if (!session) return;
+    const key = `mb-hello-${session.user.id}`;
+    let pref: { newsletter?: boolean; page?: string } = {};
+    try {
+      pref = JSON.parse(sessionStorage.getItem(SIGNUP_PREF) || "{}");
+      if (sessionStorage.getItem(key) && !pref.newsletter) return;
+      sessionStorage.setItem(key, "1");
+      sessionStorage.removeItem(SIGNUP_PREF);
+    } catch {}
+    api("/api/me/hello", { method: "POST", body: JSON.stringify({ newsletter: pref.newsletter === true, page: pref.page, utm: getUtms() }) }).catch(() => {});
+  }, [session, api]);
 
   // Load saved items once signed in.
   useEffect(() => {

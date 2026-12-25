@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { STICKER_PACKS } from "@/content/stickers";
 import { BUNDLE_PERCENT, PACK_COUNT, bundleDiscount, rupees } from "@/lib/pricing";
 import { getPack } from "./data";
+import { WHY, WORDING } from "@/lib/sources";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -27,6 +28,7 @@ export function CartPanel() {
   const closeBtn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<DownloadLink[] | null>(null);
@@ -66,7 +68,7 @@ export function CartPanel() {
     if (!session && !EMAIL_RE.test(email.trim())) return setErr("That email doesn't look right. Check for typos?");
     setBusy(true);
     try {
-      const r = await checkout({ api, items: lines, email: email.trim(), token: await ts.current?.wait() });
+      const r = await checkout({ api, items: lines, email: email.trim(), consent, token: await ts.current?.wait() });
       track({ event: "purchase", items: lines.map((l) => l.slug).join(","), value: r.amount });
       cart.clear();
       setDone(r.links);
@@ -183,7 +185,7 @@ export function CartPanel() {
             </div>
             {!session ? (
               <label className="grid gap-1.5">
-                <span className="label">Email for your receipt and download</span>
+                <span className="label">Your email</span>
                 <input
                   type="email"
                   inputMode="email"
@@ -197,8 +199,13 @@ export function CartPanel() {
                   }}
                   aria-invalid={err ? true : undefined}
                 />
+                <span className="text-[0.9rem] font-semibold">{WHY.checkout}</span>
               </label>
             ) : null}
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[0.95rem]">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
+              <span>{WORDING.newsletterTick}</span>
+            </label>
             <Turnstile ref={ts} />
             <p className="text-[0.9rem] font-semibold">
               Digital download. Nothing is posted to you. No refunds once downloaded (

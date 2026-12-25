@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/server/roles";
 import { error, readJson } from "@/lib/server/security";
 import { ensureSeeded, KINDS, refreshSite } from "@/lib/server/content";
 import type { Kind } from "@/content/types";
+import { isSource } from "@/lib/sources";
 
 const csv = (rows: Record<string, unknown>[]) => {
   if (!rows.length) return "";
@@ -19,7 +20,8 @@ const csv = (rows: Record<string, unknown>[]) => {
 
 /**
  * Admin only (subscribers, orders and calls hold customers' details).
- *   GET ?what=overview | subscribers | orders | calls | buff   [&format=csv]
+ *   GET ?what=overview | people | people_events | orders | calls | buff   [&format=csv]
+ *   people and people_events filter by &source= &agreed=yes|no &from=YYYY-MM-DD &to=YYYY-MM-DD
  *   POST { action: "import", kind }   copies the starter content into the dashboard
  */
 export async function GET(req: Request) {
@@ -31,11 +33,15 @@ export async function GET(req: Request) {
   const asCsv = u.searchParams.get("format") === "csv";
 
   const queries: Record<string, string> = {
-    subscribers: "select email, source, unsubscribed, brevo_synced, created_at from mb.subscribers order by created_at desc limit 5000",
     orders: "select o.razorpay_order_id as order_id, coalesce((select string_agg(i.name, ', ' order by i.id) from mb.order_items i where i.order_id = o.id), o.template_slug) as items, o.amount / 100.0 as rupees, o.discount / 100.0 as discount, o.email, o.status, o.created_at, o.paid_at from mb.orders o order by o.created_at desc limit 2000",
     calls: "select title, name, email, start_at, status from mb.calls order by start_at desc nulls last limit 1000",
     buff: "select created_at, intent, question, path, status from mb.buff_log order by created_at desc limit 2000",
   };
+  if (what === "people" || what === "people_events") {
+    const rows = await people(what, u.searchParams, asCsv);
+    if (asCsv) return new Response(csv(rows), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${what}-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "no-store" } });
+    return NextResponse.json({ ok: true, rows }, { headers: { "cache-control": "no-store" } });
+  }
   if (what && what in queries) {
     const rows = await q(queries[what]);
     if (asCsv) return new Response(csv(rows), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${what}-${new Date().toISOString().slice(0, 10)}.csv"`, "cache-control": "no-store" } });
@@ -51,8 +57,9 @@ export async function GET(req: Request) {
     const [one] = await q<Record<string, string>>(`
       select
         (select count(*) from mb.comments where status = 'pending')::text as pending_comments,
-        (select count(*) from mb.subscribers where not unsubscribed)::text as subscribers,
-        (select count(*) from mb.subscribers where created_at > now() - interval '7 days')::text as new_subscribers,
+        (select count(*) from mb.people where newsletter)::text as subscribers,
+        (select count(*) from mb.people)::text as people,
+        (select count(*) from mb.people where created_at > now() - interval '7 days')::text as new_subscribers,
         (select count(*) from mb.orders where status = 'paid')::text as paid_orders,
         (select coalesce(sum(amount), 0) / 100 from mb.orders where status = 'paid')::text as revenue,
         (select count(*) from mb.downloads)::text as downloads,
@@ -75,4 +82,47 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, imported: n });
   }
   return error(400, "invalid", "Bad request");
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * People list (one row per email) or every sign-up (one row per source), filtered by
+ * source label, "agreed to emails" (on the newsletter now) and the date of a sign-up.
+ * All values go in as parameters.
+ */
+async function people(what: "people" | "people_events", p: URLSearchParams, asCsv: boolean) {
+  const source = isSource(p.get("source")) ? p.get("source") : null;
+  const agreed = p.get("agreed") === "yes" ? true : p.get("agreed") === "no" ? false : null;
+  const from = DAY.test(p.get("from") || "") ? p.get("from") : null;
+  const to = DAY.test(p.get("to") || "") ? p.get("to") : null;
+  const args = [source, agreed, from, to];
+  const match = `($1::text is null or e.source = $1) and ($3::date is null or e.created_at >= $3::date)
+    and ($4::date is null or e.created_at < $4::date + 1)`;
+  if (what === "people_events") {
+    return q(
+      `select e.created_at as date, e.email, e.source, e.page, e.item, e.consent as agreed_to_emails, e.consent_text as wording,
+              e.utm ->> 'utm_source' as utm_source, e.utm ->> 'utm_medium' as utm_medium, e.utm ->> 'utm_campaign' as utm_campaign,
+              e.ref, e.note, p.newsletter as on_newsletter_now
+       from mb.email_sources e join mb.people p on p.email = e.email
+       where ${match} and ($2::boolean is null or p.newsletter = $2)
+       order by e.created_at desc limit 10000`,
+      args,
+    );
+  }
+  const labels = asCsv
+    ? `(select string_agg(distinct e.source, '; ') from mb.email_sources e where e.email = p.email) as sources`
+    : `array(select distinct e.source from mb.email_sources e where e.email = p.email) as labels,
+       (select json_agg(json_build_object('at', e.created_at, 'source', e.source, 'page', e.page, 'item', e.item, 'consent', e.consent,
+          'wording', e.consent_text, 'utm', e.utm, 'note', e.note) order by e.created_at, e.id)
+        from mb.email_sources e where e.email = p.email) as events`;
+  return q(
+    `select p.email, p.first_source, p.latest_source, ${labels}, p.newsletter as agreed_to_emails, p.created_at as first_seen, p.updated_at as last_seen
+     from mb.people p
+     where ($2::boolean is null or p.newsletter = $2)
+       and (($1::text is null and $3::date is null and $4::date is null)
+            or exists (select 1 from mb.email_sources e where e.email = p.email and ${match}))
+     order by p.created_at desc limit 5000`,
+    args,
+  );
 }
