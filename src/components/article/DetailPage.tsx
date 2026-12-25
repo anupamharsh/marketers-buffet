@@ -6,9 +6,8 @@ import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { Body } from "./Doc";
 import { CardArt } from "@/components/ui/CardArt";
 import { ShareBar } from "./ShareBar";
-import { Comments } from "./Comments";
 import { TrackView } from "./TrackView";
-import { EndBand } from "./EndBand";
+import { PageEnd } from "./PageEnd";
 
 /**
  * Shared layout for automation and AI in Marketing pages, built like the blog
@@ -65,18 +64,13 @@ export function DetailPage({
             <div id="article-body" className="mx-auto max-w-[680px]">
               {item.top ? <CardArt kind={k} seed={slug} image={item.top} sizes="(min-width: 768px) 680px, 100vw" className="mb-10 aspect-[16/9] w-full rounded-[20px]" /> : null}
               <Body item={item} page={path.slice(1)} />
-              {preview ? null : (
-                <>
-                  <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
-                  <Comments kind={kind} slug={slug} />
-                </>
-              )}
+              {preview ? null : <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />}
             </div>
           </div>
         </div>
       </article>
       {children}
-      <EndBand />
+      {preview ? null : <PageEnd kind={k} slug={slug} />}
     </>
   );
 }

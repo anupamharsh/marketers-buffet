@@ -4,6 +4,7 @@ import { bodyText } from "@/content";
 import { getAutomations } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
+import { PageEnd } from "@/components/article/PageEnd";
 import { AutomationCard } from "@/components/cards";
 
 export const metadata: Metadata = {
@@ -22,6 +23,8 @@ export default async function AutomationsPage() {
       <section className="on-offwhite pad" aria-label="Automations">
         <div className="shell">
           <FilterGrid
+            kind="automations"
+            searchLabel="Search automations"
             label="Filter automations by tool"
             param="tool"
             filters={used.map((t) => ({ value: t, label: TOOLS[t].label }))}
@@ -35,6 +38,7 @@ export default async function AutomationsPage() {
           />
         </div>
       </section>
+      <PageEnd kind="automations" slug="index" />
     </>
   );
 }

@@ -73,8 +73,8 @@ export function Moderation() {
                 <span className="ml-auto text-indigo/65">{formatDate(c.created_at)}</span>
               </p>
               <p className="mt-1 text-xs">
-                <Link href={`${KIND_PATH[c.kind]}/${c.slug}`} className="link text-indigo/65" target="_blank">
-                  {KIND_PATH[c.kind]}/{c.slug}
+                <Link href={c.slug === "index" ? KIND_PATH[c.kind] : `${KIND_PATH[c.kind]}/${c.slug}`} className="link text-indigo/65" target="_blank">
+                  {c.slug === "index" ? KIND_PATH[c.kind] : `${KIND_PATH[c.kind]}/${c.slug}`}
                 </Link>
               </p>
               <p className="mt-3 whitespace-pre-line break-words">{c.body}</p>

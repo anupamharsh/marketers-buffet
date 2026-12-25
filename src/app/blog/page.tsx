@@ -5,6 +5,7 @@ import { plain } from "@/lib/text";
 import { getPosts } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
+import { PageEnd } from "@/components/article/PageEnd";
 import { PostCard } from "@/components/cards";
 
 export const metadata: Metadata = {
@@ -22,10 +23,10 @@ export default async function BlogPage() {
       <section className="on-offwhite pad" aria-label="Posts">
         <div className="shell">
           <FilterGrid
+            kind="blog"
+            searchLabel="Search the blog"
             label="Filter posts by type"
             param="tag"
-            searchable
-            searchLabel="Search the blog"
             filters={BLOG_TAGS.map((t) => ({ value: t, label: t }))}
             items={all.map((p, i) => ({
               id: p.slug,
@@ -37,6 +38,7 @@ export default async function BlogPage() {
           />
         </div>
       </section>
+      <PageEnd kind="blog" slug="index" />
     </>
   );
 }

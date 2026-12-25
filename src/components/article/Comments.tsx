@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatDate } from "@/lib/text";
 import type { Kind } from "@/content/types";
 
-type C = { id: string; name: string; position: string | null; company: string | null; body: string; created_at: string };
+type C = { id: string; name: string; position: string | null; company: string | null; body: string; created_at: string; avatar?: string | null };
 
 /**
  * Comments (handoff): name, position, company, comment; auto-filled when
@@ -14,7 +14,8 @@ type C = { id: string; name: string; position: string | null; company: string | 
  * Spam protection: Turnstile, 5 per hour per IP and device, a hidden
  * honeypot field and a one-link limit on the server.
  */
-export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slug: string }) {
+/* eslint-disable @next/next/no-img-element */
+export function Comments({ kind, slug, className = "mt-20" }: { kind: Kind; slug: string; className?: string }) {
   const id = useId();
   const { session, api } = useAuth();
   const ts = useRef<TurnstileHandle>(null);
@@ -44,7 +45,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!f.name.trim()) return setErr("Add your name so people know who's talking.");
+    if (!session && !f.name.trim()) return setErr("Add your name so people know who's talking.");
     if (f.body.trim().length < 2) return setErr("Write a little more so others know what you mean.");
     setState("sending");
     setErr(null);
@@ -66,7 +67,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
   };
 
   return (
-    <section aria-labelledby={`${id}-h`} className="mt-20">
+    <section aria-labelledby={`${id}-h`} className={className}>
       <h2 id={`${id}-h`} className="h3">
         Comments{list && list.length ? <span> · {list.length}</span> : null}
       </h2>
@@ -78,13 +79,16 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
       ) : (
         <ol className="mt-6 grid gap-3">
           {list.map((c) => (
-            <li key={c.id} className="rounded-[20px] border border-indigo/14 bg-white p-5">
+            <li key={c.id} className="flex gap-4 rounded-[20px] border border-indigo/14 bg-white p-5">
+              {c.avatar ? <img src={`/avatars/${c.avatar}.svg`} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full ring-[3px] ring-mint" /> : null}
+              <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2 text-[0.95rem]">
                 <span className="font-extrabold">{c.name}</span>
                 {c.position || c.company ? <span className="font-semibold">{[c.position, c.company].filter(Boolean).join(" · ")}</span> : null}
                 <span className="ml-auto text-[0.85rem] font-semibold">{formatDate(c.created_at)}</span>
               </p>
               <p className="mt-2 whitespace-pre-line break-words font-medium leading-relaxed">{c.body}</p>
+              </div>
             </li>
           ))}
         </ol>
@@ -100,6 +104,9 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
       ) : (
         <form onSubmit={submit} noValidate className="mt-8 grid gap-4 rounded-[20px] border border-indigo/14 bg-white p-5 sm:p-6">
           <p className="h4">Add a comment</p>
+          {session ? (
+            <p className="text-[0.95rem] font-semibold">Posting as {f.name || session.user.email}. Change your name in Account, Settings.</p>
+          ) : (
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5 label">
               Name
@@ -114,6 +121,7 @@ export function Comments({ kind, slug }: { kind: Exclude<Kind, "templates">; slu
               <input className="field" value={f.company} onChange={set("company")} maxLength={60} autoComplete="organization" placeholder="Optional" />
             </label>
           </div>
+          )}
           <label className="grid gap-1.5 label">
             Comment
             <textarea className="field" value={f.body} onChange={set("body")} maxLength={2000} rows={4} required />

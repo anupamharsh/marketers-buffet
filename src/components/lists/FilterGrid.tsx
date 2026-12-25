@@ -1,31 +1,37 @@
 "use client";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Kind } from "@/content/types";
 import { Icon } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics";
+import { ASK_EVENT } from "@/components/article/PageEnd";
 
 export type GridItem = { id: string; facets: string[]; text: string; node: ReactNode };
+type Hit = { kind: Kind; slug: string; label: string; title: string; sub: string; href: string; why: string };
 
 /**
- * Filter chips (+ optional search) over a grid of server-rendered cards.
- * The full list is in the HTML for search engines; filtering happens in the
- * browser. The active filter is kept in the URL (?{param}=…) so it can be shared.
+ * A section page's list (round 2): a large search box, the filter chips, the cards.
+ * Search runs on the server (words and meaning) for this section, or everywhere with the
+ * switch. Filters work together with search, and the search, the switch and the filter
+ * all stay in the page address (?q=, ?all=1, ?{param}=) so a search can be shared.
+ * The full list is in the HTML for search engines.
  */
 export function FilterGrid({
+  kind,
   items,
   filters,
   param,
   label,
-  searchable = false,
   searchLabel = "Search",
   featured,
   featuredId,
   empty = "Nothing here yet. Try another filter.",
 }: {
+  kind: Kind;
   items: GridItem[];
   filters: { value: string; label: ReactNode }[];
   param: string;
   label: string;
-  searchable?: boolean;
   searchLabel?: string;
   /** Shown above the grid only when no filter or search is active. */
   featured?: ReactNode;
@@ -36,74 +42,153 @@ export function FilterGrid({
   const id = useId();
   const [active, setActive] = useState("all");
   const [query, setQuery] = useState("");
+  const [everywhere, setEverywhere] = useState(false);
+  const [found, setFound] = useState<{ q: string; all: boolean; results: Hit[]; close: boolean } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const ready = useRef(false);
 
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get(param);
+    const p = new URLSearchParams(window.location.search);
+    const v = p.get(param);
     if (v && filters.some((f) => f.value === v)) setActive(v);
+    setQuery(p.get("q") ?? "");
+    setEverywhere(p.get("all") === "1");
+    ready.current = true;
   }, [param, filters]);
 
-  const pick = (v: string) => {
-    setActive(v);
+  // Keep everything in the address.
+  useEffect(() => {
+    if (!ready.current) return;
     const u = new URL(window.location.href);
-    if (v === "all") u.searchParams.delete(param);
-    else u.searchParams.set(param, v);
-    window.history.replaceState(null, "", u.pathname + u.search);
-  };
+    const set = (k: string, v: string | null) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+    set(param, active === "all" ? null : active);
+    set("q", query.trim() || null);
+    set("all", everywhere && query.trim() ? "1" : null);
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }, [active, query, everywhere, param]);
+
+  // Search after a 250ms pause; the search is saved once the box has been still for a second.
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 2) {
+      setFound(null);
+      return;
+    }
+    const ctl = new AbortController();
+    const run = (log: boolean) =>
+      fetch(`/api/search?q=${encodeURIComponent(term)}${everywhere ? "" : `&kind=${kind}`}${log ? "&log=1" : ""}`, { signal: ctl.signal })
+        .then((r) => (r.ok ? r.json() : { results: [], close: false }))
+        .then((d) => setFound({ q: term, all: everywhere, results: d.results ?? [], close: Boolean(d.close) }))
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    setLoading(true);
+    const t1 = setTimeout(() => run(false), 250);
+    const t2 = setTimeout(() => {
+      run(true);
+      track({ event: "site_search", search_term: term.toLowerCase().slice(0, 80) });
+    }, 1200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      ctl.abort();
+    };
+  }, [query, everywhere, kind]);
 
   // Hide filters that match nothing (handoff: hide the empty Poster and Toolkit filters)
   const usable = useMemo(() => filters.filter((f) => items.some((i) => i.facets.includes(f.value))), [filters, items]);
-  const q = query.trim().toLowerCase();
-  const clean = active === "all" && !q;
-  const shown = useMemo(
-    () =>
-      items.filter(
-        (i) => (active === "all" || i.facets.includes(active)) && (!q || i.text.toLowerCase().includes(q)) && !(clean && featured && i.id === featuredId),
-      ),
-    [items, active, q, clean, featured, featuredId],
-  );
+  const term = query.trim();
+  const searching = term.length >= 2;
+  const clean = active === "all" && !searching;
+  const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+
+  // In this section: the matching cards, in the search's order, with the filter applied.
+  const shown = useMemo(() => {
+    const pass = (i: GridItem) => active === "all" || i.facets.includes(active);
+    if (!searching) return items.filter((i) => pass(i) && !(clean && featured && i.id === featuredId));
+    if (!found || found.all) return [];
+    return found.results.map((r) => byId.get(r.slug)).filter((i): i is GridItem => Boolean(i) && pass(i!));
+  }, [items, active, searching, found, byId, clean, featured, featuredId]);
+  const whyOf = useMemo(() => new Map((found?.results ?? []).map((r) => [r.slug, r.why])), [found]);
+
+  const nothing = searching && found && !loading && found.results.length === 0;
+  const askForIt = () => {
+    window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: term }));
+    document.getElementById("request")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <>
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div role="group" aria-label={label} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
-          {[{ value: "all", label: "All" }, ...usable].map((f) => (
-            <button key={f.value} type="button" className="pill shrink-0" aria-pressed={active === f.value} onClick={() => pick(f.value)}>
-              {f.label}
-            </button>
-          ))}
+      <div className="grid gap-4">
+        <div className="relative">
+          <label htmlFor={`${id}-q`} className="sr-only">
+            {searchLabel}
+          </label>
+          <span className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2">
+            <Icon name="search" size={22} />
+          </span>
+          <input id={`${id}-q`} type="search" className="field !h-16 !pl-16 !text-[1.15rem] font-semibold" placeholder={searchLabel} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
         </div>
-        {searchable ? (
-          <div className="relative md:w-80">
-            <label htmlFor={`${id}-q`} className="sr-only">
-              {searchLabel}
-            </label>
-            <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2">
-              <Icon name="search" size={16} />
-            </span>
-            <input
-              id={`${id}-q`}
-              type="search"
-              className="field pl-12"
-              placeholder={searchLabel}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onBlur={() => q && track({ event: "site_search", search_term: q.slice(0, 80) })}
-            />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div role="group" aria-label={label} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+            {[{ value: "all", label: "All" }, ...usable].map((f) => (
+              <button key={f.value} type="button" className="pill shrink-0" aria-pressed={active === f.value} onClick={() => setActive(f.value)}>
+                {f.label}
+              </button>
+            ))}
           </div>
-        ) : null}
+          <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3 text-[0.95rem] font-bold">
+            <input type="checkbox" role="switch" checked={everywhere} onChange={(e) => setEverywhere(e.target.checked)} className="h-5 w-5 accent-[#1a0b4b]" />
+            Search everywhere
+          </label>
+        </div>
       </div>
 
       {clean && featured ? <div className="mt-10">{featured}</div> : null}
-
       <p className="sr-only" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "result" : "results"}
+        {searching ? (loading ? "Searching" : `${found?.results.length ?? 0} results`) : `${shown.length} ${shown.length === 1 ? "result" : "results"}`}
       </p>
-      {shown.length ? (
-        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {shown.map((i) => (
-            <li key={i.id}>{i.node}</li>
+
+      {searching && found?.close ? <p className="mt-8 font-bold">Nothing exact. These are close.</p> : null}
+
+      {nothing ? (
+        <div className="card mt-10 grid justify-items-start gap-4 p-8">
+          <p className="h4">Nothing about &quot;{term}&quot; yet.</p>
+          <p>Ask for it, and it might be the next one.</p>
+          <button type="button" className="btn btn-main" onClick={askForIt}>
+            Ask for it
+          </button>
+        </div>
+      ) : searching && found?.all ? (
+        <ul className="mt-8 grid gap-3">
+          {found.results.map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className="card flex items-center gap-4 !bg-white p-4 sm:p-5">
+                <span className="label w-[7.5rem] shrink-0">{r.label}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-extrabold leading-snug">{r.title}</span>
+                  <span className="block truncate text-[0.95rem]">{r.sub}</span>
+                  <span className="mt-1 block text-[0.85rem] font-bold text-indigo/70">{r.why}</span>
+                </span>
+                <Icon name="arrow-right" size={18} />
+              </Link>
+            </li>
           ))}
         </ul>
+      ) : searching && !found ? (
+        <p className="mt-10">Searching…</p>
+      ) : shown.length ? (
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((i) => (
+            <li key={i.id} className="grid content-start gap-2">
+              {searching && whyOf.get(i.id) ? <span className="text-[0.85rem] font-bold text-indigo/70">{whyOf.get(i.id)}</span> : null}
+              {i.node}
+            </li>
+          ))}
+        </ul>
+      ) : searching ? (
+        <div className="card mt-10 grid justify-items-start gap-3 p-8">
+          <p>Nothing with this filter. Try &quot;All&quot;, or switch on Search everywhere.</p>
+        </div>
       ) : (
         <p className="card mt-10 p-8 text-center">{empty}</p>
       )}

@@ -10,6 +10,7 @@ import { Overview } from "./Overview";
 import { SiteText } from "./SiteText";
 import { Moderation } from "./Moderation";
 import { PeopleTable } from "./PeopleTable";
+import { Requests } from "./Requests";
 
 type Role = "admin" | "editor";
 type Tab = { id: string; label: string; admin?: boolean; group: string };
@@ -23,6 +24,8 @@ const TABS: Tab[] = [
   { id: "text", label: "Site text", group: "Site" },
   { id: "media", label: "Pictures", group: "Site" },
   { id: "comments", label: "Comments", group: "People" },
+  { id: "requests", label: "Requests", group: "People" },
+  { id: "searches", label: "Searches with no results", group: "People" },
   { id: "people", label: "People and emails", admin: true, group: "People" },
   { id: "orders", label: "Orders", admin: true, group: "People" },
   { id: "calls", label: "Booked calls", admin: true, group: "People" },
@@ -111,6 +114,8 @@ export function AdminApp() {
           </div>
         ) : null}
         {tab === "people" && me.role === "admin" ? <PeopleTable /> : null}
+        {tab === "requests" ? <Requests /> : null}
+        {tab === "searches" ? <DataTable what="searches" /> : null}
         {tab === "orders" && me.role === "admin" ? <DataTable what="orders" /> : null}
         {tab === "calls" && me.role === "admin" ? <DataTable what="calls" /> : null}
         {tab === "buff" && me.role === "admin" ? <DataTable what="buff" /> : null}

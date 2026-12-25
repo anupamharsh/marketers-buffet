@@ -28,13 +28,14 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const what = u.searchParams.get("what");
   // Editors may see the content overview; customer data (subscribers, orders, calls) is admin only.
-  const r = await requireStaff(req, what === "overview" ? "editor" : "admin");
+  const r = await requireStaff(req, what === "overview" || what === "searches" ? "editor" : "admin");
   if ("res" in r) return r.res;
   const asCsv = u.searchParams.get("format") === "csv";
 
   const queries: Record<string, string> = {
     orders: "select o.razorpay_order_id as order_id, coalesce((select string_agg(i.name, ', ' order by i.id) from mb.order_items i where i.order_id = o.id), o.template_slug) as items, o.amount / 100.0 as rupees, o.discount / 100.0 as discount, o.email, o.status, o.created_at, o.paid_at from mb.orders o order by o.created_at desc limit 2000",
     calls: "select title, name, email, start_at, status from mb.calls order by start_at desc nulls last limit 1000",
+    searches: "select q, count(*)::int as times, kind, max(created_at) as last from mb.searches where results = 0 and created_at > now() - interval '90 days' group by q, kind order by times desc, last desc limit 1000",
     buff: "select created_at, intent, question, path, status from mb.buff_log order by created_at desc limit 2000",
   };
   if (what === "people" || what === "people_events") {

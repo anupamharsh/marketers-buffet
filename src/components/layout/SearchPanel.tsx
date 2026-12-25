@@ -2,16 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { SearchItem } from "@/content";
+type Hit = { kind: string; label: string; title: string; sub: string; href: string; why: string };
 import { track } from "@/lib/analytics";
 import { Icon } from "@/components/ui/Icon";
 
 export const OPEN_SEARCH = "mb:search";
 export const openSearch = () => window.dispatchEvent(new Event(OPEN_SEARCH));
 
-/** Search panel across blogs, automations, AI edge pages and templates. Ctrl/⌘ + K. */
+/** The menu's search: everything, by words and meaning (server, /api/search). Ctrl/⌘ + K. */
 export function SearchPanel() {
-  const [index, setIndex] = useState<SearchItem[]>([]);
+  const [found, setFound] = useState<{ results: Hit[]; close: boolean } | null>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -38,17 +38,6 @@ export function SearchPanel() {
     };
   }, []);
 
-  // The index comes from the same content the pages show, loaded the first time the panel opens.
-  const loaded = useRef(false);
-  useEffect(() => {
-    if (!open || loaded.current) return;
-    loaded.current = true;
-    fetch("/api/search-index")
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then((d: { items: SearchItem[] }) => setIndex(d.items))
-      .catch(() => (loaded.current = false));
-  }, [open]);
-
   useEffect(() => {
     if (open) {
       last.current = document.activeElement as HTMLElement;
@@ -60,28 +49,28 @@ export function SearchPanel() {
     }
   }, [open]);
 
+  // Results after a 250ms pause; the search is saved once the box has been still for a second.
   useEffect(() => {
-    if (!open || q.trim().length < 3) return;
-    const t = window.setTimeout(() => track({ event: "site_search", search_term: q.trim().toLowerCase() }), 900);
-    return () => window.clearTimeout(t);
+    const term = q.trim();
+    if (!open || term.length < 2) return setFound(null);
+    const ctl = new AbortController();
+    const run = (log: boolean) =>
+      fetch(`/api/search?q=${encodeURIComponent(term)}${log ? "&log=1" : ""}`, { signal: ctl.signal })
+        .then((r) => (r.ok ? r.json() : { results: [], close: false }))
+        .then((d) => setFound({ results: d.results ?? [], close: Boolean(d.close) }))
+        .catch(() => {});
+    const t1 = window.setTimeout(() => run(false), 250);
+    const t2 = window.setTimeout(() => {
+      run(true);
+      track({ event: "site_search", search_term: term.toLowerCase().slice(0, 80) });
+    }, 1200);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      ctl.abort();
+    };
   }, [q, open]);
-
-  const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return index.slice(0, 8);
-    const words = term.split(/\s+/);
-    return index
-      .map((i) => {
-        const hay = `${i.title} ${i.sub} ${i.keywords}`.toLowerCase();
-        const score = words.reduce((s, w) => s + (hay.includes(w) ? (i.title.toLowerCase().includes(w) ? 3 : 1) : -10), 0);
-        return { i, score };
-      })
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 10)
-      .map((x) => x.i);
-  }, [q, index]);
-
+  const results = useMemo(() => found?.results ?? [], [found]);
   useEffect(() => setActive(0), [q]);
 
   const go = (href: string) => {
@@ -136,10 +125,19 @@ export function SearchPanel() {
           </button>
         </div>
         <ul id="mb-search-results" role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
-          {results.length === 0 ? (
-            <li className="px-4 py-10 text-center">Nothing here yet. Try another word.</li>
+          {q.trim().length < 2 ? (
+            <li className="px-4 py-8 text-center text-[0.95rem]">Type what you're after, in your own words. For example: reel ideas, ads report automatic.</li>
+          ) : found && results.length === 0 ? (
+            <li className="grid justify-items-center gap-3 px-4 py-8 text-center">
+              <span>Nothing about &quot;{q.trim()}&quot; yet.</span>
+              <button type="button" className="btn btn-main btn-sm" onClick={() => go(`/blog?ask=${encodeURIComponent(q.trim())}#request`)}>
+                Ask for it
+              </button>
+            </li>
           ) : (
-            results.map((r, i) => (
+            <>
+            {found?.close ? <li className="px-4 pb-1 pt-3 text-[0.9rem] font-bold">Nothing exact. These are close.</li> : null}
+            {results.map((r, i) => (
               <li key={r.href} id={`mb-r-${i}`} role="option" aria-selected={i === active}>
                 <button
                   onMouseEnter={() => setActive(i)}
@@ -150,11 +148,13 @@ export function SearchPanel() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-extrabold">{r.title}</span>
                     <span className="block truncate text-sm font-medium">{r.sub}</span>
+                    <span className="block truncate text-xs font-bold text-indigo/65">{r.why}</span>
                   </span>
                   <Icon name="arrow-right" size={16} className={i === active ? "" : "text-transparent"} />
                 </button>
               </li>
-            ))
+            ))}
+            </>
           )}
         </ul>
         <div className="flex justify-between border-t border-indigo/10 px-5 py-3 text-xs font-bold">

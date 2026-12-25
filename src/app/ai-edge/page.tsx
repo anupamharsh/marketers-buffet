@@ -5,6 +5,7 @@ import { bodyText } from "@/content";
 import { getAiEdgeList } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
+import { PageEnd } from "@/components/article/PageEnd";
 import { AiEdgeCard } from "@/components/cards";
 
 export const metadata: Metadata = {
@@ -22,6 +23,8 @@ export default async function AiEdgePage() {
       <section className="on-offwhite pad" aria-label="AI in Marketing experiments">
         <div className="shell">
           <FilterGrid
+            kind="ai-edge"
+            searchLabel="Search AI in Marketing"
             label="Filter by type"
             param="tag"
             filters={AI_TAGS.map((t) => ({ value: t, label: t }))}
@@ -35,6 +38,7 @@ export default async function AiEdgePage() {
           />
         </div>
       </section>
+      <PageEnd kind="ai-edge" slug="index" />
     </>
   );
 }

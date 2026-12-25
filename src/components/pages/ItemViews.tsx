@@ -10,10 +10,9 @@ import { Icon } from "@/components/ui/Icon";
 import { Body, Doc, bodyHeadings } from "@/components/article/Doc";
 import { Toc } from "@/components/article/Toc";
 import { ShareBar } from "@/components/article/ShareBar";
-import { Comments } from "@/components/article/Comments";
 import { TrackView } from "@/components/article/TrackView";
 import { Related } from "@/components/article/Related";
-import { EndBand } from "@/components/article/EndBand";
+import { PageEnd } from "@/components/article/PageEnd";
 import { DetailPage } from "@/components/article/DetailPage";
 import { AiEdgeCard, AutomationCard, PostCard, TemplateCard, dateLine } from "@/components/cards";
 import { TemplateAction } from "@/components/templates/TemplateAction";
@@ -80,7 +79,6 @@ export function BlogView({ p, site, related, preview = false }: { p: Post; site:
               {preview ? null : (
                 <div className="max-w-[680px]">
                   <ShareBar title={title} path={`/blog/${p.slug}`} save={<BookmarkButton kind="blog" slug={p.slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
-                  <Comments kind="blog" slug={p.slug} />
                 </div>
               )}
             </div>
@@ -92,7 +90,7 @@ export function BlogView({ p, site, related, preview = false }: { p: Post; site:
           <PostCard key={r.slug} p={r} i={i} meta />
         ))}
       </Related>
-      <EndBand />
+      {preview ? null : <PageEnd kind="blog" slug={p.slug} />}
     </>
   );
 }
@@ -254,6 +252,7 @@ export function TemplateView({ t, related, preview = false }: { t: Template; rel
           <TemplateCard key={r.slug} t={r} i={i} />
         ))}
       </Related>
+      {preview ? null : <PageEnd kind="templates" slug={t.slug} />}
     </>
   );
 }

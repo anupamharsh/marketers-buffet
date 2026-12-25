@@ -18,6 +18,16 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
       { key: "status", label: "Status" },
     ],
   },
+  searches: {
+    title: "Searches with no results",
+    hint: "What visitors searched for and didn't find, most asked first (last 90 days, no names). This list is a content plan.",
+    cols: [
+      { key: "q", label: "Search" },
+      { key: "times", label: "Times" },
+      { key: "kind", label: "Where", render: (v) => (v ? String(v) : "Everywhere") },
+      { key: "last", label: "Last searched", render: (v) => (v ? formatDate(String(v)) : "") },
+    ],
+  },
   buff: {
     title: "Buff AI questions",
     hint: "What visitors asked Buff in the last 90 days. Emails and phone numbers are removed. Status: ai = answered by the AI, plain = answered from the site's lists, limited = visitor hit the daily limit, capped = the site hit its daily or monthly cap, error = the AI service failed.",
@@ -43,7 +53,7 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
 };
 
 /** Read-only tables of customer data (admins only) with a CSV download. */
-export function DataTable({ what }: { what: "orders" | "calls" | "buff" }) {
+export function DataTable({ what }: { what: "orders" | "calls" | "buff" | "searches" }) {
   const { call, raw } = useAdminApi();
   const [rows, setRows] = useState<Item[] | null>(null);
   const [q, setQ] = useState("");

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
+import { avatarFor as pick } from "@/lib/avatars";
 
 /*
  * Account button in the menu bar (round 2 "Signed in or not"):
@@ -16,14 +17,8 @@ import { toast } from "@/components/ui/Toaster";
  *  - Right after signing in: "You're in, [first name]." for 4 seconds.
  */
 
-export const AVATARS = ["fox", "owl", "frog", "panda", "bear", "rabbit", "penguin", "koala", "tiger", "octopus", "whale", "dino", "robot", "monster", "cactus", "mushroom", "star", "moon", "cloud", "planet", "bulb", "camera", "cassette", "floppy"];
+export { AVATARS } from "@/lib/avatars";
 export const JUST_SIGNED_IN = "mb-just-signed-in";
-
-function pick(id: string) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return AVATARS[h % AVATARS.length];
-}
 
 const MENU = [
   { href: "/account?tab=saved", label: "My library" },

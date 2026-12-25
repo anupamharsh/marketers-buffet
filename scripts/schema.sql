@@ -351,6 +351,52 @@ alter table mb.media add column if not exists name text;
 alter table mb.media add column if not exists parent uuid;
 update mb.media set name = regexp_replace(path, '^.*/[0-9a-f]{8}-', '') where name is null;
 
+-- Round 2, step 5: search, request box, comments on all four sections.
+-- Comments now also on templates; slug 'index' is the section page itself.
+alter table mb.comments drop constraint if exists comments_kind_check;
+alter table mb.comments add constraint comments_kind_check check (kind in ('blog','automations','ai-edge','templates'));
+-- What visitors ask for. Checked by Harsh before it shows (pending → open), then Planned or Done with a link.
+create table if not exists mb.requests (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('blog','automations','ai-edge','templates')),
+  body text not null,
+  name text,
+  user_id uuid,
+  ip_hash text,
+  status text not null default 'pending' check (status in ('pending','open','planned','done','rejected')),
+  link text,
+  votes integer not null default 1,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists requests_kind_idx on mb.requests (kind, status, votes desc);
+-- One vote per browser per request (voter = hash of the device id, or of the IP without one).
+create table if not exists mb.request_votes (
+  request_id uuid not null references mb.requests (id) on delete cascade,
+  voter text not null,
+  created_at timestamptz not null default now(),
+  primary key (request_id, voter)
+);
+-- Every search and how many results it found. No names, no IPs: the empty ones are a content plan.
+create table if not exists mb.searches (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  q text not null,
+  kind text,
+  results integer not null,
+  meaning boolean not null default false
+);
+create index if not exists searches_time_idx on mb.searches (created_at desc);
+-- Meaning search: one embedding per item, remade when its text changes (hash).
+create table if not exists mb.embeddings (
+  kind text not null,
+  slug text not null,
+  hash text not null,
+  vec real[] not null,
+  updated_at timestamptz not null default now(),
+  primary key (kind, slug)
+);
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

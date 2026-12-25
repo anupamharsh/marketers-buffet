@@ -19,6 +19,7 @@ export async function GET(req: Request) {
   // Buff AI question log: 90 days (Privacy page).
   await q("delete from mb.buff_log where created_at < now() - interval '90 days'");
   // Writing editor version history: 90 days (round 2).
+  await q("delete from mb.searches where created_at < now() - interval '90 days'");
   await q("delete from mb.content_versions where created_at < now() - interval '90 days'");
   return NextResponse.json({ ok: true, pingedAt: rows[0]?.pinged_at });
 }

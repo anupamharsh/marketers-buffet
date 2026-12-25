@@ -12,7 +12,7 @@ export default function SignInPage() {
         <div>
           <p className="label">Account</p>
           <h1 className="h1 mt-2">Sign in.</h1>
-          <p className="mt-5 max-w-[440px]">Save posts for later, download anything you bought again, and see your calls in one place. No passwords: use Google or a one-time code sent to your email.</p>
+          <p className="mt-5 max-w-[440px]">Save posts for later, download anything you bought again, and see your calls in one place. Use Google, or your email and a password.</p>
           <div className="mt-8 w-[130px] md:w-[150px]">
             <Character id="buff" />
           </div>

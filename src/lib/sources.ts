@@ -54,7 +54,6 @@ export const WHY = {
   waitlist: "We'll email you once, when the first masterclass opens.",
   templateFree: "For your download link.",
   checkout: "For your receipt and download link.",
-  signin: "To send your sign-in code. No password needed.",
 } as const;
 
 /** sessionStorage key: the sign-in page's tick box, read once the account exists. */

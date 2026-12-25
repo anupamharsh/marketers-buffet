@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTemplates } from "@/lib/server/content";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FilterGrid } from "@/components/lists/FilterGrid";
+import { PageEnd } from "@/components/article/PageEnd";
 import { TemplateCard } from "@/components/cards";
 
 export const metadata: Metadata = {
@@ -19,6 +20,8 @@ export default async function TemplatesPage() {
       <section className="on-offwhite pad" aria-label="Templates">
         <div className="shell">
           <FilterGrid
+            kind="templates"
+            searchLabel="Search templates"
             label="Filter by price"
             param="price"
             filters={[
@@ -34,6 +37,7 @@ export default async function TemplatesPage() {
           />
         </div>
       </section>
+      <PageEnd kind="templates" slug="index" />
     </>
   );
 }

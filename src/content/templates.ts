@@ -30,6 +30,7 @@ export const templates: Template[] = [
     inside: ["50 hook formulas in 5 feelings", "A real example under every formula", "The three-second hook test"],
     whoFor: ["Junior marketers writing first campaigns", "Founders posting on LinkedIn", "Anyone staring at a blank caption"],
     files: [{ label: "Hook sheet (PDF)", key: "hooks-you-can-use/hooks.pdf" }],
+    tags: ["reel ideas", "opening lines", "captions"],
   },
   {
     slug: "why-now-campaign-brief",
