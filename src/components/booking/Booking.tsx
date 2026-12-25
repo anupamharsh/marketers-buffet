@@ -83,8 +83,7 @@ export function Booking({ only }: { only?: Kind } = {}) {
 
   const options: { k: Kind; title: string; meta: string; price: string; ready: boolean }[] = [
     { k: "intro", title: "Intro call", meta: "30 min", price: "Free", ready: Boolean(INTRO) },
-    // OWNER REVIEW: confirm the paid session length shown here.
-    { k: "paid", title: "Deep-dive session", meta: "Paid", price: "₹99", ready: Boolean(PAID) },
+    { k: "paid", title: "Deep-dive session", meta: "30 min", price: "₹99", ready: Boolean(PAID) },
   ];
 
   return (

@@ -38,7 +38,7 @@ export function LazyBooking() {
         <>
           <Booking only="intro" />
           <p className="mt-4 text-[0.95rem]">
-            Want the ₹99 deep dive instead?{" "}
+            Want the 30-minute ₹99 deep dive instead?{" "}
             <Link href="/book-a-call" className="link">
               See both calls
             </Link>
