@@ -1,7 +1,7 @@
 import "server-only";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { cleanFit } from "@/content/for-you";
-import { AI_TAGS, BLOG_TAGS, type AiEdge, type Automation, type Block, type Cover, type Format, type Kind, type Pic, type Post, type Shape, type Template, type Writing } from "@/content/types";
+import { AI_TAGS, BLOG_TAGS, TEMPLATE_TYPES, type TemplateType, type AiEdge, type Automation, type Block, type Cover, type Format, type Kind, type Pic, type Post, type Shape, type Template, type Writing } from "@/content/types";
 import { cleanDoc } from "./doc-clean";
 
 /*
@@ -203,6 +203,31 @@ export function cleanSlug(v: unknown) {
   return s;
 }
 
+/** Round 2 template shop details. Empty values are left out. */
+function shopDetails(o: Obj): Partial<Template> {
+  const out: Partial<Template> = {};
+  if (TEMPLATE_TYPES.includes(o.type as TemplateType)) out.type = o.type as TemplateType;
+  const pages = str(o.pages, 40);
+  if (pages) out.pages = pages;
+  const version = str(o.version, 20);
+  if (version) out.version = version;
+  const updated = str(o.updated, 10);
+  if (DATE_RE.test(updated)) out.updated = updated;
+  for (const k of ["skip", "steps", "needs"] as const) {
+    const l = lines(o[k], k === "steps" ? 6 : 5, 300);
+    if (l.length) out[k] = l;
+  }
+  const video = typeof o.video === "string" && o.video.trim() ? url(o.video) : "";
+  if (video) out.video = video;
+  const changes = arr(o.changes)
+    .slice(0, 20)
+    .flatMap((c) => (isObj(c) && DATE_RE.test(str(c.date, 10)) && str(c.note, 300) ? [{ date: str(c.date, 10), version: str(c.version, 20) || undefined, note: str(c.note, 300) }] : []));
+  if (changes.length) out.changes = changes.sort((a, b) => b.date.localeCompare(a.date));
+  if (isObj(o.sample) && typeof o.sample.url === "string" && o.sample.url.trim()) out.sample = { label: str(o.sample.label, 80) || "Download a sample", url: url(o.sample.url, { allowEmpty: false }) };
+  if (o.featured === true) out.featured = true;
+  return out;
+}
+
 /** Returns the clean item for the kind, or throws a ValidationError with a message the editor can show. */
 export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Automation | AiEdge | Template {
   const o = isObj(input) ? input : {};
@@ -277,6 +302,7 @@ export function cleanItem(kind: Kind, slug: string, input: unknown): Post | Auto
         files,
         fit: cleanFit(o.fit),
         ...writing(o, { doc: false, top: false }),
+        ...shopDetails(o),
         ...(cleanDoc(o.docAbove) ? { docAbove: cleanDoc(o.docAbove) } : {}),
         ...(cleanDoc(o.docBelow) ? { docBelow: cleanDoc(o.docBelow) } : {}),
       };

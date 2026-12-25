@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { track, getUtms } from "@/lib/analytics";
 import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { WHY, WORDING } from "@/lib/sources";
@@ -20,12 +20,15 @@ export function NewsletterForm({
   success = "You're in. See you in your inbox soon.",
   button = "Count me in",
   label = "Your email",
+  renderDone,
 }: {
   location: string;
   source?: "newsletter" | "masterclass_waitlist";
   success?: string;
   button?: string;
   label?: string;
+  /** Replaces the plain "You're in" line after signing up. */
+  renderDone?: (info: { email: string; token?: string }) => ReactNode;
   /** @deprecated kept so older call sites still type-check */
   variant?: "pill" | "compact";
 }) {
@@ -35,6 +38,7 @@ export function NewsletterForm({
   const [consent, setConsent] = useState(false);
   const joins = source === "newsletter";
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const [token, setToken] = useState<string | undefined>();
   const [err, setErr] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
@@ -53,6 +57,7 @@ export function NewsletterForm({
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");
+      setToken(typeof d.token === "string" ? d.token : undefined);
       setState("done");
       track({ event: "newsletter_signup", location });
     } catch (x) {
@@ -63,6 +68,7 @@ export function NewsletterForm({
   }
 
   if (state === "done") {
+    if (renderDone) return <>{renderDone({ email: email.trim(), token })}</>;
     return (
       <p role="status" className="h4">
         {success}

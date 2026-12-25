@@ -6,7 +6,10 @@ import { Icon } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics";
 import { ASK_EVENT } from "@/components/article/PageEnd";
 
-export type GridItem = { id: string; facets: string[]; text: string; node: ReactNode };
+export type GridItem = { id: string; facets: string[]; text: string; node: ReactNode; sort?: Record<string, number> };
+/** More filter groups (each with its own address parameter) and sort options. */
+export type FilterGroup = { param: string; label: string; options: { value: string; label: ReactNode }[] };
+export type SortOption = { value: string; label: string; key: string; dir: "asc" | "desc" };
 type Hit = { kind: Kind; slug: string; label: string; title: string; sub: string; href: string; why: string };
 
 /**
@@ -26,6 +29,8 @@ export function FilterGrid({
   featured,
   featuredId,
   empty = "Nothing here yet. Try another filter.",
+  groups = [],
+  sorts = [],
 }: {
   kind: Kind;
   items: GridItem[];
@@ -38,9 +43,13 @@ export function FilterGrid({
   /** Grid item hidden while the featured card is showing (so it isn't listed twice). */
   featuredId?: string;
   empty?: string;
+  groups?: FilterGroup[];
+  sorts?: SortOption[];
 }) {
   const id = useId();
   const [active, setActive] = useState("all");
+  const [more, setMore] = useState<Record<string, string>>({});
+  const [sortBy, setSortBy] = useState("");
   const [query, setQuery] = useState("");
   const [everywhere, setEverywhere] = useState(false);
   const [found, setFound] = useState<{ q: string; all: boolean; results: Hit[]; close: boolean } | null>(null);
@@ -53,7 +62,11 @@ export function FilterGrid({
     if (v && filters.some((f) => f.value === v)) setActive(v);
     setQuery(p.get("q") ?? "");
     setEverywhere(p.get("all") === "1");
+    setMore(Object.fromEntries(groups.map((g) => [g.param, g.options.some((o) => o.value === p.get(g.param)) ? p.get(g.param)! : "all"])));
+    const sv = p.get("sort");
+    if (sv && sorts.some((x) => x.value === sv)) setSortBy(sv);
     ready.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [param, filters]);
 
   // Keep everything in the address.
@@ -64,8 +77,11 @@ export function FilterGrid({
     set(param, active === "all" ? null : active);
     set("q", query.trim() || null);
     set("all", everywhere && query.trim() ? "1" : null);
+    for (const g of groups) set(g.param, more[g.param] && more[g.param] !== "all" ? more[g.param] : null);
+    set("sort", sortBy || null);
     window.history.replaceState(null, "", u.pathname + u.search + u.hash);
-  }, [active, query, everywhere, param]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, query, everywhere, param, more, sortBy]);
 
   // Search after a 250ms pause; the search is saved once the box has been still for a second.
   useEffect(() => {
@@ -98,16 +114,22 @@ export function FilterGrid({
   const usable = useMemo(() => filters.filter((f) => items.some((i) => i.facets.includes(f.value))), [filters, items]);
   const term = query.trim();
   const searching = term.length >= 2;
-  const clean = active === "all" && !searching;
+  const extraOn = Object.values(more).some((v) => v && v !== "all");
+  const clean = active === "all" && !searching && !extraOn;
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   // In this section: the matching cards, in the search's order, with the filter applied.
   const shown = useMemo(() => {
-    const pass = (i: GridItem) => active === "all" || i.facets.includes(active);
-    if (!searching) return items.filter((i) => pass(i) && !(clean && featured && i.id === featuredId));
+    const pass = (i: GridItem) => (active === "all" || i.facets.includes(active)) && groups.every((g) => !more[g.param] || more[g.param] === "all" || i.facets.includes(more[g.param]));
+    if (!searching) {
+      const list = items.filter((i) => pass(i) && !(clean && featured && i.id === featuredId));
+      const sort = sorts.find((x) => x.value === sortBy);
+      return sort ? [...list].sort((a, b) => ((a.sort?.[sort.key] ?? 0) - (b.sort?.[sort.key] ?? 0)) * (sort.dir === "asc" ? 1 : -1)) : list;
+    }
     if (!found || found.all) return [];
     return found.results.map((r) => byId.get(r.slug)).filter((i): i is GridItem => Boolean(i) && pass(i!));
-  }, [items, active, searching, found, byId, clean, featured, featuredId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, active, searching, found, byId, clean, featured, featuredId, more, sortBy]);
   const whyOf = useMemo(() => new Map((found?.results ?? []).map((r) => [r.slug, r.why])), [found]);
 
   const nothing = searching && found && !loading && found.results.length === 0;
@@ -136,10 +158,40 @@ export function FilterGrid({
               </button>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {groups.map((g) => (
+            <label key={g.param} className="flex items-center gap-2 text-[0.95rem] font-bold">
+              {g.label}
+              <select className="field !h-11 !w-auto !py-0 !pr-9 text-[0.95rem]" value={more[g.param] ?? "all"} onChange={(e) => setMore((m) => ({ ...m, [g.param]: e.target.value }))}>
+                <option value="all">All</option>
+                {g.options
+                  .filter((o) => items.some((i) => i.facets.includes(o.value)))
+                  .map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {typeof o.label === "string" ? o.label : o.value}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          ))}
+          {sorts.length ? (
+            <label className="flex items-center gap-2 text-[0.95rem] font-bold">
+              Sort
+              <select className="field !h-11 !w-auto !py-0 !pr-9 text-[0.95rem]" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                <option value="">Our pick</option>
+                {sorts.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3 text-[0.95rem] font-bold">
             <input type="checkbox" role="switch" checked={everywhere} onChange={(e) => setEverywhere(e.target.checked)} className="h-5 w-5 accent-[#1a0b4b]" />
             Search everywhere
           </label>
+          </div>
         </div>
       </div>
 

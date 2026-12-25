@@ -397,6 +397,9 @@ create table if not exists mb.embeddings (
   primary key (kind, slug)
 );
 
+-- Newsletter page (round 2, step 6): the optional "What do you work on?" answer after signing up.
+alter table mb.people add column if not exists works_on text;
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

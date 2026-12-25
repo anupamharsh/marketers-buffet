@@ -95,6 +95,8 @@ export type AiEdge = {
 } & Writing;
 
 export type Format = "PDF" | "Notion" | "Docs" | "Sheets" | "Canva" | "ZIP";
+export const TEMPLATE_TYPES = ["Brief", "Playbook", "Tracker", "Calendar", "Deck"] as const;
+export type TemplateType = (typeof TEMPLATE_TYPES)[number];
 
 export type Template = {
   slug: string;
@@ -115,6 +117,27 @@ export type Template = {
   /** Writing editor text above and below the template (round 2). */
   docAbove?: Doc;
   docBelow?: Doc;
+  /** Round 2 shop details. Empty ones are simply not shown. */
+  type?: TemplateType;
+  /** "12 pages", "4 tabs" */
+  pages?: string;
+  version?: string;
+  /** Last updated, YYYY-MM-DD */
+  updated?: string;
+  /** Who should skip it (three lines) */
+  skip?: string[];
+  /** How to use it, three to five steps */
+  steps?: string[];
+  /** Optional how-to video (YouTube or a video link) */
+  video?: string;
+  /** What you need. Empty: worked out from the formats. */
+  needs?: string[];
+  /** Version history, newest first */
+  changes?: { date: string; version?: string; note: string }[];
+  /** A sample of a paid template, free to download (public link) */
+  sample?: { label: string; url: string };
+  /** The wide card at the top of the Templates page */
+  featured?: boolean;
 } & Omit<Writing, "doc" | "top">;
 
 export type Kind = "blog" | "automations" | "ai-edge" | "templates";

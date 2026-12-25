@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac } from "node:crypto";
 import { q } from "./db";
 import { addToNewsletter, removeFromNewsletter } from "./brevo";
 import type { SourceCode } from "@/lib/sources";
@@ -86,4 +87,13 @@ export async function leaveNewsletter(email: string) {
 export async function hasSource(email: string, source: SourceCode) {
   const rows = await q("select 1 from mb.email_sources where email = lower($1) and source = $2 limit 1", [email, source]);
   return rows.length > 0;
+}
+
+/** Lets the browser that just signed up answer "What do you work on?" for that email only. */
+export const answerToken = (email: string) => createHmac("sha256", process.env.IP_HASH_SALT || "dev-salt").update(`nl-answer:${email}`).digest("hex").slice(0, 32);
+
+/** Real reader count (people on the list now). */
+export async function readerCount() {
+  const r = await q<{ n: number }>("select count(*)::int as n from mb.people where newsletter").catch(() => [{ n: 0 }]);
+  return r[0]?.n ?? 0;
 }

@@ -18,6 +18,8 @@ export const templates: Template[] = [
     inside: ["30 hook patterns with examples", "6 Reel formats that travel, with beat sheets", "Editing checklist: cuts, captions, sound", "A posting tracker in Notion"],
     whoFor: ["Brand marketers running Instagram", "Creators who want repeatable formats", "Founders posting their own Reels"],
     files: [{ label: "Playbook (PDF)", key: "viral-reel-playbook/playbook.pdf" }],
+    type: "Playbook",
+    featured: true,
   },
   {
     slug: "hooks-you-can-use",
@@ -31,6 +33,7 @@ export const templates: Template[] = [
     whoFor: ["Junior marketers writing first campaigns", "Founders posting on LinkedIn", "Anyone staring at a blank caption"],
     files: [{ label: "Hook sheet (PDF)", key: "hooks-you-can-use/hooks.pdf" }],
     tags: ["reel ideas", "opening lines", "captions"],
+    type: "Playbook",
   },
   {
     slug: "why-now-campaign-brief",
@@ -43,6 +46,7 @@ export const templates: Template[] = [
     inside: ["One-page brief with prompts per section", "A worked example for a bike rental brand", "30 everyday why-now moments"],
     whoFor: ["Marketers briefing designers or agencies", "Small teams who skip briefs"],
     files: [{ label: "Brief (PDF)", key: "why-now-campaign-brief/brief.pdf" }],
+    type: "Brief",
   },
 ];
 

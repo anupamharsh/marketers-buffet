@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TOOLS } from "@/content/tools";
-import { AI_TAGS, BLOG_TAGS, type Kind, type Pic } from "@/content/types";
+import { AI_TAGS, BLOG_TAGS, TEMPLATE_TYPES, type Kind, type Pic } from "@/content/types";
 import { KIND_PATH } from "@/content";
 import { blocksToDoc, docLinks, docPictures, emptyDoc, type Doc } from "@/content/doc";
 import { Icon } from "@/components/ui/Icon";
@@ -726,6 +726,80 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
                   <Field label="Who it's for (one per line)">
                     <TextArea value={(data.whoFor || []).join("\n")} rows={4} onChange={(v) => set({ whoFor: v.split("\n") })} />
                   </Field>
+                  <Field label="Who should skip it (one per line)">
+                    <TextArea value={(data.skip || []).join("\n")} rows={3} onChange={(v) => set({ skip: v.split("\n") })} />
+                  </Field>
+                  <Field label="How to use it: 3 to 5 steps (one per line)">
+                    <TextArea value={(data.steps || []).join("\n")} rows={4} onChange={(v) => set({ steps: v.split("\n") })} />
+                  </Field>
+                  <Field label="How-to video (optional)" hint="A YouTube link or a link to a video file.">
+                    <TextInput value={data.video || ""} max={300} onChange={(video) => set({ video })} placeholder="https://youtu.be/…" />
+                  </Field>
+                  <Field label="What you need (one per line)" hint="Leave empty to work it out from the formats, for example 'A free Notion account'.">
+                    <TextArea value={(data.needs || []).join("\n")} rows={2} onChange={(v) => set({ needs: v.split("\n") })} />
+                  </Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Type">
+                      <Select value={data.type || ""} onChange={(type) => set({ type: type || undefined })} options={[{ value: "", label: "None" }, ...TEMPLATE_TYPES.map((t) => ({ value: t, label: t }))]} />
+                    </Field>
+                    <Field label="Size">
+                      <TextInput value={data.pages || ""} max={40} onChange={(pages) => set({ pages })} placeholder="12 pages" />
+                    </Field>
+                    <Field label="Version" hint="A new number emails everyone who has it.">
+                      <TextInput value={data.version || ""} max={20} onChange={(version) => set({ version })} placeholder="1.0" />
+                    </Field>
+                    <Field label="Last updated">
+                      <TextInput type="date" value={data.updated || ""} onChange={(updated) => set({ updated })} />
+                    </Field>
+                  </div>
+                  <div className="grid gap-2">
+                    <p className="text-sm font-extrabold">Version history</p>
+                    {(data.changes || []).map((c: Item, n: number) => (
+                      <div key={n} className="grid grid-cols-[1fr_80px] gap-2 rounded-[10px] border border-indigo/12 p-2">
+                        <TextInput type="date" value={c.date || ""} onChange={(date) => set({ changes: data.changes.map((x: Item, k: number) => (k === n ? { ...x, date } : x)) })} />
+                        <TextInput value={c.version || ""} max={20} placeholder="1.1" onChange={(version) => set({ changes: data.changes.map((x: Item, k: number) => (k === n ? { ...x, version } : x)) })} />
+                        <div className="col-span-2 flex gap-2">
+                          <TextInput value={c.note || ""} max={300} placeholder="What changed" onChange={(note) => set({ changes: data.changes.map((x: Item, k: number) => (k === n ? { ...x, note } : x)) })} />
+                          <button type="button" className="adm-btn adm-btn-quiet shrink-0" onClick={() => set({ changes: data.changes.filter((_: Item, k: number) => k !== n) })} aria-label="Remove">
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <button type="button" className="adm-btn adm-btn-quiet justify-self-start" onClick={() => set({ changes: [{ date: today(), version: data.version || "", note: "" }, ...(data.changes || [])] })}>
+                      + Add a change
+                    </button>
+                  </div>
+                  {data.price !== null && data.price !== undefined ? (
+                    <div className="grid gap-2">
+                      <p className="text-sm font-extrabold">Free sample (optional)</p>
+                      <p className="text-xs text-indigo/65">A few pages anyone can download before buying. Anyone with the link can open it, so never upload the full file here.</p>
+                      <label className="adm-btn adm-btn-quiet cursor-pointer justify-self-start">
+                        Upload a sample (PDF)
+                        <input
+                          type="file"
+                          accept=".pdf,.zip,.docx,.xlsx,.pptx"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            try {
+                              const out = await send<{ uploadUrl: string; url: string }>("/api/admin/upload", "POST", { target: "download", name: f.name, type: f.type || "application/pdf", size: f.size });
+                              const put = await fetch(out.uploadUrl, { method: "PUT", headers: { "content-type": f.type || "application/pdf" }, body: f });
+                              if (!put.ok) throw new Error("The upload didn't finish. Try again.");
+                              set({ sample: { label: data.sample?.label || "Download a sample", url: out.url } });
+                              toast("Sample uploaded.");
+                            } catch (x) {
+                              fail(x);
+                            }
+                          }}
+                        />
+                      </label>
+                      <TextInput value={data.sample?.label || ""} max={80} placeholder="Download a sample" onChange={(label) => set({ sample: { ...(data.sample || {}), label } })} />
+                      <TextInput value={data.sample?.url || ""} max={500} placeholder="https://…" onChange={(url) => set({ sample: url ? { ...(data.sample || {}), url } : undefined })} />
+                    </div>
+                  ) : null}
+                  <Toggle checked={Boolean(data.featured)} onChange={(featured) => set({ featured })} label="Featured template" hint="Shown wide at the top of the Templates page." />
                   <div className="grid gap-3">
                     <p className="text-sm font-extrabold">Files buyers get</p>
                     {(data.files || []).map((f: Item, n: number) => (

@@ -5,6 +5,7 @@ import { TOOLS } from "@/content/tools";
 import { formatPrice } from "@/lib/text";
 import { FaceArt } from "@/components/ui/FaceArt";
 import { CardArt } from "@/components/ui/CardArt";
+import { updatedLine } from "@/content/template-shop";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 
 /* Card shapes from design 01. Cards: off-white, 4px indigo outline, 28px corners.
@@ -138,19 +139,21 @@ export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 |
 /** Template card (homepage Templates section): the 4:5 cover with the name on it, price and Get it below. */
 export function TemplateCard({ t, h = 3 }: { t: Template; i?: number; h?: 2 | 3 }) {
   const H = h === 2 ? "h2" : "h3";
-  const pictured = Boolean(t.cover.image);
+  const updated = updatedLine(t);
   return (
     <article className="card group relative flex h-full flex-col">
-      <div className={pictured ? "" : "relative"}>
-        <CardArt kind="templates" seed={t.slug} image={t.cover.image} place="bottom" className="aspect-[4/5]" />
-        {/* With a cover picture the name sits under it, so it never covers the picture. */}
-        <H className={pictured ? "h4 px-5 pt-4 sm:px-6" : "h3 absolute left-5 right-5 top-5 sm:left-6 sm:right-6 sm:top-6"}>
-          <Link href={`/templates/${t.slug}`} className={`after:absolute after:content-[''] ${pictured ? "after:inset-0" : "after:inset-[-200px]"}`}>
+      <CardArt kind="templates" seed={t.slug} image={t.cover.image} className="aspect-[4/5]" />
+      <div className="flex flex-1 flex-col px-5 pb-1 pt-4 sm:px-6">
+        <p className="label">{[t.type, t.formats.join(" · ")].filter(Boolean).join(" · ")}</p>
+        <H className="h4 mt-1.5 text-[1.25rem] leading-[1.2] tracking-[-0.02em]">
+          <Link href={`/templates/${t.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {t.name}
           </Link>
         </H>
+        <p className="mt-1.5 text-[0.95rem]">{t.what}</p>
+        {updated ? <p className="mt-2 text-[0.85rem] font-semibold">{updated}</p> : null}
       </div>
-      <div className="on-white mt-auto flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="mt-auto flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <span className="h4">{t.price === null ? "Free" : formatPrice(t.price)}</span>
         <span className="btn btn-main btn-sm pointer-events-none" aria-hidden>
           Get it

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guard, isEmail, readJson, error } from "@/lib/server/security";
-import { remember } from "@/lib/server/people";
+import { answerToken, remember } from "@/lib/server/people";
 import { WORDING } from "@/lib/sources";
 
 /** Forms that post here, and whether the form itself is the newsletter agreement. */
@@ -33,5 +33,7 @@ export async function POST(req: Request) {
     page: body.page,
     utm: body.utm,
   });
-  return NextResponse.json({ ok: true });
+  // Lets this browser answer the optional "What do you work on?" for this email only.
+  return NextResponse.json({ ok: true, token: answerToken(body.email.trim().toLowerCase()) });
 }
+

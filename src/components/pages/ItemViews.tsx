@@ -2,6 +2,9 @@ import type { AiEdge, Automation, Post, Template } from "@/content/types";
 import type { SiteInfo } from "@/lib/server/content";
 import { postMinutes } from "@/content";
 import { formatDate, formatPrice, plain } from "@/lib/text";
+import { needsOf, PAGE_FAQ, USE_RULES } from "@/content/template-shop";
+import { Faq } from "@/components/ui/Faq";
+import { TemplatePictures } from "@/components/templates/TemplatePictures";
 import { Character } from "@/components/brand/Character";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { CardArt } from "@/components/ui/CardArt";
@@ -155,16 +158,56 @@ export function AiEdgeView({ a, related, preview = false }: { a: AiEdge; related
   );
 }
 
-export function TemplateView({ t, related, preview = false }: { t: Template; related: Template[]; preview?: boolean }) {
+/** A list block on the template page: a heading and lines with a round icon. */
+function ListBlock({ id, title, items, icon, tone }: { id: string; title: string; items: string[]; icon: "check" | "user" | "x" | "bolt"; tone: string }) {
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="h3">
+        {title}
+      </h2>
+      <ul className="mt-4 grid gap-3">
+        {items.map((x) => (
+          <li key={x} className="flex gap-3 leading-relaxed">
+            <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${tone}`}>
+              <Icon name={icon} size={14} />
+            </span>
+            {x}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const ytId = (u: string) => u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1] ?? null;
+
+/**
+ * The page for one template (round 2 "The page for one template"): pictures that open
+ * full size, a buy box that stays in view, the written parts, what's inside, who it's
+ * for and who should skip it, how to use it, what you need, what you may do with it,
+ * version history, questions, related templates and a post on the same topic.
+ * Reviews come once there are real ones.
+ */
+export function TemplateView({ t, related, post, preview = false }: { t: Template; related: Template[]; post?: Post | null; preview?: boolean }) {
   const free = t.price === null;
-  const previews = t.previews.filter((p) => p.image).slice(0, 6);
+  const pics = t.previews.flatMap((p) => (p.image ? [p.image] : [])).slice(0, 6);
+  const page = `templates/${t.slug}`;
+  const facts = [
+    ["Format", t.formats.join(", ")],
+    ["Type", t.type],
+    ["Size", t.pages],
+    ["Version", t.version],
+    ["Last updated", t.updated ? formatDate(t.updated) : undefined],
+  ].filter((f): f is [string, string] => Boolean(f[1]));
+  const yt = t.video ? ytId(t.video) : null;
   return (
     <>
       {preview ? null : <TrackView kind="templates" slug={t.slug} title={t.name} />}
       <header className="band on-pink">
         <div className="shell grid items-end gap-8 pb-10 pt-28 md:grid-cols-[1fr_auto] md:pb-12 md:pt-32">
           <div className="max-w-[820px]">
-            <p className="label">Templates</p>
+            <p className="label">Templates{t.type ? ` · ${t.type}` : ""}</p>
             <h1 className="h1 mt-3">{t.name}</h1>
             <p className="lead mt-5 max-w-[620px]">{t.what}</p>
             <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -180,68 +223,114 @@ export function TemplateView({ t, related, preview = false }: { t: Template; rel
       </header>
       <div className="on-offwhite">
         <div className="shell grid gap-12 pb-20 pt-12 md:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div className="min-w-0">
-            {t.docAbove ? (
-              <div className="mb-10">
-                <Doc doc={t.docAbove} page={`templates/${t.slug}`} />
-              </div>
-            ) : null}
-            <CardArt kind="templates" seed={t.slug} image={t.cover.image} place="bottom" sizes="(min-width: 1024px) 480px, 100vw" className="card mx-auto aspect-[4/5] max-w-[480px]" />
-            {previews.length ? (
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Pictures from inside">
-                {previews.map((p, i) => (
-                  <li key={i} className="overflow-hidden rounded-[16px] border border-indigo/14">
-                    <div className="relative aspect-[4/5]">
-                      <CardArt kind="templates" seed={`${t.slug}-${i}`} image={p.image} sizes="(min-width: 640px) 200px, 50vw" className="absolute inset-0" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className="mt-12 grid gap-10 sm:grid-cols-2">
-              <section aria-labelledby="inside">
-                <h2 id="inside" className="h3">
-                  What&apos;s inside
-                </h2>
-                <ul className="mt-4 grid gap-3">
-                  {t.inside.map((x) => (
-                    <li key={x} className="flex gap-3 leading-relaxed">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-mint">
-                        <Icon name="check" size={14} />
-                      </span>
-                      {x}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <section aria-labelledby="who">
-                <h2 id="who" className="h3">
-                  Who it&apos;s for
-                </h2>
-                <ul className="mt-4 grid gap-3">
-                  {t.whoFor.map((x) => (
-                    <li key={x} className="flex gap-3 leading-relaxed">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lilac">
-                        <Icon name="user" size={14} />
-                      </span>
-                      {x}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+          <div className="grid min-w-0 content-start gap-12">
+            <div>
+              <CardArt kind="templates" seed={t.slug} image={t.cover.image} sizes="(min-width: 1024px) 480px, 100vw" className="card mx-auto aspect-[4/5] max-w-[480px]" />
+              <TemplatePictures slug={t.slug} pics={pics} />
+              {!free && t.sample ? (
+                <a href={t.sample.url} target="_blank" rel="noopener" className="btn btn-second mt-4">
+                  <Icon name="download" size={16} /> {t.sample.label}
+                </a>
+              ) : null}
             </div>
-            {t.docBelow ? (
-              <div className="mt-12">
-                <Doc doc={t.docBelow} page={`templates/${t.slug}`} />
-              </div>
+            {t.docAbove ? <Doc doc={t.docAbove} page={page} /> : null}
+            <ListBlock id="inside" title="What's inside" items={t.inside} icon="check" tone="bg-mint" />
+            <div className="grid gap-10 sm:grid-cols-2">
+              <ListBlock id="who" title="Who it's for" items={t.whoFor} icon="user" tone="bg-lilac" />
+              <ListBlock id="skip" title="Who should skip it" items={t.skip ?? []} icon="x" tone="bg-pink" />
+            </div>
+            {t.steps?.length || t.video ? (
+              <section aria-labelledby="how">
+                <h2 id="how" className="h3">
+                  How to use it
+                </h2>
+                {t.steps?.length ? (
+                  <ol className="mt-4 grid gap-3">
+                    {t.steps.map((x, i) => (
+                      <li key={x} className="card flex gap-4 !bg-white p-4">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-yellow text-[0.9rem] font-extrabold">{i + 1}</span>
+                        <span className="leading-relaxed">{x}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {yt ? (
+                  <div className="relative mt-4 aspect-video overflow-hidden rounded-[20px]">
+                    <iframe src={`https://www.youtube-nocookie.com/embed/${yt}`} title={`How to use ${t.name}`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" className="absolute inset-0 h-full w-full" />
+                  </div>
+                ) : t.video ? (
+                  <video src={t.video} controls preload="metadata" className="mt-4 w-full rounded-[20px]" aria-label={`How to use ${t.name}`} />
+                ) : null}
+              </section>
             ) : null}
+            <ListBlock id="needs" title="What you need" items={needsOf(t)} icon="bolt" tone="bg-paleyellow" />
+            {t.docBelow ? <Doc doc={t.docBelow} page={page} /> : null}
+            <section aria-labelledby="rules">
+              <h2 id="rules" className="h3">
+                What you may do with it
+              </h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="card !bg-mint p-5">
+                  <p className="label">Yes</p>
+                  <ul className="mt-2 grid gap-1.5">
+                    {USE_RULES.yes.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="card !bg-pink p-5">
+                  <p className="label">No</p>
+                  <ul className="mt-2 grid gap-1.5">
+                    {USE_RULES.no.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+            {t.changes?.length ? (
+              <section aria-labelledby="versions">
+                <h2 id="versions" className="h3">
+                  Version history
+                </h2>
+                <p className="mt-2 text-[0.95rem] font-semibold">{free ? "Download again any time for the newest version." : "Bought it once? Every update is free, in My library."}</p>
+                <ol className="mt-4 grid gap-2">
+                  {t.changes.map((c) => (
+                    <li key={`${c.date}${c.note}`} className="card flex flex-wrap gap-x-4 gap-y-1 !bg-white p-4">
+                      <span className="font-extrabold">
+                        {formatDate(c.date)}
+                        {c.version ? ` · v${c.version}` : ""}
+                      </span>
+                      <span>{c.note}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+            <section aria-labelledby="tq">
+              <h2 id="tq" className="h3">
+                Questions
+              </h2>
+              <Faq items={PAGE_FAQ(t)} className="mt-4" />
+            </section>
           </div>
           <aside className="lg:sticky lg:top-24 lg:self-start" aria-label={free ? "Download" : "Buy"}>
             <div className="card !bg-white p-6 sm:p-7">
-              <div className="flex items-center justify-between gap-3">
+              <p className="h4">{t.name}</p>
+              <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="h2">{free ? "Free" : formatPrice(t.price!)}</p>
                 {preview ? null : <BookmarkButton kind="templates" slug={t.slug} title={t.name} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />}
               </div>
+              {facts.length ? (
+                <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-y border-indigo/10 py-4 text-[0.95rem]">
+                  {facts.map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt className="font-semibold">{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
               <div className="mt-5">{preview ? <p className="text-[0.95rem] font-semibold">Buying and downloading work on the live page.</p> : <TemplateAction slug={t.slug} name={t.name} price={t.price} />}</div>
             </div>
           </aside>
@@ -252,8 +341,20 @@ export function TemplateView({ t, related, preview = false }: { t: Template; rel
           <TemplateCard key={r.slug} t={r} i={i} />
         ))}
       </Related>
+      {post ? (
+        <section className="band on-lilac pad" aria-labelledby="post-title">
+          <div className="shell grid items-center gap-8 md:grid-cols-[1fr_1fr]">
+            <div>
+              <p className="label">On the same topic</p>
+              <h2 id="post-title" className="h2 mt-2">
+                From the blog
+              </h2>
+            </div>
+            <PostCard p={post} meta />
+          </div>
+        </section>
+      ) : null}
       {preview ? null : <PageEnd kind="templates" slug={t.slug} />}
     </>
   );
 }
-

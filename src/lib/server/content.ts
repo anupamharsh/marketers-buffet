@@ -2,6 +2,7 @@ import "server-only";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { q } from "./db";
 import { cleanItem, cleanSlug, ValidationError } from "./validate";
+import { emailTemplateUpdate } from "./template-updates";
 import { COPY, COPY_DEFAULTS, type CopyMap } from "@/content/copy";
 import { site as siteDefaults } from "@/content/site";
 import { TOOLS } from "@/content/tools";
@@ -264,6 +265,7 @@ export async function saveItem(
   }
   const clean = cleanItem(kind, slug, input.data);
   await ensureSeeded(kind, by);
+  const before = kind === "templates" ? await q<{ status: string; data: { version?: string } }>("select status, data from mb.content where kind = $1 and slug = $2", [kind, original ?? slug]) : [];
   if (original && original !== slug) await moveSlug(kind, original, slug);
   else if (!original) {
     const clash = await q("select 1 from mb.content where kind = $1 and slug = $2", [kind, slug]);
@@ -276,6 +278,13 @@ export async function saveItem(
   );
   await keepVersion(kind, slug, clean, by, status === "published" ? "publish" : "autosave");
   refreshSite();
+  // A live template with a new version number: one email to everyone who has it.
+  const t = clean as Template;
+  const old = before[0];
+  if (kind === "templates" && status === "published" && old?.status === "published" && t.version && old.data.version && t.version !== old.data.version) {
+    // Awaited: a serverless function may stop as soon as it answers.
+    await emailTemplateUpdate(slug, t.name, t.version, t.changes?.find((c) => !c.version || c.version === t.version)?.note).catch((e) => console.error("update email failed", e));
+  }
   return { slug, status };
 }
 

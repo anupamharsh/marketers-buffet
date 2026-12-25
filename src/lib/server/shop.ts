@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { q } from "./db";
 import { getTemplate } from "./content";
 import { signedDownload } from "./storage";
@@ -93,3 +94,20 @@ export async function owns(item: CartItem, user: { id: string; email: string | n
   );
   return rows.length > 0;
 }
+
+/** How many times each template was downloaded or bought (for "most downloaded"). Cached 5 minutes. */
+export const templateCounts = unstable_cache(
+  async (): Promise<Record<string, number>> => {
+    const rows = await q<{ slug: string; n: number }>(
+      `select slug, sum(n)::int as n from (
+         select template_slug as slug, count(*) as n from mb.downloads group by 1
+         union all
+         select coalesce(i.slug, o.template_slug) as slug, count(*) from mb.orders o left join mb.order_items i on i.order_id = o.id
+         where o.status = 'paid' and coalesce(i.kind, 'template') = 'template' group by 1
+       ) x where slug is not null group by slug`,
+    ).catch(() => []);
+    return Object.fromEntries(rows.map((r) => [r.slug, r.n]));
+  },
+  ["mb-template-counts"],
+  { revalidate: 300 },
+);

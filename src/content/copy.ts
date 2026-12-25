@@ -19,6 +19,7 @@ const G_HOME = "Homepage and page intros";
 const G_ABOUT = "About page";
 const G_BOOK = "Book a call";
 const G_BUFF = "Buff AI";
+const G_NL = "Newsletter page";
 const G_LEGAL = "Legal pages";
 
 export const COPY: CopyField[] = [
@@ -32,6 +33,17 @@ export const COPY: CopyField[] = [
   f(G_SITE, "site.linkedin", "LinkedIn link", "line", "https://www.linkedin.com/in/anupamh/"),
   f(G_SITE, "site.tagline", "Tagline (footer)", "line", "The work behind the work."),
   f(G_SITE, "site.description", "Site description (Google and share previews)", "text", "A behind-the-scenes look at how marketing really works, run by Anupam Harsh. Blogs, automations, AI in marketing and templates."),
+
+  // ── Newsletter page (round 2) ───────────────────────────────────
+  f(G_NL, "nl.promise", "Promise line under the heading", "line", "Every two weeks. Five minutes. Free."),
+  f(G_NL, "nl.again", "Line above the second email box", "line", "Still reading? You will like the letter."),
+  f(G_NL, "nl.writer", "Who writes it (two lines)", "text", "I'm Anupam Harsh. I run marketing at Royal Brothers and write down what I try. The letter is the short version: what moved, what worked, what didn't."),
+  f(G_NL, "nl.sample.title", "Sample issue: title", "line", "The bike that only rented on long weekends", "Shown, marked \"Sample issue\", until the first real issue is out."),
+  f(G_NL, "nl.sample.intro", "Sample issue: opening", "text", "Hi. This is what lands in your inbox every two weeks. Four parts, five minutes, then back to work."),
+  f(G_NL, "nl.sample.worked", "Sample issue: one thing that worked", "text", "Telling people why to book now, not why to book us. A \"long weekend in 3 days\" push beat our best brand line by a mile."),
+  f(G_NL, "nl.sample.didnt", "Sample issue: one thing that didn't", "text", "A polished video ad. It looked great and nobody stopped scrolling. The ugly phone-shot version did better."),
+  f(G_NL, "nl.sample.copy", "Sample issue: one thing to copy", "text", "Open every brief with one line: why would someone act today? If you can't answer it, the ad can't either."),
+  f(G_NL, "nl.sample.link", "Sample issue: one link worth the click", "markdown", "[The case for the ugly ad](/blog/the-case-for-the-ugly-ad): why the scrappy version keeps winning."),
 
   // ── Homepage ────────────────────────────────────────────────────
   f(G_HOME, "home.hero.title", "Hero headline", "text", "The work behind\nthe work.", "Press Enter where you want a new line. Without Enter, the headline stays on one line, and only wraps on screens too narrow for it."),
