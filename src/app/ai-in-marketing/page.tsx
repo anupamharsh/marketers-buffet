@@ -13,7 +13,7 @@ import { AiEdgeCard } from "@/components/cards";
 export const metadata: Metadata = {
   title: "AI in Marketing",
   description: "Real prompts, real outputs, and an honest note on what came out weird.",
-  alternates: { canonical: "/ai-edge" },
+  alternates: { canonical: "/ai-in-marketing" },
 };
 export const revalidate = 300;
 

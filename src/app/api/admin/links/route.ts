@@ -6,7 +6,7 @@ import { getAiEdgeList, getAutomations, getPosts, getTemplates } from "@/lib/ser
 import { STICKER_PACKS } from "@/content/stickers";
 
 /** Pages on the site that aren't items. */
-const PAGES = ["/", "/blog", "/automations", "/ai-edge", "/templates", "/masterclasses", "/masterclasses/host", "/masterclasses/ebooks", "/stickers", "/newsletter", "/book-a-call", "/about", "/privacy", "/terms", "/refunds", "/cookies", "/signin", "/account"];
+const PAGES = ["/", "/blog", "/automations", "/ai-in-marketing", "/templates", "/masterclasses", "/masterclasses/host", "/masterclasses/ebooks", "/stickers", "/newsletter", "/book-a-call", "/about", "/privacy", "/terms", "/refunds", "/cookies", "/signin", "/account"];
 
 type Result = { href: string; ok: boolean; why?: string };
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     ...PAGES,
     ...posts.map((x) => `/blog/${x.slug}`),
     ...autos.map((x) => `/automations/${x.slug}`),
-    ...ai.map((x) => `/ai-edge/${x.slug}`),
+    ...ai.map((x) => `/ai-in-marketing/${x.slug}`),
     ...tpl.map((x) => `/templates/${x.slug}`),
     ...STICKER_PACKS.map((p) => `/stickers/${p.slug}`),
   ]);

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Block, Doc, Kind, Pic } from "@/content/types";
 import { SECTIONS } from "@/content/site";
+import { KIND_PATH } from "@/content";
 import { Character } from "@/components/brand/Character";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { ItemBody } from "./ItemBody";
@@ -40,7 +41,9 @@ export function DetailPage({
   children?: ReactNode;
 }) {
   const s = SECTIONS[kind];
+  // `page` stays "ai-edge/…" for the numbers already collected; links use the real address.
   const path = `/${kind}/${slug}`;
+  const url = `${KIND_PATH[kind]}/${slug}`;
   const k: Kind = kind;
   return (
     <>
@@ -65,7 +68,7 @@ export function DetailPage({
             <div id="article-body" className={isArranged(item.doc) ? "" : "mx-auto max-w-[680px]"}>
               {item.top ? <CardArt kind={k} seed={slug} image={item.top} sizes="(min-width: 768px) 680px, 100vw" className="mx-auto mb-10 aspect-[16/9] w-full max-w-[680px] rounded-[20px]" /> : null}
               <ItemBody item={item} page={path.slice(1)} kind={k} slug={slug} category={item.category} noRules={item.noRules} />
-              {preview ? null : <div className="mx-auto max-w-[680px]"><ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} /></div>}
+              {preview ? null : <div className="mx-auto max-w-[680px]"><ShareBar title={title} path={url} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} /></div>}
             </div>
           </div>
         </div>

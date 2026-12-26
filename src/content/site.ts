@@ -19,7 +19,7 @@ export const site = {
 export const nav = [
   { href: "/blog", label: "Blog" },
   { href: "/automations", label: "Automations" },
-  { href: "/ai-edge", label: "AI in Marketing" },
+  { href: "/ai-in-marketing", label: "AI in Marketing" },
   { href: "/templates", label: "Templates" },
   { href: "/masterclasses", label: "Masterclasses" },
 ];
@@ -54,7 +54,7 @@ export type SectionInfo = {
 export const SECTIONS: Record<"blog" | "automations" | "ai-edge" | "templates" | "masterclasses" | "newsletter" | "book-a-call", SectionInfo> = {
   blog: { key: "blog", href: "/blog", label: "Blog", tone: "lilac", character: "nib", title: "Written at 1 am. Edited at 9.", intro: "Essays, teardowns and quick tips from the week's work. Nib only breaks under deadline." },
   automations: { key: "automations", href: "/automations", label: "Automations", tone: "mint", character: "cog", title: "Do it once. Then nap.", intro: "Small systems that take repeat work off your plate, with the steps written down." },
-  "ai-edge": { key: "ai-edge", href: "/ai-edge", label: "AI in Marketing", tone: "blue", character: "zed", title: "We come in peace. And prompts.", intro: "Real prompts, real outputs, and an honest note on what came out weird." },
+  "ai-edge": { key: "ai-edge", href: "/ai-in-marketing", label: "AI in Marketing", tone: "blue", character: "zed", title: "We come in peace. And prompts.", intro: "Real prompts, real outputs, and an honest note on what came out weird." },
   templates: { key: "templates", href: "/templates", label: "Templates", tone: "pink", character: "copycat", title: "Go on. Copy it.", intro: "Briefs, hooks and playbooks you can lift without the guilt. Change the names, at least." },
   masterclasses: { key: "masterclasses", href: "/masterclasses", label: "Masterclasses", tone: "yellow", character: "miss-deck", title: "Cameras optional. Questions not.", intro: "Live sessions taught by working marketers, 60 to 90 minutes each. Miss Deck keeps time." },
   newsletter: { key: "newsletter", href: "/newsletter", label: "Newsletter", tone: "lilac", character: "kabu", title: "Delivered by pigeon. Sort of.", intro: "What moved in marketing, every two weeks, in five minutes. Kabu does not do spam." },
@@ -69,7 +69,7 @@ export const SECTIONS: Record<"blog" | "automations" | "ai-edge" | "templates" |
 export const CHARACTER_LINES: Partial<Record<CharacterId, { line: string; href: string; cta: string }>> = {
   nib: { line: "I write the blog. Mostly at 1 am.", href: "/blog", cta: "Read the blog" },
   cog: { line: "I set it up once. Now I nap.", href: "/automations", cta: "See the automations" },
-  zed: { line: "I test every prompt so you don't have to.", href: "/ai-edge", cta: "See the experiments" },
+  zed: { line: "I test every prompt so you don't have to.", href: "/ai-in-marketing", cta: "See the experiments" },
   copycat: { line: "Everything here is free to borrow. Mostly.", href: "/templates", cta: "Grab a template" },
   "miss-deck": { line: "Class starts soon. Phones away.", href: "/masterclasses", cta: "See masterclasses" },
   kabu: { line: "One letter, every two weeks. No spam.", href: "/newsletter", cta: "Get the newsletter" },

@@ -75,7 +75,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
   return [
     ...p.map((x) => ({ kind: "blog" as const, label: "Blog", title: plain(x.title), sub: x.hook, href: `/blog/${x.slug}`, keywords: `${x.tag} ${bodyText(x).slice(0, 400)}` })),
     ...a.map((x) => ({ kind: "automations" as const, label: "Automation", title: x.name, sub: x.what, href: `/automations/${x.slug}`, keywords: x.tools.map((k) => TOOLS[k].label).join(" ") })),
-    ...e.map((x) => ({ kind: "ai-edge" as const, label: "AI edge", title: x.title, sub: x.line, href: `/ai-edge/${x.slug}`, keywords: `${x.tag} ${x.tools.map((k) => TOOLS[k].label).join(" ")}` })),
+    ...e.map((x) => ({ kind: "ai-edge" as const, label: "AI in Marketing", title: x.title, sub: x.line, href: `/ai-in-marketing/${x.slug}`, keywords: `${x.tag} ${x.tools.map((k) => TOOLS[k].label).join(" ")}` })),
     ...t.map((x) => ({ kind: "templates" as const, label: "Template", title: x.name, sub: x.what, href: `/templates/${x.slug}`, keywords: `${x.formats.join(" ")} ${x.price === null ? "free" : "paid"}` })),
   ];
 }

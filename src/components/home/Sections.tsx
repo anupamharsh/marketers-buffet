@@ -90,7 +90,7 @@ export function AiSection({ d }: { d: HomeData }) {
             ))}
           </ul>
           <div className="mt-6">
-            <Btn slot="main" def={{ label: "All experiments", href: "/ai-edge", style: "main" }} />
+            <Btn slot="main" def={{ label: "All experiments", href: "/ai-in-marketing", style: "main" }} />
           </div>
         </div>
       </div>

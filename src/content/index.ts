@@ -42,12 +42,13 @@ export function blocksText(blocks: Block[]): string {
 
 /** Plain text of an item's page: the writing editor's text, or the older blocks. */
 export const bodyText = (x: { body?: Block[]; doc?: Doc }) => (x.doc ? docText(x.doc) : blocksText(x.body ?? []));
-export const postMinutes = (p: { body?: Block[]; doc?: Doc }) => readMinutes(bodyText(p));
+/** Read time: the opening line and key takeaways count too, since readers read them. */
+export const postMinutes = (p: { body?: Block[]; doc?: Doc; hook?: string; takeaways?: string[] }) => readMinutes([p.hook ?? "", ...(p.takeaways ?? []), bodyText(p)].join(" "));
 
 export const KIND_PATH: Record<Kind, string> = {
   blog: "/blog",
   automations: "/automations",
-  "ai-edge": "/ai-edge",
+  "ai-edge": "/ai-in-marketing",
   templates: "/templates",
 };
 

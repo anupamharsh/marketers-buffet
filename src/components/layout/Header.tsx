@@ -11,7 +11,7 @@ import { MobileMenu } from "./MobileMenu";
 import { AccountButton } from "./AccountButton";
 
 /** Pages whose top section is dark, so the bar's text is white until it shrinks. */
-const DARK_TOP: RegExp[] = [/^\/ai-edge(\/|$)/];
+const DARK_TOP: RegExp[] = [/^\/ai-in-marketing(\/|$)/];
 /** Pages whose top section is lilac: the "current page" pill is white there, so it still shows. */
 const LILAC_TOP: RegExp[] = [/^\/blog(\/|$)/, /^\/newsletter/];
 

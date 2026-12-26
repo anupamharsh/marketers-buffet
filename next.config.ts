@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/blog/[slug]/opengraph-image": ["./public/characters/**/*.svg"],
     "/automations/[slug]/opengraph-image": ["./public/characters/**/*.svg"],
-    "/ai-edge/[slug]/opengraph-image": ["./public/characters/**/*.svg"],
+    "/ai-in-marketing/[slug]/opengraph-image": ["./public/characters/**/*.svg"],
     "/templates/[slug]/opengraph-image": ["./public/characters/**/*.svg"],
   },
   images: {
@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
       { source: "/library", destination: "/templates", permanent: true },
       // Round 2 removed For you completely
       { source: "/for-you", destination: "/blog", permanent: true },
+      // Round 2: AI in Marketing moved from /ai-edge. Old links keep working.
+      { source: "/ai-edge", destination: "/ai-in-marketing", permanent: true },
+      { source: "/ai-edge/:slug*", destination: "/ai-in-marketing/:slug*", permanent: true },
     ];
   },
   async headers() {

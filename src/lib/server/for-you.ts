@@ -75,7 +75,7 @@ export async function getCandidates(): Promise<Candidate[]> {
     }),
     ...ai.map((a): Candidate => {
       const key = `ai-edge:${a.slug}`;
-      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-edge/${a.slug}`, line: a.line, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${bodyText(a)}`), popular: c(key) };
+      return { key, group: "work", label: "AI in Marketing", tone: "blue", title: a.title, href: `/ai-in-marketing/${a.slug}`, line: a.line, fit: fitOf(key, a.fit), words: wordsOf(`${a.title} ${a.line} ${a.tag} ${a.tools.join(" ")} ${bodyText(a)}`), popular: c(key) };
     }),
     ...templates.map((t): Candidate => {
       const key = `templates:${t.slug}`;

@@ -131,7 +131,7 @@ export const PAGES: Record<PageKey, { label: string; path: string; sections: Sec
   },
   blog: { label: "Blog", path: "/blog", sections: [S("header"), S("list", "fixed"), S("end", "fixed")] },
   automations: { label: "Automations", path: "/automations", sections: [S("header"), S("list", "fixed"), S("end", "fixed")] },
-  "ai-edge": { label: "AI in Marketing", path: "/ai-edge", sections: [S("header"), S("list", "fixed"), S("end", "fixed")] },
+  "ai-edge": { label: "AI in Marketing", path: "/ai-in-marketing", sections: [S("header"), S("list", "fixed"), S("end", "fixed")] },
   templates: { label: "Templates", path: "/templates", sections: [S("header"), S("list", "fixed"), S("how", "fixed"), S("faq", "fixed"), S("end", "fixed")] },
   masterclasses: { label: "Masterclasses", path: "/masterclasses", sections: [S("header"), S("body", "fixed")] },
   "book-a-call": { label: "Book a Call", path: "/book-a-call", sections: [S("header"), S("body", "fixed")] },
@@ -162,7 +162,7 @@ export const DEFAULT_SITE: SiteLayout = {
   nav: [
     { href: "/blog", label: "Blog" },
     { href: "/automations", label: "Automations" },
-    { href: "/ai-edge", label: "AI in Marketing" },
+    { href: "/ai-in-marketing", label: "AI in Marketing" },
     { href: "/templates", label: "Templates" },
     { href: "/masterclasses", label: "Masterclasses" },
   ],
@@ -172,7 +172,7 @@ export const DEFAULT_SITE: SiteLayout = {
       links: [
         { href: "/blog", label: "Blog" },
         { href: "/automations", label: "Automations" },
-        { href: "/ai-edge", label: "AI in Marketing" },
+        { href: "/ai-in-marketing", label: "AI in Marketing" },
         { href: "/newsletter", label: "Newsletter" },
       ],
     },

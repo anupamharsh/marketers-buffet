@@ -101,7 +101,7 @@ export function AiEdgeRow({ a }: { a: AiEdge }) {
       <FaceArt seed={a.slug} tone="offwhite" face={{ mouth: "" }} className="h-11 w-[4.25rem] shrink-0" />
       <div className="min-w-0">
         <h3 className="h4 leading-[1.2]">
-          <Link href={`/ai-edge/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
+          <Link href={`/ai-in-marketing/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {a.title}
           </Link>
         </h3>
@@ -111,7 +111,7 @@ export function AiEdgeRow({ a }: { a: AiEdge }) {
   );
 }
 
-/** Full AI in Marketing card for the /ai-edge list page. */
+/** Full AI in Marketing card for the /ai-in-marketing list page. */
 export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 | 3 }) {
   const H = h === 2 ? "h2" : "h3";
   return (
@@ -122,7 +122,7 @@ export function AiEdgeCard({ a, i = 0, h = 3 }: { a: AiEdge; i?: number; h?: 2 |
           {a.tag} · {toolNames(a.tools)}
         </p>
         <H className="h4 mt-2 text-[1.3rem] leading-[1.2] tracking-[-0.02em]">
-          <Link href={`/ai-edge/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
+          <Link href={`/ai-in-marketing/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {a.title}
           </Link>
         </H>
