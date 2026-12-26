@@ -126,7 +126,7 @@ export function buildMessages(o: { intent: Intent; question: string; selected: s
 }
 
 /** Calls the AI. Returns null on any failure (timeout, limit, bad reply), so the caller can fall back. */
-export async function callAI(messages: { role: string; content: string }[]): Promise<{ text: string; tokens: number } | null> {
+export async function callAI(messages: { role: string; content: string }[], opts: { maxTokens?: number; temperature?: number; keepLinks?: boolean } = {}): Promise<{ text: string; tokens: number } | null> {
   const ep = endpoint();
   if (!ep) return null;
   try {
@@ -138,8 +138,8 @@ export async function callAI(messages: { role: string; content: string }[]): Pro
       body: JSON.stringify({
         model: MODEL,
         messages,
-        max_tokens: 220,
-        temperature: 0.6,
+        max_tokens: opts.maxTokens ?? 220,
+        temperature: opts.temperature ?? 0.6,
         // rejectIfBusy: when Cloudflare is short of capacity it can queue a request for 30s+.
         // Failing at once lets Buff fall back to the site's own lists straight away.
         ...(ep.url.includes("api.cloudflare.com") ? { chat_template_kwargs: { enable_thinking: false }, options: { rejectIfBusy: true } } : {}),

@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
+/**
+ * Test copy (round 2 suggested additions): Netlify branch deploys and deploy previews
+ * build with CONTEXT other than "production". They are kept out of Google and say so.
+ */
+const TEST_COPY = Boolean(process.env.CONTEXT && process.env.CONTEXT !== "production") || process.env.TEST_COPY === "1";
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_TEST_COPY: TEST_COPY ? "1" : "" },
   reactStrictMode: true,
   // Dev server only: lets other devices on the local network (and ngrok tunnels)
   // load hot-reload and dev scripts. Has no effect on the production build.
@@ -36,6 +42,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          ...(TEST_COPY ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

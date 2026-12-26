@@ -1,4 +1,7 @@
 "use client";
+import { Numbers } from "./Numbers";
+import { Ebooks, Masterclasses } from "./Masterclasses";
+import { Coupons, HostApplications } from "./Shop";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -20,10 +23,15 @@ type Tab = { id: string; label: string; admin?: boolean; group: string };
 
 const TABS: Tab[] = [
   { id: "overview", label: "Overview", group: "Dashboard" },
+  { id: "numbers", label: "Numbers and AI", admin: true, group: "Dashboard" },
   { id: "blog", label: "Posts", group: "Content" },
   { id: "automations", label: "Automations", group: "Content" },
   { id: "ai-edge", label: "AI in marketing", group: "Content" },
   { id: "templates", label: "Templates", group: "Content" },
+  { id: "masterclasses", label: "Masterclasses", admin: true, group: "Shop" },
+  { id: "ebooks", label: "E-books", admin: true, group: "Shop" },
+  { id: "coupons", label: "Coupons", admin: true, group: "Shop" },
+  { id: "hosts", label: "Host applications", admin: true, group: "Shop" },
   { id: "pages", label: "Page editor", group: "Site" },
   { id: "text", label: "Site text", group: "Site" },
   { id: "media", label: "Pictures", group: "Site" },
@@ -32,6 +40,7 @@ const TABS: Tab[] = [
   { id: "requests", label: "Requests", group: "People" },
   { id: "photos", label: "Profile pictures", group: "People" },
   { id: "searches", label: "Searches with no results", group: "People" },
+  { id: "helpful", label: "Did this help?", group: "People" },
   { id: "people", label: "People and emails", admin: true, group: "People" },
   { id: "orders", label: "Orders", admin: true, group: "People" },
   { id: "calls", label: "Booked calls", admin: true, group: "People" },
@@ -110,6 +119,12 @@ export function AdminApp() {
 
       <div className="min-w-0">
         {tab === "overview" ? <Overview go={go} role={me.role} /> : null}
+        {tab === "numbers" && me.role === "admin" ? <Numbers /> : null}
+        {tab === "masterclasses" && me.role === "admin" ? <Masterclasses /> : null}
+        {tab === "ebooks" && me.role === "admin" ? <Ebooks /> : null}
+        {tab === "coupons" && me.role === "admin" ? <Coupons /> : null}
+        {tab === "hosts" && me.role === "admin" ? <HostApplications /> : null}
+        {tab === "helpful" ? <DataTable what="helpful" /> : null}
         {(["blog", "automations", "ai-edge", "templates"] as Kind[]).includes(tab as Kind) ? <ContentList kind={tab as Kind} /> : null}
         {tab === "pages" ? <PageEditor /> : null}
         {tab === "text" ? <SiteText /> : null}

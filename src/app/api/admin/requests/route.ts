@@ -3,6 +3,7 @@ import { q } from "@/lib/server/db";
 import { requireStaff } from "@/lib/server/roles";
 import { error, readJson } from "@/lib/server/security";
 import { cleanHref } from "@/lib/server/doc-clean";
+import { emailRequestDone } from "@/lib/server/replies";
 
 const STATUSES = ["pending", "open", "planned", "done", "rejected"];
 
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
     const link = b.action === "done" ? cleanHref(b.link) : null;
     if (b.action === "done" && b.link && !link) return error(422, "link", "That link isn't valid. Use /blog/... or https://...");
     await q("update mb.requests set status = $2, link = coalesce($3, link), updated_at = now() where id = $1", [id, b.action, link]);
+    if (b.action === "done") await emailRequestDone(id).catch(() => false);
   } else return error(400, "invalid", "Bad request");
   return NextResponse.json({ ok: true });
 }

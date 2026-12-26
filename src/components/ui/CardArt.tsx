@@ -10,7 +10,8 @@ import { faceFor } from "./FaceArt";
  * character, with an expression picked from the item so cards still differ.
  * Never an empty grey box.
  */
-const LOOK: Record<Kind, { bg: string; pat: string; character: CharacterId }> = {
+const LOOK: Record<Kind | "masterclasses", { bg: string; pat: string; character: CharacterId }> = {
+  masterclasses: { bg: "bg-yellow", pat: "pat-masterclasses", character: "miss-deck" },
   blog: { bg: "bg-lilac", pat: "pat-blog", character: "nib" },
   automations: { bg: "bg-mint", pat: "pat-automations", character: "cog" },
   "ai-edge": { bg: "bg-blue", pat: "pat-ai", character: "zed" },
@@ -27,7 +28,7 @@ export function CardArt({
   sizes = "(min-width: 768px) 33vw, 100vw",
   place = "center",
 }: {
-  kind: Kind;
+  kind: Kind | "masterclasses";
   seed: string;
   image?: Pic;
   className?: string;

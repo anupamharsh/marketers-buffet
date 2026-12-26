@@ -14,5 +14,5 @@ export async function POST(req: Request) {
   }
   const order = await markPaid(orderId, paymentId);
   if (!order) return error(404, "not_found", "Order not found.");
-  return NextResponse.json({ ok: true, links: await linksFor(await itemsOfOrder(orderId)) });
+  return NextResponse.json({ ok: true, links: await linksFor(await itemsOfOrder(orderId), order.email) });
 }

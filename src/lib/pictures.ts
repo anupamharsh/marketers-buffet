@@ -2,7 +2,7 @@
  * Picture slots (round 2 handoff, "Pictures"): the size written beside each upload box,
  * the shape the crop keeps, and where it shows. Shared by the dashboard and the site.
  */
-export type SlotId = "card" | "top" | "templateCover" | "templatePreview" | "share" | "inline";
+export type SlotId = "card" | "top" | "templateCover" | "templatePreview" | "share" | "inline" | "mcCover" | "guest" | "ebookCover" | "ebookSample";
 
 export type Slot = { label: string; w: number; h: number; ratio: number | null; shape: string; used: string };
 
@@ -12,6 +12,10 @@ export const SLOTS: Record<SlotId, Slot> = {
   templateCover: { label: "Template cover", w: 1200, h: 1500, ratio: 4 / 5, shape: "4:5", used: "Template cards and page" },
   templatePreview: { label: "Template preview", w: 1600, h: 2000, ratio: 4 / 5, shape: "4:5", used: "Pictures on the template page, 3 to 6" },
   share: { label: "Share picture", w: 1200, h: 630, ratio: 1200 / 630, shape: "1.91:1", used: "WhatsApp, LinkedIn and X previews" },
+  mcCover: { label: "Masterclass cover", w: 1600, h: 900, ratio: 16 / 9, shape: "16:9", used: "Masterclass cards and page" },
+  guest: { label: "Guest or author photo", w: 800, h: 800, ratio: 1, shape: "1:1", used: "Masterclass page" },
+  ebookCover: { label: "E-book cover", w: 1200, h: 1800, ratio: 2 / 3, shape: "2:3", used: "E-book cards and page" },
+  ebookSample: { label: "Sample page", w: 1600, h: 2000, ratio: 4 / 5, shape: "4:5", used: "Sample pages on the e-book page, 2 or 3" },
   inline: { label: "Picture in the text", w: 1520, h: 0, ratio: null, shape: "any shape", used: "Inside the page, 1520 px wide or more" },
 };
 

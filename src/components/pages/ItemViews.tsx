@@ -21,6 +21,7 @@ import { PageEnd } from "@/components/article/PageEnd";
 import { DetailPage } from "@/components/article/DetailPage";
 import { AiEdgeCard, AutomationCard, PostCard, TemplateCard, dateLine } from "@/components/cards";
 import { TemplateAction } from "@/components/templates/TemplateAction";
+import { SampleForm } from "@/components/templates/SampleForm";
 
 /*
  * The page for one item, shared by the live page and the private draft preview
@@ -234,11 +235,7 @@ export function TemplateView({ t, related, post, preview = false }: { t: Templat
             <div>
               <CardArt kind="templates" seed={t.slug} image={t.cover.image} sizes="(min-width: 1024px) 480px, 100vw" className="card mx-auto aspect-[4/5] max-w-[480px]" />
               <TemplatePictures slug={t.slug} pics={pics} />
-              {!free && t.sample ? (
-                <a href={t.sample.url} target="_blank" rel="noopener" className="btn btn-second mt-4">
-                  <Icon name="download" size={16} /> {t.sample.label}
-                </a>
-              ) : null}
+              {!free && t.sample ? <SampleForm slug={t.slug} label={t.sample.label} /> : null}
             </div>
             {t.docAbove ? <ItemBody doc={t.docAbove} page={page} kind="templates" slug={t.slug} noRules /> : null}
             <ListBlock id="inside" title="What's inside" items={t.inside} icon="check" tone="bg-mint" />

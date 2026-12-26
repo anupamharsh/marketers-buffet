@@ -52,8 +52,8 @@ export function AutomationRows({ items, note }: { items: Automation[]; note?: st
       {note ? <p className=" bg-yellow px-6 py-5 small">{note}</p> : null}
       <ul>
         {items.map((a, n) => (
-          <li key={a.slug} className={`relative grid items-center gap-x-6 gap-y-2 px-6 py-5 sm:grid-cols-[1fr_auto_auto] ${n ? "border-t border-indigo/10" : ""}`}>
-            <h3 className="h4">
+          <li key={a.slug} className={`relative grid items-center gap-x-6 gap-y-2 px-6 py-5 sm:grid-cols-[1fr_auto_auto_auto] ${n ? "border-t border-indigo/10" : ""}`}>
+            <h3 className="h4 pr-14 sm:pr-0">
               <Link href={`/automations/${a.slug}`} className="after:absolute after:inset-0 after:content-['']">
                 {a.name}
               </Link>
@@ -62,6 +62,7 @@ export function AutomationRows({ items, note }: { items: Automation[]; note?: st
             <span className="btn btn-main btn-sm pointer-events-none hidden sm:inline-flex" aria-hidden>
               See how it works
             </span>
+            <BookmarkButton kind="automations" slug={a.slug} title={a.name} className="absolute right-4 top-4 shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)] sm:static" />
           </li>
         ))}
       </ul>
@@ -107,6 +108,7 @@ export function AiEdgeRow({ a }: { a: AiEdge }) {
         </h3>
         <p className="mt-0.5 text-[0.85rem] font-bold">{toolNames(a.tools)}</p>
       </div>
+      <BookmarkButton kind="ai-edge" slug={a.slug} title={a.title} className="ml-auto shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />
     </article>
   );
 }
@@ -155,8 +157,11 @@ export function TemplateCard({ t, h = 3 }: { t: Template; i?: number; h?: 2 | 3 
       </div>
       <div className="mt-auto flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
         <span className="h4">{t.price === null ? "Free" : formatPrice(t.price)}</span>
-        <span className="btn btn-main btn-sm pointer-events-none" aria-hidden>
-          Get it
+        <span className="flex items-center gap-2">
+          <BookmarkButton kind="templates" slug={t.slug} title={t.name} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />
+          <span className="btn btn-main btn-sm pointer-events-none" aria-hidden>
+            Get it
+          </span>
         </span>
       </div>
     </article>

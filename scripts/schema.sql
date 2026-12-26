@@ -515,6 +515,155 @@ create table if not exists mb.doc_layouts (
   created_at timestamptz not null default now()
 );
 
+-- ── Round 2 suggested additions, round 1 shop and masterclasses, dashboard ──
+-- New source label: free sample pages of a paid template.
+alter table mb.email_sources drop constraint if exists email_sources_source_check;
+alter table mb.email_sources add constraint email_sources_source_check check (source in ('signup','newsletter','popup',
+  'masterclass_waitlist','masterclass_purchase','template_free','template_purchase','template_sample','sticker_purchase',
+  'ebook_purchase','call','comment','host'));
+-- Masterclass tickets and e-books are bought through the same checkout.
+alter table mb.order_items drop constraint if exists order_items_kind_check;
+alter table mb.order_items add constraint order_items_kind_check check (kind in ('template','sticker_pack','masterclass','ebook'));
+-- Coupons, invoices with GST, and the one "try again" reminder.
+alter table mb.orders add column if not exists coupon text;
+alter table mb.orders add column if not exists invoice_no text;
+alter table mb.orders add column if not exists bill jsonb;
+alter table mb.orders add column if not exists tax jsonb;
+alter table mb.orders add column if not exists reminded boolean not null default false;
+create unique index if not exists orders_invoice_idx on mb.orders (invoice_no) where invoice_no is not null;
+create sequence if not exists mb.invoice_seq;
+create table if not exists mb.coupons (
+  code text primary key,                 -- upper case
+  kind text not null check (kind in ('percent','flat')),
+  value integer not null,                -- percent, or rupees off
+  starts_at timestamptz,
+  expires_at timestamptz,
+  max_uses integer,                      -- all buyers together
+  per_user integer,                      -- per email
+  products text[],                       -- 'template:slug', 'masterclass:slug'; empty = everything
+  members_only boolean not null default false,
+  active boolean not null default true,
+  uses integer not null default 0,
+  note text,
+  created_by text,
+  created_at timestamptz not null default now()
+);
+-- "Did this help?" (one answer per browser and piece).
+create table if not exists mb.helpful (
+  id bigserial primary key,
+  kind text not null,
+  slug text not null,
+  yes boolean not null,
+  note text,
+  voter text not null,
+  created_at timestamptz not null default now(),
+  unique (kind, slug, voter)
+);
+-- Reply emails go out once.
+alter table mb.comments add column if not exists reply_emailed boolean not null default false;
+alter table mb.requests add column if not exists done_emailed boolean not null default false;
+-- Masterclasses, e-books and host applications.
+create table if not exists mb.masterclasses (
+  slug text primary key,
+  status text not null default 'draft' check (status in ('draft','published')),
+  data jsonb not null default '{}'::jsonb,
+  announced boolean not null default false,  -- the waitlist got its email
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+create table if not exists mb.mc_sent (        -- reminders and notes sent, once each
+  slug text not null,
+  what text not null,                          -- ticket | 24h | 1h | after | waitlist
+  email text not null,
+  sent_at timestamptz not null default now(),
+  primary key (slug, what, email)
+);
+create table if not exists mb.mc_people (      -- check-in and feedback per ticket
+  slug text not null,
+  email text not null,
+  checked_in boolean not null default false,
+  rating smallint,
+  next_topic text,
+  course text,
+  note text,
+  feedback_at timestamptz,
+  primary key (slug, email)
+);
+create table if not exists mb.interest (       -- "Want a full course on this?"
+  id bigserial primary key,
+  topic text not null,
+  email text,
+  level text,
+  want text,
+  price text,
+  created_at timestamptz not null default now()
+);
+create table if not exists mb.ebooks (
+  slug text primary key,
+  status text not null default 'draft' check (status in ('draft','published')),
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+create table if not exists mb.ebook_downloads (
+  id bigserial primary key,
+  slug text not null,
+  email text,
+  user_id uuid,
+  created_at timestamptz not null default now()
+);
+create table if not exists mb.host_applications (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  data jsonb not null,
+  status text not null default 'new' check (status in ('new','shortlisted','contacted','confirmed','declined')),
+  note text,
+  created_at timestamptz not null default now()
+);
+-- How far readers get down a page (10% steps; bucket 11 = a real read: 60% and 30 seconds).
+create table if not exists mb.scroll (
+  day date not null default current_date,
+  kind text not null,
+  slug text not null,
+  bucket smallint not null,
+  n integer not null default 0,
+  primary key (day, kind, slug, bucket)
+);
+-- Where each sticker sits in a page, and since when (for "scroll past" before and after).
+create table if not exists mb.sticker_spots (
+  sticker_id text not null,
+  page text not null,
+  pos real not null,
+  first_day date not null default current_date,
+  primary key (sticker_id, page)
+);
+-- Dashboard: plan, questions to the AI, alerts sent.
+create table if not exists mb.plan (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  reason text,
+  effort text,
+  status text not null default 'todo' check (status in ('todo','doing','done')),
+  metric text,
+  check_on date,
+  created_at timestamptz not null default now()
+);
+create table if not exists mb.ai_log (
+  id bigserial primary key,
+  question text not null,
+  days integer not null,
+  answer text,
+  facts jsonb,
+  thumbs smallint,
+  created_at timestamptz not null default now()
+);
+create table if not exists mb.alerts (
+  key text primary key,
+  sent_at timestamptz not null default now()
+);
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

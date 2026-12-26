@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Character, type CharacterId } from "@/components/brand/Character";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { Comments } from "./Comments";
+import { Helpful } from "./Helpful";
 
 /*
  * End of every Blog, Automations, AI in Marketing and Templates page (round 2):
@@ -186,8 +187,15 @@ export function NewsletterStrip() {
 export function PageEnd({ kind, slug }: { kind: Kind; slug: string }) {
   return (
     <>
+      {slug !== "index" ? (
+        <section className="band on-offwhite border-t border-indigo/10 py-8" aria-label="Did this help?">
+          <div className="shell">
+            <Helpful kind={kind} slug={slug} />
+          </div>
+        </section>
+      ) : null}
       <RequestBox kind={kind} />
-      <section className="band on-offwhite pad">
+      <section id="comments" className="band on-offwhite pad">
         <div className="shell">
           <div className="max-w-[860px]">
             <Comments kind={kind} slug={slug} className="" />

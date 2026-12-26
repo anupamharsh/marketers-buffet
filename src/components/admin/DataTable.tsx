@@ -8,8 +8,9 @@ type Col = { key: string; label: string; render?: (v: unknown, row: Item) => Rea
 const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
   orders: {
     title: "Orders",
-    hint: "Paid and attempted purchases from Razorpay.",
+    hint: "Paid and attempted purchases from Razorpay. Refund in the Razorpay dashboard; the order turns Refunded by itself.",
     cols: [
+      { key: "invoice_no", label: "Invoice" },
       { key: "created_at", label: "Date", render: (v) => (v ? formatDate(String(v)) : "") },
       { key: "items", label: "Items" },
       { key: "email", label: "Buyer" },
@@ -39,6 +40,19 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
       { key: "status", label: "Status" },
     ],
   },
+  helpful: {
+    title: "Did this help?",
+    hint: "Yes and no at the end of each piece, with the optional line readers wrote. One answer per browser. Low shares show which pieces to improve.",
+    cols: [
+      { key: "kind", label: "Section" },
+      { key: "slug", label: "Piece" },
+      { key: "yes", label: "Yes" },
+      { key: "no", label: "No" },
+      { key: "share", label: "Yes share", render: (v) => `${v}%` },
+      { key: "notes", label: "What they wrote" },
+      { key: "last", label: "Last answer", render: (v) => (v ? formatDate(String(v)) : "") },
+    ],
+  },
   calls: {
     title: "Booked calls",
     hint: "Filled in by the Cal ID webhook.",
@@ -53,7 +67,7 @@ const COLS: Record<string, { title: string; hint: string; cols: Col[] }> = {
 };
 
 /** Read-only tables of customer data (admins only) with a CSV download. */
-export function DataTable({ what }: { what: "orders" | "calls" | "buff" | "searches" }) {
+export function DataTable({ what }: { what: "orders" | "calls" | "buff" | "searches" | "helpful" }) {
   const { call, raw } = useAdminApi();
   const [rows, setRows] = useState<Item[] | null>(null);
   const [q, setQ] = useState("");

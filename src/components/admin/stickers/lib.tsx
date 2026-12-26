@@ -9,6 +9,7 @@ import { sizeOf } from "../pictures/upload";
 /* The sticker library in the dashboard: one shared list, uploads with name and words. */
 
 export type AdminSticker = StickerRec & {
+  spots?: { page: string; pos: number; since: string; before: number | null; after: number | null; readersAfter: number }[];
   tags: string[];
   width: number | null;
   height: number | null;

@@ -22,6 +22,8 @@ export async function GET(req: Request) {
   // Writing editor version history: 90 days (round 2).
   await purgeBin().catch((e) => console.error("sticker bin purge failed", e));
   await q("delete from mb.sticker_stats where day < current_date - 400");
+  await q("delete from mb.scroll where day < current_date - 400");
+  await q("delete from mb.helpful where created_at < now() - interval '400 days'");
   await q("delete from mb.searches where created_at < now() - interval '90 days'");
   await q("delete from mb.content_versions where created_at < now() - interval '90 days'");
   return NextResponse.json({ ok: true, pingedAt: rows[0]?.pinged_at });

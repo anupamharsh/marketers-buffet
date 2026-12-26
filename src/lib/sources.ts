@@ -13,6 +13,7 @@ export const SOURCE_CODES = [
   "masterclass_purchase",
   "template_free",
   "template_purchase",
+  "template_sample",
   "sticker_purchase",
   "ebook_purchase",
   "call",
@@ -32,6 +33,7 @@ export const SOURCES: Record<SourceCode, { label: string; where: string; bg: str
   masterclass_purchase: { label: "Masterclass ticket", where: "Checkout", bg: "#ffc72c", fg: "#1a0b4b", icon: "video", paid: true },
   template_free: { label: "Free template", where: "Template download", bg: "#ff9ad5", fg: "#1a0b4b", icon: "template" },
   template_purchase: { label: "Paid template", where: "Checkout", bg: "#ff9ad5", fg: "#1a0b4b", icon: "template", paid: true },
+  template_sample: { label: "Template sample", where: "Free pages of a paid template", bg: "#ffd0ec", fg: "#1a0b4b", icon: "file-text" },
   sticker_purchase: { label: "Sticker pack", where: "Checkout", bg: "#ff6a3d", fg: "#1a0b4b", icon: "star", paid: true },
   ebook_purchase: { label: "E-book", where: "Checkout", bg: "#ff6a3d", fg: "#1a0b4b", icon: "notebook", paid: true },
   call: { label: "Call", where: "Book a Call", bg: "#9fe8c0", fg: "#1a0b4b", icon: "phone" },
@@ -53,6 +55,7 @@ export const WORDING = {
 export const WHY = {
   waitlist: "We'll email you once, when the first masterclass opens.",
   templateFree: "For your download link.",
+  sample: "We'll email you the sample pages.",
   checkout: "For your receipt and download link.",
 } as const;
 

@@ -60,6 +60,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        {process.env.NEXT_PUBLIC_TEST_COPY ? (
+          <p className="fixed bottom-3 left-1/2 z-[95] -translate-x-1/2 rounded-full bg-orange px-4 py-1.5 text-sm font-extrabold text-indigo shadow-lg" role="note">
+            Test copy. Changes here are not on the live site.
+          </p>
+        ) : null}
         <AuthProvider>
           <Header nav={siteLayout.nav} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">

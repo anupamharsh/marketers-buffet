@@ -3,7 +3,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { q } from "./db";
 import { sendEmail } from "./brevo";
 import { itemsOfOrder } from "./shop";
-import { BUNDLE_PERCENT, rupees } from "@/lib/pricing";
+import { rupees } from "@/lib/pricing";
+import { countCoupon } from "./coupons";
+import { invoicePdf, numberInvoice } from "./invoice";
+import { getMasterclass } from "./events";
+import { esc, letter, siteUrl } from "./mail";
+import { endOf, googleCalendarLink, icsFile, whenIST } from "@/content/events";
 import { remember } from "./people";
 import { WORDING, type SourceCode } from "@/lib/sources";
 
@@ -41,33 +46,32 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
 }
 
 /**
- * Marks an order paid (idempotent: the checkout callback and the webhook can
- * both arrive) and emails the buyer once a sender is configured.
+ * Marks an order paid (idempotent: the checkout callback and the webhook can both
+ * arrive). The first time: count the coupon, number the invoice, label the email, and
+ * send the receipt with the invoice PDF (and the ticket with a calendar file for a
+ * masterclass).
  */
 export async function markPaid(orderId: string, paymentId: string) {
-  const rows = await q<{
-    template_slug: string | null;
-    email: string | null;
-    emailed: boolean;
-    amount: number;
-    discount: number;
-    user_id: string | null;
-    newsletter: boolean;
-    page: string | null;
-    utm: unknown;
-  }>(
+  type Row = { template_slug: string | null; email: string | null; emailed: boolean; amount: number; discount: number; coupon: string | null; user_id: string | null; newsletter: boolean; page: string | null; utm: unknown };
+  const cols = "template_slug, email, emailed, amount, discount, coupon, user_id, newsletter, page, utm";
+  const changed = await q<Row>(
     `update mb.orders set status = 'paid', razorpay_payment_id = $2, paid_at = coalesce(paid_at, now())
-     where razorpay_order_id = $1 and status in ('created','failed','paid')
-     returning template_slug, email, emailed, amount, discount, user_id, newsletter, page, utm`,
+     where razorpay_order_id = $1 and status in ('created','failed') returning ${cols}`,
     [orderId, paymentId],
   );
-  const o = rows[0];
-  if (o?.email) {
+  const first = changed.length > 0;
+  const o = changed[0] ?? (await q<Row>(`select ${cols} from mb.orders where razorpay_order_id = $1 and status = 'paid'`, [orderId]))[0];
+  if (!o) return null;
+  if (first) {
+    await countCoupon(o.coupon).catch(() => {});
+    await numberInvoice(orderId).catch((e) => console.error("invoice number failed", orderId, (e as Error).message));
+  }
+  const items = await itemsOfOrder(orderId);
+  if (o.email) {
     // Source label, once per order and kind (the callback and the webhook both land here).
-    const items = await itemsOfOrder(orderId);
     const byKind = new Map<SourceCode, string[]>();
     for (const i of items) {
-      const s: SourceCode = i.kind === "sticker_pack" ? "sticker_purchase" : "template_purchase";
+      const s: SourceCode = i.kind === "sticker_pack" ? "sticker_purchase" : i.kind === "masterclass" ? "masterclass_purchase" : i.kind === "ebook" ? "ebook_purchase" : "template_purchase";
       byKind.set(s, [...(byKind.get(s) ?? []), i.slug]);
     }
     for (const [source, slugs] of byKind) {
@@ -77,24 +81,43 @@ export async function markPaid(orderId: string, paymentId: string) {
       );
     }
   }
-  if (o && o.email && !o.emailed) {
-    const items = await itemsOfOrder(orderId);
-    const site = process.env.NEXT_PUBLIC_SITE_URL || "";
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  if (o.email && !o.emailed) {
+    const site = siteUrl();
     const list = items.map((i) => `<li>${esc(i.name)}: ${rupees(i.amount)}</li>`).join("");
-    const subject = items.length === 1 ? `Your download: ${items[0].name}` : `Your downloads: ${items.length} items`;
+    const classes = (await Promise.all(items.filter((i) => i.kind === "masterclass").map((i) => getMasterclass(i.slug)))).filter((m): m is NonNullable<typeof m> => Boolean(m));
+    const subject = classes.length && items.length === 1 ? `Your seat: ${classes[0].title}` : items.length === 1 ? `Your download: ${items[0].name}` : `Your order: ${items.length} items`;
+    const pdf = await invoicePdf(orderId).catch(() => null);
+    const attachments = [
+      ...(pdf ? [{ name: `invoice-${orderId}.pdf`, content: Buffer.from(pdf).toString("base64") }] : []),
+      ...classes.filter((m) => Date.now() < endOf(m)).map((m) => ({ name: `${m.slug}.ics`, content: Buffer.from(icsFile(m, site)).toString("base64") })),
+    ];
+    const seat = classes
+      .map((m) =>
+        Date.now() < endOf(m)
+          ? `<p><strong>${esc(m.title)}</strong>: ${esc(whenIST(m.startsAt))}, ${m.minutes} minutes. The join link appears in <a href="${site}/account?tab=calls">your account</a> 15 minutes before the start, and we'll email you a day before and an hour before. The calendar file is attached. <a href="${googleCalendarLink(m, site)}">Add to Google Calendar</a>.</p>`
+          : `<p><strong>${esc(m.title)}</strong>: the recording is in <a href="${site}/account?tab=calls">your account</a>.</p>`,
+      )
+      .join("");
     const sent = await sendEmail(
       o.email,
       subject,
-      `<p>Thanks for your order.</p>
-       <ul>${list}</ul>
-       ${o.discount ? `<p>All ${items.length} packs together: ${BUNDLE_PERCENT}% off (−${rupees(o.discount)}).</p>` : ""}
-       <p>Total paid: ${rupees(o.amount)}.</p>
-       <p>Download any time from your account: <a href="${site}/account?tab=purchases">${site}/account</a> (sign in with this email). Each link you get there works for 30 minutes, and you can get a fresh one whenever you need it.</p>
-       <p>Receipt: order ${orderId}, payment ${paymentId}. Business: Marketers Buffet.</p>
-       <p>These are digital downloads, so there are no refunds once downloaded. If a file is broken, reply to this email and we'll fix it.</p>`,
+      letter(
+        `<p>Thanks for your order.</p>
+         <ul>${list}</ul>
+         ${o.discount ? `<p>Discount${o.coupon ? ` (code ${esc(o.coupon)})` : ""}: −${rupees(o.discount)}.</p>` : ""}
+         <p>Total paid: ${rupees(o.amount)}.</p>
+         ${seat}
+         ${items.some((i) => i.kind !== "masterclass") ? `<p>Download any time from your account (sign in with this email). Each link you get there works for 30 minutes, and you can get a fresh one whenever you need it.</p>` : ""}
+         <p>${pdf ? "Your invoice is attached." : ""} Order ${esc(orderId)}${paymentId && paymentId !== "coupon" ? `, payment ${esc(paymentId)}` : ""}. Business: Marketers Buffet.</p>
+         <p>Digital downloads have no refunds once downloaded. If a file is broken, reply to this email and we'll fix it.</p>`,
+        { label: "Open your account", href: `${site}/account?tab=${classes.length ? "calls" : "purchases"}` },
+      ),
+      { attachments },
     );
-    if (sent) await q("update mb.orders set emailed = true where razorpay_order_id = $1", [orderId]);
+    if (sent) {
+      await q("update mb.orders set emailed = true where razorpay_order_id = $1", [orderId]);
+      for (const m of classes) await q("insert into mb.mc_sent (slug, what, email) values ($1,'ticket',$2) on conflict do nothing", [m.slug, o.email.toLowerCase()]);
+    }
   }
-  return o ?? null;
+  return o;
 }

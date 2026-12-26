@@ -14,12 +14,17 @@ import type { StickerNodeAttrs, StickerRec } from "@/content/sticker-lib";
 
 // Views and taps are counted in small batches.
 const seen = new Set<string>();
-let queue: { v: string[]; t: string[] } = { v: [], t: [] };
+let queue: { v: string[]; t: string[]; page?: string; pos?: Record<string, number> } = { v: [], t: [] };
 let timer: ReturnType<typeof setTimeout> | null = null;
-export function count(kind: "v" | "t", id: string) {
+export function count(kind: "v" | "t", id: string, pos?: number) {
   if (kind === "v") {
     if (seen.has(id)) return;
     seen.add(id);
+    // Where it sits in the post (0 top, 1 bottom), for "readers who scroll past it".
+    if (pos !== undefined) {
+      queue.page = window.location.pathname;
+      queue.pos = { ...(queue.pos ?? {}), [id]: Math.round(pos * 100) / 100 };
+    }
   }
   queue[kind].push(id);
   if (timer) return;
@@ -44,7 +49,9 @@ export function StickerFig({ a, s, quiet = false }: { a: StickerNodeAttrs; s: St
       ([e]) => {
         if (!e.isIntersecting) return;
         setInView(true);
-        count("v", s.id);
+        const body = document.getElementById("article-body");
+        const pos = body ? (el.getBoundingClientRect().top - body.getBoundingClientRect().top) / Math.max(1, body.getBoundingClientRect().height) : undefined;
+        count("v", s.id, pos !== undefined ? Math.min(1, Math.max(0, pos)) : undefined);
         io.disconnect();
       },
       { threshold: 0.4 },

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { q } from "@/lib/server/db";
 import { requireStaff } from "@/lib/server/roles";
 import { error, readJson } from "@/lib/server/security";
+import { emailCommentReply } from "@/lib/server/replies";
 
 /** Comment moderation: admins and editors (see lib/server/roles.ts). */
 const admin = async (req: Request) => {
@@ -35,6 +36,8 @@ export async function POST(req: Request) {
       // Shown under the comment on the site, and in the person's account.
       const reply = typeof b?.reply === "string" ? b.reply.trim().slice(0, 2000) : "";
       await q("update mb.comments set reply = $2, reply_at = case when $2 is null then null else now() end where id = $1", [id, reply || null]);
+      // One email to the person (signed-in commenters only). A failure never blocks the reply.
+      if (reply) await emailCommentReply(id).catch(() => false);
       break;
     }
     case "approve":

@@ -7,7 +7,7 @@
  * 3. The server verifies the payment signature and returns signed download links.
  * All gateway-specific code is in this file and src/lib/server/razorpay.ts.
  */
-export type CheckoutItem = { kind: "template" | "sticker_pack"; slug: string };
+export type CheckoutItem = { kind: "template" | "sticker_pack" | "masterclass" | "ebook"; slug: string };
 export type DownloadLink = { label: string; url: string };
 type Api = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -32,11 +32,13 @@ function loadRazorpay() {
 import { getUtms } from "@/lib/analytics";
 
 /** `consent`: the newsletter tick box at checkout (starts empty). Receipts go out either way. */
-export async function checkout({ api, items, email, consent = false, token }: { api: Api; items: CheckoutItem[]; email: string; consent?: boolean; token?: string }): Promise<{ links: DownloadLink[]; amount: number }> {
-  const body = { items, email, consent, page: window.location.pathname, utm: getUtms(), token };
+export async function checkout({ api, items, email, consent = false, token, coupon }: { api: Api; items: CheckoutItem[]; email: string; consent?: boolean; token?: string; coupon?: string }): Promise<{ links: DownloadLink[]; amount: number }> {
+  const body = { items, email, consent, coupon: coupon || undefined, page: window.location.pathname, utm: getUtms(), token };
   const [, r] = await Promise.all([loadRazorpay(), api("/api/checkout/order", { method: "POST", body: JSON.stringify(body) })]);
   const o = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(o.message || "Something broke on our end. Try again in a moment.");
+  // A code that makes it free: no payment window.
+  if (o.free) return { links: o.links ?? [], amount: 0 };
   const links = await new Promise<DownloadLink[]>((resolve, reject) => {
     const rzp = new window.Razorpay!({
       key: o.keyId,
@@ -67,4 +69,12 @@ export async function checkout({ api, items, email, consent = false, token }: { 
     rzp.open();
   });
   return { links, amount: o.amount / 100 };
+}
+
+/** Prices the cart with a coupon code, without making an order (the "Apply" button). */
+export async function priceWithCoupon(api: Api, items: CheckoutItem[], coupon: string): Promise<{ subtotal: number; discount: number; total: number; coupon: string | null }> {
+  const r = await api("/api/checkout/order", { method: "POST", body: JSON.stringify({ items, coupon, check: true }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || "That code didn't work.");
+  return d;
 }

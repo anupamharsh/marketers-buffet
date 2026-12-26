@@ -170,6 +170,7 @@ export const DEFAULT_SITE: SiteLayout = {
     {
       title: "Read",
       links: [
+        { href: "/start-here", label: "Start here" },
         { href: "/blog", label: "Blog" },
         { href: "/automations", label: "Automations" },
         { href: "/ai-in-marketing", label: "AI in Marketing" },

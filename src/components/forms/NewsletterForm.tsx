@@ -21,8 +21,11 @@ export function NewsletterForm({
   button = "Count me in",
   label = "Your email",
   renderDone,
+  item,
 }: {
   location: string;
+  /** What the waitlist is for (a session's slug). */
+  item?: string;
   source?: "newsletter" | "masterclass_waitlist";
   success?: string;
   button?: string;
@@ -53,7 +56,7 @@ export function NewsletterForm({
       const r = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source, consent: joins || consent, page: window.location.pathname, utm: getUtms(), token: await ts.current?.wait() }),
+        body: JSON.stringify({ email: email.trim(), source, item, consent: joins || consent, page: window.location.pathname, utm: getUtms(), token: await ts.current?.wait() }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "Something broke on our end. Try again in a moment.");

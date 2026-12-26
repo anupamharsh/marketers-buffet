@@ -9,6 +9,8 @@ import { AVATARS, AVATAR_BGS, firstName } from "@/lib/avatars";
 import { getSearchIndex, getTemplates } from "@/lib/server/content";
 import { KIND_PATH } from "@/content";
 import type { Kind } from "@/content/types";
+import { getEbooks, getMasterclasses, recordingOpen, toPublicMc } from "@/lib/server/events";
+import { endOf, JOIN_EARLY_MIN, mcState } from "@/content/events";
 
 type P = { name: string | null; display_name: string | null; position: string | null; company: string | null; city: string | null; links: Record<string, string> | null; avatar: string | null; avatar_bg: string | null; photo_url: string | null };
 const LINK_KEYS = ["website", "linkedin", "instagram", "x"] as const;
@@ -45,6 +47,23 @@ export async function GET(req: Request) {
   const priceOf: Record<string, { name: string; price: number | null }> = {};
   for (const t of templates) priceOf[t.slug] = { name: t.name, price: t.price };
   const name = p.name || user.name || "";
+  // Masterclass seats: the join link from 15 minutes before; the recording while it's open.
+  const now = Date.now();
+  const mcs = await getMasterclasses();
+  const seats = new Set(purchases.filter((x) => (x as { kind: string }).kind === "masterclass").map((x) => (x as { slug: string }).slug));
+  const fb = seats.size ? await q<{ slug: string }>("select slug from mb.mc_people where email = lower($1) and feedback_at is not null", [mail]) : [];
+  const classes = mcs
+    .filter((m) => seats.has(m.slug))
+    .map((m) => ({
+      ...toPublicMc(m),
+      state: mcState(m, null, now),
+      join: m.meeting && now >= Date.parse(m.startsAt) - JOIN_EARLY_MIN * 60_000 && now < endOf(m) ? m.meeting : null,
+      recording: recordingOpen(m, now) ? m.recording : null,
+      feedback: fb.some((f) => f.slug === m.slug),
+    }));
+  const books = await getEbooks();
+  const freeBooks = await q<{ slug: string; created_at: string }>("select slug, max(created_at)::text as created_at from mb.ebook_downloads where user_id = $1 or lower(email) = lower($2) group by slug", [user.id, mail]);
+  const ebooks = Object.fromEntries(books.map((e) => [e.slug, { title: e.title, free: freeBooks.some((f) => f.slug === e.slug) }]));
   return NextResponse.json({
     ok: true,
     user: { id: user.id, email: user.email, createdAt: user.createdAt ?? null, providers: user.providers ?? [] },
@@ -69,6 +88,8 @@ export async function GET(req: Request) {
     requests,
     items,
     templates: priceOf,
+    classes,
+    ebooks,
   });
 }
 

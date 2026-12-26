@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { CouponField } from "@/components/forms/CouponField";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -32,6 +33,7 @@ export function CartPanel() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<DownloadLink[] | null>(null);
+  const [coupon, setCoupon] = useState("");
 
   useEffect(() => {
     const on = () => {
@@ -68,7 +70,7 @@ export function CartPanel() {
     if (!session && !EMAIL_RE.test(email.trim())) return setErr("That email doesn't look right. Check for typos?");
     setBusy(true);
     try {
-      const r = await checkout({ api, items: lines, email: email.trim(), consent, token: await ts.current?.wait() });
+      const r = await checkout({ api, items: lines, email: email.trim(), consent, coupon, token: await ts.current?.wait() });
       track({ event: "purchase", items: lines.map((l) => l.slug).join(","), value: r.amount });
       cart.clear();
       setDone(r.links);
@@ -206,6 +208,7 @@ export function CartPanel() {
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
               <span>{WORDING.newsletterTick}</span>
             </label>
+            {lines.length ? <CouponField items={lines} value={coupon} onChange={(c) => setCoupon(c)} /> : null}
             <Turnstile ref={ts} />
             <p className="text-[0.9rem] font-semibold">
               Digital download. Nothing is posted to you. No refunds once downloaded (

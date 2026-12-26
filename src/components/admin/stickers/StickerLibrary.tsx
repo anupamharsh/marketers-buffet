@@ -54,13 +54,22 @@ function Card({ s, owner, onChanged }: { s: AdminSticker; owner: boolean; onChan
           </button>
           {s.used.length ? (
             <ul className="grid gap-0.5 text-xs">
-              {s.used.map((u) => (
-                <li key={u.href + u.label}>
-                  <a href={u.href} target="_blank" rel="noopener" className="underline">
-                    {u.label}
-                  </a>
-                </li>
-              ))}
+              {s.used.map((u) => {
+                const spot = s.spots?.find((x) => x.page === u.href);
+                return (
+                  <li key={u.href + u.label}>
+                    <a href={u.href} target="_blank" rel="noopener" className="underline">
+                      {u.label}
+                    </a>
+                    {spot ? (
+                      <span className="block text-indigo/70">
+                        Readers who reach it: {spot.before === null ? "no data before" : `${spot.before}% before`} → {spot.after === null ? "no data yet" : `${spot.after}% since ${spot.since}`}
+                        {spot.readersAfter && spot.readersAfter < 30 ? " (early: under 30 readers)" : ""}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
           {owner ? (

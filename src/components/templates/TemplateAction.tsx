@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { getUtms, track } from "@/lib/analytics";
 import { WHY, WORDING } from "@/lib/sources";
 import { checkout } from "@/lib/checkout";
+import { CouponField } from "@/components/forms/CouponField";
 
 type Link_ = { label: string; url: string };
 
@@ -26,6 +27,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [links, setLinks] = useState<Link_[] | null>(null);
+  const [coupon, setCoupon] = useState("");
   const free = price === null;
 
   async function submit(e: FormEvent) {
@@ -54,7 +56,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
   }
 
   async function buy() {
-    const r = await checkout({ api, items: [{ kind: "template", slug }], email: email.trim(), consent, token: await ts.current?.wait() });
+    const r = await checkout({ api, items: [{ kind: "template", slug }], email: email.trim(), consent, coupon, token: await ts.current?.wait() });
     setLinks(r.links);
     track({ event: "template_purchase", template_name: name, price: price ?? 0 });
   }
@@ -131,6 +133,7 @@ export function TemplateAction({ slug, name, price }: { slug: string; name: stri
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-[3px] h-5 w-5 shrink-0 accent-[#1a0b4b]" />
         <span>{WORDING.newsletterTick}</span>
       </label>
+      {!free ? <CouponField items={[{ kind: "template", slug }]} value={coupon} onChange={(c) => setCoupon(c)} /> : null}
       <Turnstile ref={ts} />
       <button type="submit" className="btn btn-main w-full" disabled={busy}>
         {busy ? (free ? "Preparing…" : "Opening checkout…") : free ? "Download" : "Buy now"}

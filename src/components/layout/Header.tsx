@@ -29,6 +29,8 @@ export function Header({ nav: liveNav }: { nav: NavItem[] }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const [small, setSmall] = useState(false);
+  /** Reading progress on long posts, 0 to 1 (null: not a long post). */
+  const [read, setRead] = useState<number | null>(null);
   useEffect(() => setMenu(false), [path]);
 
   useEffect(() => {
@@ -38,6 +40,30 @@ export function Header({ nav: liveNav }: { nav: NavItem[] }) {
       localStorage.removeItem("mb-seen-v1");
     } catch {}
   }, []);
+
+  useEffect(() => {
+    // A thin line in the menu bar shows how far through a long post the reader is.
+    if (!/^\/(blog|automations|ai-in-marketing)\/[^/]+$/.test(path)) return setRead(null);
+    let frame = 0;
+    const on = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const body = document.getElementById("article-body");
+        if (!body) return setRead(null);
+        const r = body.getBoundingClientRect();
+        if (r.height < window.innerHeight * 1.5) return setRead(null);
+        setRead(Math.min(1, Math.max(0, (window.innerHeight * 0.4 - r.top) / r.height)));
+      });
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, [path]);
 
   useEffect(() => {
     const on = () => setSmall(window.scrollY > 80);
@@ -55,7 +81,7 @@ export function Header({ nav: liveNav }: { nav: NavItem[] }) {
     <>
       <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-[60]">
         <div
-          className={`pointer-events-auto mx-auto flex items-center justify-between gap-3 transition-all duration-[250ms] ease-out motion-reduce:transition-none ${
+          className={`pointer-events-auto relative mx-auto flex items-center justify-between gap-3 transition-all duration-[250ms] ease-out motion-reduce:transition-none ${
             small
               ? "mt-3 h-[60px] w-[calc(100%-24px)] max-w-[1120px] rounded-[30px] bg-offwhite/85 px-3 text-indigo [--second-bg:#ff9ad5] [&_.ring-soft]:shadow-[inset_0_0_0_1px_rgb(26_11_75/0.14)] shadow-[0_8px_28px_rgb(26_11_75/0.14)] backdrop-blur-[14px] supports-[not(backdrop-filter:blur(1px))]:bg-offwhite sm:px-5"
               : `mt-0 h-[84px] w-full max-w-[calc(1280px+2*clamp(20px,4vw,48px))] px-[clamp(20px,4vw,48px)] ${dark ? "text-white" : "text-indigo"}`
@@ -104,6 +130,11 @@ export function Header({ nav: liveNav }: { nav: NavItem[] }) {
               <Icon name="menu-2" size={20} />
             </button>
           </div>
+          {read !== null && small ? (
+            <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-0 h-[3px] overflow-hidden rounded-full bg-indigo/10">
+              <span className="block h-full origin-left rounded-full bg-blue" style={{ transform: `scaleX(${read})` }} />
+            </span>
+          ) : null}
         </div>
       </header>
       <MobileMenu open={menu} onClose={() => setMenu(false)} nav={nav} />

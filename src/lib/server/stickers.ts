@@ -129,14 +129,49 @@ export async function usage(): Promise<Record<string, Use[]>> {
 
 // ── Admin ───────────────────────────────────────────────────────────
 
+/**
+ * "How many readers scroll past the spot, before and after the sticker was added"
+ * (sticker handoff, dashboard numbers): the share of readers who got as far as the
+ * sticker, in the 28 days before it was first seen there and since.
+ */
+export async function scrollPast(): Promise<Record<string, { page: string; pos: number; since: string; before: number | null; after: number | null; readersAfter: number }[]>> {
+  const rows = await q<{ sticker_id: string; page: string; pos: number; first_day: string; b_all: number; b_reach: number; a_all: number; a_reach: number }>(
+    `with s as (
+       select sticker_id, page, pos, first_day,
+         case split_part(page, '/', 2) when 'ai-in-marketing' then 'ai-edge' else split_part(page, '/', 2) end as kind,
+         split_part(page, '/', 3) as slug, floor(pos * 10)::int as need
+       from mb.sticker_spots)
+     select s.sticker_id, s.page, s.pos, s.first_day::text,
+       coalesce(sum(c.n) filter (where c.day < s.first_day and c.day >= s.first_day - 28 and c.bucket <= 10), 0)::int as b_all,
+       coalesce(sum(c.n) filter (where c.day < s.first_day and c.day >= s.first_day - 28 and c.bucket <= 10 and c.bucket >= s.need), 0)::int as b_reach,
+       coalesce(sum(c.n) filter (where c.day >= s.first_day and c.bucket <= 10), 0)::int as a_all,
+       coalesce(sum(c.n) filter (where c.day >= s.first_day and c.bucket <= 10 and c.bucket >= s.need), 0)::int as a_reach
+     from s left join mb.scroll c on c.kind = s.kind and c.slug = s.slug
+     group by s.sticker_id, s.page, s.pos, s.first_day`,
+  ).catch(() => []);
+  const out: Record<string, { page: string; pos: number; since: string; before: number | null; after: number | null; readersAfter: number }[]> = {};
+  for (const r of rows) {
+    (out[r.sticker_id] ??= []).push({
+      page: r.page,
+      pos: r.pos,
+      since: r.first_day,
+      before: r.b_all ? Math.round((r.b_reach / r.b_all) * 100) : null,
+      after: r.a_all ? Math.round((r.a_reach / r.a_all) * 100) : null,
+      readersAfter: r.a_all,
+    });
+  }
+  return out;
+}
+
 export async function adminList(bin: boolean) {
-  const [rows, used, stats] = await Promise.all([
+  const [rows, used, stats, past] = await Promise.all([
     q<Row>(`select id, name, words, tags, src, path, width, height, versions, deleted_at::text, seed, created_at::text, created_by from mb.stickers where deleted_at is ${bin ? "not " : ""}null order by created_at desc, name`),
     usage(),
     q<{ sticker_id: string; views: number; taps: number }>("select sticker_id, sum(views)::int as views, sum(taps)::int as taps from mb.sticker_stats group by sticker_id"),
+    scrollPast(),
   ]);
   const st = Object.fromEntries(stats.map((s) => [s.sticker_id, s]));
-  return rows.map((r) => ({ ...r, used: used[r.id] ?? [], views: st[r.id]?.views ?? 0, taps: st[r.id]?.taps ?? 0 }));
+  return rows.map((r) => ({ ...r, used: used[r.id] ?? [], views: st[r.id]?.views ?? 0, taps: st[r.id]?.taps ?? 0, spots: past[r.id] ?? [] }));
 }
 
 function cleanText(name: unknown, words: unknown) {

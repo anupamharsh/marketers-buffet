@@ -15,7 +15,11 @@ export type MBEvent =
   | { event: "sticker_tap"; pack: string; sticker: string; action: "stick" | "peel" }
   | { event: "sticker_filter"; filter: string }
   | { event: "add_to_cart"; item: string; price: number }
-  | { event: "purchase"; items: string; value: number };
+  | { event: "purchase"; items: string; value: number }
+  | { event: "masterclass_view"; slug: string }
+  | { event: "masterclass_book"; slug: string; value: number }
+  | { event: "host_guide_view"; guide: string }
+  | { event: "host_apply" };
 
 declare global {
   interface Window {

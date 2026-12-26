@@ -38,7 +38,7 @@ export async function removeFromNewsletter(email: string) {
  * Transactional email. Sends only once a verified domain sender is set
  * (BREVO_SENDER_EMAIL); until then it quietly returns false.
  */
-export async function sendEmail(to: string, subject: string, html: string) {
+export async function sendEmail(to: string, subject: string, html: string, opts: { attachments?: { name: string; content: string /* base64 */ }[] } = {}) {
   const sender = process.env.BREVO_SENDER_EMAIL;
   if (!process.env.BREVO_API_KEY || !sender) return false;
   try {
@@ -51,6 +51,7 @@ export async function sendEmail(to: string, subject: string, html: string) {
         to: [{ email: to }],
         subject,
         htmlContent: html,
+        ...(opts.attachments?.length ? { attachment: opts.attachments } : {}),
       }),
     });
     return res.ok;

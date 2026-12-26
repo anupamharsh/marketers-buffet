@@ -17,7 +17,7 @@ type Form = keyof typeof FORMS;
  * Body: { email, source, consent?, page?, utm?, token }
  */
 export async function POST(req: Request) {
-  const body = await readJson<{ email?: unknown; source?: unknown; consent?: unknown; page?: unknown; utm?: unknown; token?: unknown }>(req);
+  const body = await readJson<{ email?: unknown; source?: unknown; item?: unknown; consent?: unknown; page?: unknown; utm?: unknown; token?: unknown }>(req);
   if (!body) return error(400, "invalid", "Something broke on our end. Try again in a moment.");
   if (!isEmail(body.email)) return error(422, "invalid_email", "That email doesn't look right. Check for typos?");
   const blocked = await guard(req, "newsletter", body.token);
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
     consent,
     wording: joins ? WORDING.newsletterForm : WORDING.newsletterTick,
     page: body.page,
+    item: typeof body.item === "string" && /^[a-z0-9-]{1,90}$/.test(body.item) ? body.item : null,
     utm: body.utm,
   });
   // Lets this browser answer the optional "What do you work on?" for this email only.

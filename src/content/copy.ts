@@ -21,8 +21,32 @@ const G_BOOK = "Book a call";
 const G_BUFF = "Buff AI";
 const G_NL = "Newsletter page";
 const G_LEGAL = "Legal pages";
+const G_START = "Start here page";
+const G_MC = "Masterclasses and e-books";
+const G_HOST = "Host a masterclass";
 
 export const COPY: CopyField[] = [
+  // ── Start here (round 2 suggested additions) ────────────────────
+  f(G_START, "start.title", "Heading", "line", "New here? Start with these."),
+  f(G_START, "start.intro", "Line under the heading", "text", "Five pieces that show what this site is about. Ten minutes each, give or take."),
+  f(G_START, "start.picks", "The five pieces (one link per line)", "list", "/blog/why-now\n/automations\n/ai-in-marketing\n/templates/hooks-you-can-use\n/blog/the-case-for-the-ugly-ad", "Paste the page addresses, such as /blog/why-now. Up to five; the order here is the order on the page."),
+  // ── Masterclasses and e-books (round 1) ─────────────────────────
+  f(G_MC, "mc.hero", "Masterclasses: line under the heading", "text", "Live sessions of 60 to 90 minutes, taught by working marketers. A small ticket, a real room, and the recording to keep."),
+  f(G_MC, "mc.sample", "Show the sample session card", "line", "yes", "yes or no. Turn it off once a real session is listed."),
+  f(G_MC, "mc.faq", "Masterclasses: questions people ask", "markdown", "## What time are sessions?\nEvenings or weekends, India time. Every page shows the time in IST.\n## Can I get a refund?\nEach session shows its own rule beside the button. You can usually move your seat to another session.\n## Do I get the recording?\nYes, in your account after the session.\n## Is there a certificate?\nYes, a certificate of attendance in your account after the session.\n## Which language?\nEnglish, unless the session says otherwise."),
+  f(G_MC, "ebooks.intro", "E-books: line under the heading", "text", "Short, practical e-books for working marketers. Read one on a commute, use it on Monday."),
+  // ── Host a masterclass (round 1) ────────────────────────────────
+  f(G_HOST, "host.hero", "Line under the heading", "text", "For working marketers, niche creators, freelancers and agency owners who do the work every day."),
+  f(G_HOST, "host.faq", "Questions hosts ask", "markdown", "## What is the revenue share?\nYou get an agreed share of every ticket and recording sale, set in writing before the session is announced.\n## When do I get paid?\nWithin 7 days of the session, by UPI or NEFT.\n## Who owns the recording?\nYou keep the rights to your material. Marketers Buffet may sell the recording for the period agreed.\n## How much time does it take?\nAbout 4 to 6 hours: a planning call, preparing the session, and teaching live."),
+  f(G_HOST, "host.g1.title", "Guide 1: title", "line", "How a Marketers Buffet masterclass works, start to finish"),
+  f(G_HOST, "host.g1.summary", "Guide 1: summary", "text", "The full journey from your application to payout, so you know what to expect at each step."),
+  f(G_HOST, "host.g1.body", "Guide 1: text", "markdown", "You apply with a topic and three learning outcomes. We get on a 20-minute call to shape the session. We fix a date, build the event page and start selling tickets two to three weeks ahead. You teach live for 60 to 90 minutes, including Q&A. We send the recording to attendees and pay your share within 7 days of the session."),
+  f(G_HOST, "host.g2.title", "Guide 2: title", "line", "How you get paid as a host"),
+  f(G_HOST, "host.g2.summary", "Guide 2: summary", "text", "Revenue share, payout timing and what you can see in your earnings report."),
+  f(G_HOST, "host.g2.body", "Guide 2: text", "markdown", "You earn a fixed share of every ticket and recording sale for your session. The share is agreed in writing before we announce the event. After the session, you get a short report showing tickets sold, gross revenue, gateway fees and your payout. Payouts go to your bank account by UPI or NEFT."),
+  f(G_HOST, "host.g3.title", "Guide 3: title", "line", "Planning a session people pay for"),
+  f(G_HOST, "host.g3.summary", "Guide 3: summary", "text", "How to pick a topic, structure 75 minutes and keep a live room engaged."),
+  f(G_HOST, "host.g3.body", "Guide 3: text", "markdown", "Pick one problem your audience faces this month, not a broad subject. Promise one clear outcome. Split the session into a short setup, two or three worked examples from your real work, and a long Q&A. Share one template or checklist attendees can use the same day."),
   // ── Contact and social ──────────────────────────────────────────
   f(G_SITE, "site.owner", "Your name", "line", "Anupam Harsh"),
   f(G_SITE, "site.role", "Role", "line", "Marketing Executive"),
