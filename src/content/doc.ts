@@ -11,7 +11,8 @@ import { slugify } from "@/lib/text";
 export type MarkType = "bold" | "italic" | "underline" | "strike" | "code" | "highlight" | "link";
 export type Mark = { type: MarkType; attrs?: { href?: string } };
 export type DocNode = { type: string; attrs?: Record<string, unknown>; content?: DocNode[]; text?: string; marks?: Mark[] };
-export type Doc = { type: "doc"; content: DocNode[] };
+/** `attrs.arr` marks a text arranged freely (src/content/arrange.ts). */
+export type Doc = { type: "doc"; content: DocNode[]; attrs?: Record<string, unknown> };
 
 export const emptyDoc = (): Doc => ({ type: "doc", content: [{ type: "paragraph" }] });
 

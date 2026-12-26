@@ -3,7 +3,9 @@ import { BLOG_TAGS } from "@/content/types";
 import { bodyText } from "@/content";
 import { plain } from "@/lib/text";
 import { getPosts } from "@/lib/server/content";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { PageEnd } from "@/components/article/PageEnd";
 import { PostCard } from "@/components/cards";
@@ -18,9 +20,12 @@ export const revalidate = 300;
 export default async function BlogPage() {
   const all = await getPosts();
   return (
-    <>
-      <SectionHeader section="blog" />
-      <section className="on-offwhite pad" aria-label="Posts">
+    <EditablePage
+      page="blog"
+      header={{ info: SECTIONS["blog"], pattern: HEADER_LOOK["blog"].pattern }}
+      slots={{
+        list: (
+          <section className="on-offwhite pad" aria-label="Posts">
         <div className="shell">
           <FilterGrid
             kind="blog"
@@ -38,7 +43,9 @@ export default async function BlogPage() {
           />
         </div>
       </section>
-      <PageEnd kind="blog" slug="index" />
-    </>
+        ),
+        end: <PageEnd kind="blog" slug="index" />,
+      }}
+    />
   );
 }

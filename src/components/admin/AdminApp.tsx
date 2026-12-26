@@ -11,6 +11,9 @@ import { SiteText } from "./SiteText";
 import { Moderation } from "./Moderation";
 import { PeopleTable } from "./PeopleTable";
 import { Requests } from "./Requests";
+import { ProfilePhotos } from "./ProfilePhotos";
+import { PageEditor } from "./PageEditor";
+import { StickerLibrary } from "./stickers/StickerLibrary";
 
 type Role = "admin" | "editor";
 type Tab = { id: string; label: string; admin?: boolean; group: string };
@@ -21,10 +24,13 @@ const TABS: Tab[] = [
   { id: "automations", label: "Automations", group: "Content" },
   { id: "ai-edge", label: "AI in marketing", group: "Content" },
   { id: "templates", label: "Templates", group: "Content" },
+  { id: "pages", label: "Page editor", group: "Site" },
   { id: "text", label: "Site text", group: "Site" },
   { id: "media", label: "Pictures", group: "Site" },
+  { id: "stickers", label: "Stickers", group: "Site" },
   { id: "comments", label: "Comments", group: "People" },
   { id: "requests", label: "Requests", group: "People" },
+  { id: "photos", label: "Profile pictures", group: "People" },
   { id: "searches", label: "Searches with no results", group: "People" },
   { id: "people", label: "People and emails", admin: true, group: "People" },
   { id: "orders", label: "Orders", admin: true, group: "People" },
@@ -105,8 +111,10 @@ export function AdminApp() {
       <div className="min-w-0">
         {tab === "overview" ? <Overview go={go} role={me.role} /> : null}
         {(["blog", "automations", "ai-edge", "templates"] as Kind[]).includes(tab as Kind) ? <ContentList kind={tab as Kind} /> : null}
+        {tab === "pages" ? <PageEditor /> : null}
         {tab === "text" ? <SiteText /> : null}
         {tab === "media" ? <MediaLibrary /> : null}
+        {tab === "stickers" ? <StickerLibrary /> : null}
         {tab === "comments" ? (
           <div className="grid grid-cols-1 gap-5">
             <h2 className="text-[1.125rem] font-extrabold">Comments</h2>
@@ -115,6 +123,7 @@ export function AdminApp() {
         ) : null}
         {tab === "people" && me.role === "admin" ? <PeopleTable /> : null}
         {tab === "requests" ? <Requests /> : null}
+        {tab === "photos" ? <ProfilePhotos /> : null}
         {tab === "searches" ? <DataTable what="searches" /> : null}
         {tab === "orders" && me.role === "admin" ? <DataTable what="orders" /> : null}
         {tab === "calls" && me.role === "admin" ? <DataTable what="calls" /> : null}

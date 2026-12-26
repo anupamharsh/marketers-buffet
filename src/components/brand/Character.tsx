@@ -136,8 +136,11 @@ export function Character({
   onToggle,
   label,
   tag,
+  face: rest,
 }: {
   id: CharacterId;
+  /** Page editor: a different resting face */
+  face?: { eyes?: string; mouth?: string };
   className?: string;
   /** Called with the new tapped state (the homepage uses it to swap Buff AI's quick questions). */
   onToggle?: (tapped: boolean) => void;
@@ -147,7 +150,8 @@ export function Character({
   const p = positions[id];
   const [tapped, setTapped] = useState(false);
   const [hover, setHover] = useState(false);
-  const face = tapped || hover ? p.tapped : p.default;
+  const resting = rest?.eyes || rest?.mouth ? { ...p.default, ...(rest.eyes ? { eyes: rest.eyes, extra: "" } : {}), ...(rest.mouth ? { mouth: rest.mouth } : {}) } : p.default;
+  const face = tapped || hover ? p.tapped : resting;
   const name = CHARACTER_NAMES[id];
   return (
     <button

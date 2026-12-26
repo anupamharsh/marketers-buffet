@@ -13,12 +13,13 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { Doc } from "@/content/doc";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
-import { BeforeAfterNode, ButtonNode, Callout, CaptionTable, Column, Columns, DownloadNode, Figure, Legacy, Prompt, Takeaways, VideoNode } from "./nodes";
+import { LayoutAttrs, Spacer, TextBox, StickerNode, BeforeAfterNode, ButtonNode, Callout, CaptionTable, Column, Columns, DownloadNode, Figure, Legacy, Prompt, Takeaways, VideoNode } from "./nodes";
 import { FindReplace, find } from "./findReplace";
 import { cleanPastedHtml, plainParagraphs } from "./paste";
 import { insertBox, toggleColumns, toggleDetails, toggleTextBox, toggleWrapper } from "./commands";
 import { dataUrlToBlob, usePictureImport, usePictureUpload } from "../pictures/upload";
 import { PictureDialog } from "../pictures/PictureDialog";
+import { StickerPicker } from "../stickers/lib";
 
 /*
  * The writing editor (round 2): one big page like Google Docs. Paste the whole draft,
@@ -26,11 +27,11 @@ import { PictureDialog } from "../pictures/PictureDialog";
  * scrolling; a small toolbar appears beside selected text; "/" opens the special boxes.
  */
 
-export type WritingHandle = { busy: () => number; focus: () => void };
+export type WritingHandle = { busy: () => number; focus: () => void; doc: () => Doc | null };
 
 const own = (src: string) => src.startsWith("/") || /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\//.test(src);
 
-type Action = { id: string; label: string; hint?: string; words?: string; icon?: Parameters<typeof Icon>[0]["name"]; run: (e: Editor, ui: { picture: () => void }) => void };
+type Action = { id: string; label: string; hint?: string; words?: string; icon?: Parameters<typeof Icon>[0]["name"]; run: (e: Editor, ui: { picture: () => void; sticker: () => void }) => void };
 
 /** The "Special" list, also shown by typing "/". */
 const SPECIAL: Action[] = [
@@ -59,6 +60,7 @@ const SLASH: Action[] = [
   { id: "numbers", label: "Numbers", words: "list numbered ordered", run: (e) => e.chain().focus().toggleOrderedList().run() },
   { id: "checklist", label: "Checklist", words: "todo checklist tasks", run: (e) => e.chain().focus().toggleTaskList().run() },
   { id: "picture", label: "Picture", words: "image picture photo", run: (_e, ui) => ui.picture() },
+  { id: "sticker", label: "Sticker", hint: "From the sticker library", words: "sticker", run: (_e, ui) => ui.sticker() },
   { id: "table", label: "Table", words: "table grid", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { id: "divider", label: "Divider", words: "line divider rule", run: (e) => e.chain().focus().setHorizontalRule().run() },
   ...SPECIAL,
@@ -95,6 +97,7 @@ export const WritingEditor = forwardRef<
   const inflight = useRef(new Set<string>());
   const [busy, setBusy] = useState(0);
   const [picOpen, setPicOpen] = useState(false);
+  const [stickerOpen, setStickerOpen] = useState(false);
   const [special, setSpecial] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [findOpen, setFindOpen] = useState(false);
@@ -200,7 +203,7 @@ export const WritingEditor = forwardRef<
     // Remove the "/word" that opened the menu, then apply.
     ed.chain().focus().deleteRange({ from: $from.start(), to: $from.pos }).run();
     setSlash(null);
-    a.run(ed, { picture: () => setPicOpen(true) });
+    a.run(ed, { picture: () => setPicOpen(true), sticker: () => setStickerOpen(true) });
   }, []);
 
   // Tiptap compares its options on every render and reconfigures when they differ, so the
@@ -239,6 +242,10 @@ export const WritingEditor = forwardRef<
       Columns,
       Column,
       Legacy,
+      StickerNode,
+      TextBox,
+      Spacer,
+      LayoutAttrs,
       FindReplace,
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -353,6 +360,7 @@ export const WritingEditor = forwardRef<
   useImperativeHandle(ref, () => ({
     busy: () => inflight.current.size + busy,
     focus: () => editorRef.current?.commands.focus(),
+    doc: () => (editorRef.current ? (editorRef.current.getJSON() as Doc) : null),
   }));
 
   if (!editor) return <div className="ed-page reading min-h-[50vh]" />;
@@ -442,6 +450,9 @@ export const WritingEditor = forwardRef<
           <Btn label="Picture" onClick={() => setPicOpen(true)}>
             <Icon name="photo" size={17} />
           </Btn>
+          <Btn label="Sticker" onClick={() => setStickerOpen(true)}>
+            <Icon name="star" size={17} />
+          </Btn>
           <Btn label="Table" on={inTable} onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
             <Icon name="layout-grid" size={17} />
           </Btn>
@@ -477,7 +488,7 @@ export const WritingEditor = forwardRef<
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
                       setSpecial(false);
-                      a.run(editor, { picture: () => setPicOpen(true) });
+                      a.run(editor, { picture: () => setPicOpen(true), sticker: () => setStickerOpen(true) });
                     }}
                   >
                     <span className="font-bold">{a.label}</span>
@@ -666,6 +677,16 @@ export const WritingEditor = forwardRef<
         {words.toLocaleString("en-IN")} words · {Math.max(1, Math.round(words / 220))} min read{busy ? ` · copying ${busy} picture${busy === 1 ? "" : "s"}…` : ""}
       </p>
 
+      <StickerPicker
+        open={stickerOpen}
+        onClose={() => setStickerOpen(false)}
+        onPick={(st) => {
+          const ed = editorRef.current!;
+          const $pos = ed.state.selection.$to;
+          const after = $pos.depth > 0 ? $pos.after(1) : $pos.pos;
+          ed.chain().focus().insertContentAt(after, { type: "sticker", attrs: { sticker: st.id } }).run();
+        }}
+      />
       <PictureDialog
         open={picOpen}
         slot="inline"

@@ -16,15 +16,19 @@ export async function GET(req: Request) {
   const kind = u.searchParams.get("kind") || "";
   const slug = u.searchParams.get("slug") || "";
   if (!KINDS.has(kind) || !SLUG.test(slug)) return error(400, "invalid", "Bad request");
-  const rows = await q<{ id: string; name: string; position: string | null; company: string | null; body: string; created_at: string; user_id?: string | null; avatar?: string | null }>(
-    `select id, name, position, company, body, created_at, user_id from mb.comments
-     where kind = $1 and slug = $2 and status = 'approved' order by created_at asc limit 200`,
+  const rows = await q<{ id: string; name: string; position: string | null; company: string | null; body: string; created_at: string; reply: string | null; user_id?: string | null; avatar?: string | null; avatar_bg?: string | null; photo_url?: string | null; face?: unknown }>(
+    `select c.id, c.name, c.position, c.company, c.body, c.created_at, c.reply, c.user_id, p.avatar, p.avatar_bg, p.photo_url
+     from mb.comments c left join mb.profiles p on p.user_id = c.user_id
+     where c.kind = $1 and c.slug = $2 and c.status = 'approved' order by c.created_at asc limit 200`,
     [kind, slug],
   );
   // Signed-in commenters show their profile character; the account id itself is never sent.
   for (const r of rows) {
-    r.avatar = r.user_id ? avatarFor(r.user_id) : null;
+    r.face = r.user_id ? { photo: r.photo_url ?? null, avatar: r.avatar || avatarFor(r.user_id), bg: r.avatar_bg ?? null } : null;
     delete r.user_id;
+    delete r.avatar;
+    delete r.avatar_bg;
+    delete r.photo_url;
   }
   return NextResponse.json({ ok: true, comments: rows }, { headers: { "cache-control": "public, max-age=30, s-maxage=60" } });
 }
@@ -45,8 +49,8 @@ export async function POST(req: Request) {
   const user = await getUser(req);
   // Signed-in people skip the name fields: the name comes from their profile or email.
   if (!name && user) {
-    const p = await q<{ name: string | null }>("select name from mb.profiles where user_id = $1", [user.id]);
-    name = p[0]?.name?.trim() || (user.email ?? "").split("@")[0].replace(/[._+-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 60);
+    const p = await q<{ name: string | null; display_name: string | null }>("select name, display_name from mb.profiles where user_id = $1", [user.id]);
+    name = p[0]?.display_name?.trim() || p[0]?.name?.trim() || (user.email ?? "").split("@")[0].replace(/[._+-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 60);
   }
   if (!name) return error(422, "invalid_name", "Add your name so people know who's talking.");
   if (text.length < 2) return error(422, "invalid_body", "Write a little more so others know what you mean.");

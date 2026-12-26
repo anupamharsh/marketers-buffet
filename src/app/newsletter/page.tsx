@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import { EditablePage } from "@/components/page/EditablePage";
 import { getCopy, getSite, photosFrom } from "@/lib/server/content";
 import { readerCount } from "@/lib/server/people";
 import { Markdownish } from "@/components/legal/Markdownish";
@@ -38,6 +39,10 @@ export default async function NewsletterPage() {
   const photo = photosFrom(c)[0];
   const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" }).toUpperCase();
   return (
+    <EditablePage
+      page="newsletter"
+      slots={{
+        body: (
     <div className="on-lilac pattern pat-newsletter relative pb-20 pt-28 md:pt-32">
       <div className="shell grid gap-10">
         {/* 1. Top */}
@@ -121,5 +126,8 @@ export default async function NewsletterPage() {
         </section>
       </div>
     </div>
+        ),
+      }}
+    />
   );
 }

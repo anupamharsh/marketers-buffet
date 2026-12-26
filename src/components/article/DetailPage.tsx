@@ -3,7 +3,8 @@ import type { Block, Doc, Kind, Pic } from "@/content/types";
 import { SECTIONS } from "@/content/site";
 import { Character } from "@/components/brand/Character";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
-import { Body } from "./Doc";
+import { ItemBody } from "./ItemBody";
+import { isArranged } from "@/content/arrange";
 import { CardArt } from "@/components/ui/CardArt";
 import { ShareBar } from "./ShareBar";
 import { TrackView } from "./TrackView";
@@ -33,7 +34,7 @@ export function DetailPage({
   pills: ReactNode;
   date: string;
   /** Page text and the optional top picture. */
-  item: { doc?: Doc; body?: Block[]; top?: Pic };
+  item: { doc?: Doc; body?: Block[]; top?: Pic; category?: string; noRules?: boolean };
   /** Private draft preview: no view counting, sharing or comments. */
   preview?: boolean;
   children?: ReactNode;
@@ -61,10 +62,10 @@ export function DetailPage({
         </header>
         <div className="on-offwhite">
           <div className="shell pb-16 pt-12 md:pt-16">
-            <div id="article-body" className="mx-auto max-w-[680px]">
-              {item.top ? <CardArt kind={k} seed={slug} image={item.top} sizes="(min-width: 768px) 680px, 100vw" className="mb-10 aspect-[16/9] w-full rounded-[20px]" /> : null}
-              <Body item={item} page={path.slice(1)} />
-              {preview ? null : <ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />}
+            <div id="article-body" className={isArranged(item.doc) ? "" : "mx-auto max-w-[680px]"}>
+              {item.top ? <CardArt kind={k} seed={slug} image={item.top} sizes="(min-width: 768px) 680px, 100vw" className="mx-auto mb-10 aspect-[16/9] w-full max-w-[680px] rounded-[20px]" /> : null}
+              <ItemBody item={item} page={path.slice(1)} kind={k} slug={slug} category={item.category} noRules={item.noRules} />
+              {preview ? null : <div className="mx-auto max-w-[680px]"><ShareBar title={title} path={path} save={<BookmarkButton kind={k} slug={slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} /></div>}
             </div>
           </div>
         </div>

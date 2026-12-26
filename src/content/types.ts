@@ -29,6 +29,8 @@ export type Writing = {
   seoTitle?: string;
   seoDescription?: string;
   tags?: string[];
+  /** Sticker rules skip this page (one switch per post). */
+  noRules?: boolean;
 };
 
 /** Flexible body blocks (handoff: "CMS blocks needed") */

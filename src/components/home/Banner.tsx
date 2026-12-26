@@ -5,6 +5,7 @@ import { CHARACTER_LINES } from "@/content/site";
 import { Character, CHARACTER_NAMES, type CharacterId } from "@/components/brand/Character";
 import { LogoIcon } from "@/components/brand/Logo";
 import { openBuff, QUICK } from "@/lib/buff";
+import { Band, Btn, Txt, useSec, useTxtValue } from "@/components/page/Section";
 
 /** The crew along the bottom of the banner (design 01), Buff in the middle. */
 /** Round 2: the name and page shown above each banner character on hover, focus or first tap. */
@@ -48,6 +49,8 @@ export function Banner({ title, line, quick }: { title: string; line: string; qu
   const [picked, setPicked] = useState<CharacterId | null>(null);
   const [key, setKey] = useState(0); // remounts the crew so only the latest tapped character stays tapped
   const said = picked ? CHARACTER_LINES[picked] : null;
+  const s = useSec();
+  const heading = useTxtValue("title", title, "home.hero.title");
 
   function ask(e: FormEvent) {
     e.preventDefault();
@@ -57,28 +60,26 @@ export function Banner({ title, line, quick }: { title: string; line: string; qu
   }
 
   return (
-    <section className="band pattern pat-rays on-yellow relative overflow-hidden" aria-labelledby="hero-title">
-      <div className="shell pt-28 text-center md:pt-32">
+    <Band tone="yellow" pattern="pat-rays" className="relative overflow-hidden" aria-labelledby="hero-title">
+      <div className="shell pt-28 text-center md:pt-32" style={s.alignStyle}>
         {/* Line breaks come only from the admin (Enter in Site text › Hero headline). */}
         {/* Line breaks come only from the admin (Enter in Site text › Hero headline). On small
             screens the text shrinks just enough for the longest line to fit (Manrope 800 with this
             tracking is about 0.47em a character; 0.5 leaves a margin), but never below 1.75rem,
             so a very long line still wraps instead of becoming tiny. */}
-        <h1
+        <Txt
+          as="h1"
           id="hero-title"
-          className="h1 mx-auto max-w-[1100px] whitespace-pre-line"
-          style={{ fontSize: `min(clamp(2.5rem, 5.6vw, 4.5rem), max(1.75rem, calc((100vw - 2.5rem) / ${(Math.max(...title.trim().split("\n").map((l) => l.trim().length), 1) * 0.5).toFixed(2)})))` }}
-        >
-          {title.trim()}
-        </h1>
-        <p className="lead mx-auto mt-5 max-w-[560px]">{line}</p>
+          slot="title"
+          copyKey="home.hero.title"
+          def={title.trim()}
+          className="h1 mx-auto block max-w-[1100px] whitespace-pre-line"
+          style={{ fontSize: `min(clamp(2.5rem, 5.6vw, 4.5rem), max(1.75rem, calc((100vw - 2.5rem) / ${(Math.max(...heading.trim().split("\n").map((l) => l.trim().length), 1) * 0.5).toFixed(2)})))` }}
+        />
+        <Txt as="p" slot="line" copyKey="home.hero.line" def={line} className="lead mx-auto mt-5 block max-w-[560px]" />
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/blog" className="btn btn-main">
-            Read the blog
-          </Link>
-          <Link href="/templates" className="btn btn-second">
-            Grab a template
-          </Link>
+          <Btn slot="main" def={{ label: "Read the blog", href: "/blog", style: "main" }} />
+          <Btn slot="second" def={{ label: "Grab a template", href: "/templates", style: "second" }} />
         </div>
 
         {/* Buff AI bar */}
@@ -142,6 +143,6 @@ export function Banner({ title, line, quick }: { title: string; line: string; qu
           </div>
         </div>
       </div>
-    </section>
+    </Band>
   );
 }

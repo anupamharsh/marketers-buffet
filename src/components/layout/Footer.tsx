@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import { legal } from "@/content/site";
+import type { SiteLayout } from "@/content/page-layout";
+import { useEdit } from "@/components/page/store";
 import type { SiteInfo } from "@/lib/server/content";
 import { track } from "@/lib/analytics";
 import { Logo } from "@/components/brand/Logo";
@@ -16,39 +18,17 @@ type FooterLink = { href: string; label: string; external?: boolean; social?: "i
  * Four columns on desktop, two on tablet; on phones each link column opens with a tap.
  * Links are 17px with at least 44px of tap height and underline on hover.
  */
-export function Footer({ site }: { site: SiteInfo }) {
+export function Footer({ site, footer }: { site: SiteInfo; footer: SiteLayout["footer"] }) {
   const path = usePathname();
+  const e = useEdit();
   if (path.startsWith("/admin")) return null;
 
-  const columns: { title: string; links: FooterLink[] }[] = [
-    {
-      title: "Read",
-      links: [
-        { href: "/blog", label: "Blog" },
-        { href: "/automations", label: "Automations" },
-        { href: "/ai-edge", label: "AI in Marketing" },
-        { href: "/newsletter", label: "Newsletter" },
-      ],
-    },
-    {
-      title: "Get",
-      links: [
-        { href: "/templates", label: "Templates" },
-        { href: "/masterclasses", label: "Masterclasses" },
-        { href: "/masterclasses/ebooks", label: "E-books" },
-        { href: "/stickers", label: "Sticker packs" },
-      ],
-    },
-    {
-      title: "Talk",
-      links: [
-        { href: "/book-a-call", label: "Book a Call" },
-        { href: "/masterclasses/host", label: "Host a masterclass" },
-        { href: "/about", label: "About" },
-        { href: `mailto:${site.email}`, label: "Email", external: true },
-      ],
-    },
-  ];
+  const columns: { title: string; links: FooterLink[] }[] = (e.mode !== "live" && e.site ? e.site.footer : footer).map((c) => ({
+    title: c.title,
+    links: c.links
+      .filter((l) => !l.hidden)
+      .map((l) => ({ label: l.label, href: l.href.replace("{email}", site.email), external: /^(mailto:|https?:)/.test(l.href) })),
+  }));
 
   return (
     <footer className="on-indigo mt-auto" aria-label="Site footer">

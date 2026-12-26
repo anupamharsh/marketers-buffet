@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import { EditablePage } from "@/components/page/EditablePage";
 import Link from "next/link";
 import { getCopy, getSite, lines, photosFrom, siteFrom } from "@/lib/server/content";
 import { rich } from "@/lib/text";
@@ -34,6 +35,10 @@ export default async function AboutPage() {
   const SKILLS = lines(copy["about.skills"]);
   const JOURNEY = lines(copy["about.journey"]);
   return (
+    <EditablePage
+      page="about"
+      slots={{
+        body: (
     <>
       <header className="band on-offwhite">
         <div className="shell grid items-center gap-10 pb-14 pt-28 md:grid-cols-[1fr_auto] md:pb-16 md:pt-32">
@@ -127,5 +132,8 @@ export default async function AboutPage() {
         </div>
       </section>
     </>
+        ),
+      }}
+    />
   );
 }

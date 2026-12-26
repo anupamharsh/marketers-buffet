@@ -140,7 +140,7 @@ export function FilterGrid({
 
   return (
     <>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <div className="relative">
           <label htmlFor={`${id}-q`} className="sr-only">
             {searchLabel}
@@ -151,7 +151,7 @@ export function FilterGrid({
           <input id={`${id}-q`} type="search" className="field !h-16 !pl-16 !text-[1.15rem] font-semibold" placeholder={searchLabel} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
         </div>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div role="group" aria-label={label} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+          <div role="group" aria-label={label} className="no-scrollbar -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1">
             {[{ value: "all", label: "All" }, ...usable].map((f) => (
               <button key={f.value} type="button" className="pill shrink-0" aria-pressed={active === f.value} onClick={() => setActive(f.value)}>
                 {f.label}

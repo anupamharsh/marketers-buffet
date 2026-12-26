@@ -9,6 +9,8 @@ import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
 import { Chips, fail, Field, Select, slugify, TextArea, TextInput, Toggle, useAdminApi, type Item } from "./kit";
 import { WritingEditor, type WritingHandle } from "./editor/WritingEditor";
+import { ArrangeView } from "./editor/ArrangeView";
+import { isArranged, readingCheck } from "@/content/arrange";
 import { PictureField } from "./pictures/PictureField";
 import { FileRow } from "./TemplateFiles";
 
@@ -152,6 +154,8 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
   const [more, setMore] = useState(false);
   const [tick, setTick] = useState(0);
   const [editorKey, setEditorKey] = useState(0);
+  /** Write: typing and pasting. Arrange: moving things around (not for template pages). */
+  const [view, setView] = useState<"write" | "arrange">("write");
 
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -327,6 +331,21 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
     const missing = inText.filter((p) => !p.src).length;
     if (noAlt) out.push({ level: "warn", text: `${noAlt} picture${noAlt === 1 ? "" : "s"} in the text ${noAlt === 1 ? "has" : "have"} no alt text. Click a picture, then "Change, alt text, caption".` });
     if (missing) out.push({ level: "warn", text: `${missing} picture${missing === 1 ? " is" : "s are"} missing in the text (a paste that didn't copy). Upload ${missing === 1 ? "it" : "them"} again or remove the box.` });
+    // Sticker warnings (they inform; they never stop publishing).
+    for (const x of docs) {
+      const top = x.content;
+      const at = top.map((n, i) => (n.type === "sticker" ? i : -1)).filter((i) => i >= 0);
+      if (at.length > 4) out.push({ level: "warn", text: `${at.length} stickers in one text. Four is plenty.` });
+      const wordsBetween = (a: number, b: number) => top.slice(a + 1, b).reduce((n, node) => n + JSON.stringify(node).split(/"text":"/).slice(1).join(" ").split(/\s+/).length, 0);
+      if (at.some((p, k) => k > 0 && wordsBetween(at[k - 1], p) < 120)) out.push({ level: "warn", text: "Two stickers are close together: more than one in the same screen." });
+      if (at.some((p) => [top[p - 1], top[p + 1]].some((n) => n && (/₹|refund|price|safety|warning/i.test(JSON.stringify(n)) || (n.type === "callout" && n.attrs?.variant === "warning")))))
+        out.push({ level: "warn", text: "A sticker sits next to a price, refund or safety note. Move it so the note stays serious." });
+      if (top.some((n) => (n.attrs?.lay as { ts?: string } | undefined)?.ts === "s")) out.push({ level: "warn", text: "Some words are set to Small: they may be too small to read on a phone." });
+      if (isArranged(x)) {
+        const n = readingCheck(x).filter((c) => !c.ok).length;
+        if (n) out.push({ level: "warn", text: `The reading check lists ${n} thing${n === 1 ? "" : "s"} that could read better. See Arrange, Reading check.` });
+      }
+    }
     if (kind === "templates" && d.price !== null && !(d.files || []).some((f: Item) => f.key)) out.push({ level: "warn", text: "No file for buyers yet. Upload one in Settings, Files buyers get." });
     return out;
   }
@@ -485,6 +504,29 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
           <span className="text-sm font-extrabold capitalize">{original ? meta.one : `New ${meta.one}`}</span>
           <span className={`adm-pill ${isLive ? (scheduled ? "bg-paleyellow" : "bg-mint") : "bg-indigo/[0.07]"}`}>{isLive ? (scheduled ? "Scheduled" : "Live") : "Draft"}</span>
           {isLive && changes ? <span className="adm-pill bg-pink">Changes not live yet</span> : null}
+          {kind !== "templates" ? (
+            <div role="group" aria-label="View" className="ml-2 hidden overflow-hidden rounded-[10px] border border-indigo/15 lg:inline-flex">
+              {(["write", "arrange"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  className={`min-h-9 px-4 text-sm font-semibold ${view === v ? "bg-lilac" : "bg-white hover:bg-offwhite"}`}
+                  onClick={() => {
+                    if (v === view) return;
+                    if (v === "arrange") {
+                      const d = editors.current[0]?.doc();
+                      if (d) set({ doc: d });
+                      setFocus(false);
+                    } else setEditorKey((k) => k + 1);
+                    setView(v);
+                  }}
+                >
+                  {v === "write" ? "Write" : "Arrange"}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <span className={`text-sm ${save.state === "error" || save.state === "offline" ? "font-bold text-[#b3320b]" : "text-indigo/65"}`} role="status" aria-live="polite">
             {saveLabel}
           </span>
@@ -541,6 +583,16 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
       )}
 
       <div className="flex min-h-0 flex-1">
+        {view === "arrange" && kind !== "templates" ? (
+          <ArrangeView
+            value={(data.doc as Doc) ?? emptyDoc()}
+            onChange={(doc) => set({ doc })}
+            onWrite={() => {
+              setEditorKey((k) => k + 1);
+              setView("write");
+            }}
+          />
+        ) : (
         <main className="min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[760px] px-2 pb-28 pt-4 sm:px-4 sm:pt-6">
             {recover ? (
@@ -614,8 +666,9 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
             </div>
           </div>
         </main>
+        )}
 
-        {settings && !focus ? (
+        {settings && !focus && view === "write" ? (
           <aside aria-label="Settings" className="fixed inset-x-0 bottom-0 top-14 z-30 w-full overflow-y-auto border-l border-indigo/12 bg-white p-5 sm:static sm:w-[360px] sm:shrink-0">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-[1.05rem] font-extrabold">Settings</h2>
@@ -680,6 +733,7 @@ export function ArticleEditor({ kind, slug: initial, from, onClose, onSaved }: {
                   ) : null}
                 </>
               ) : null}
+              <Toggle checked={Boolean(data.noRules)} onChange={(noRules) => set({ noRules: noRules || undefined })} label="No sticker rules here" hint="Stickers placed by rules (Dashboard, Stickers) skip this page. Stickers you place yourself still show." />
               <Field label="Tags (comma between them)" hint="Help search find this page.">
                 <TextInput value={(data.tags || []).join(", ")} max={400} onChange={(v) => set({ tags: v.split(",").map((t: string) => t.trimStart()).slice(0, 12) })} placeholder="meta ads, reporting" />
               </Field>

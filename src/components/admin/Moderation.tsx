@@ -7,7 +7,7 @@ import type { Kind } from "@/content/types";
 import { formatDate } from "@/lib/text";
 import { toast } from "@/components/ui/Toaster";
 
-type C = { id: string; kind: Kind; slug: string; name: string; position: string | null; company: string | null; body: string; status: string; created_at: string };
+type C = { id: string; kind: Kind; slug: string; name: string; position: string | null; company: string | null; body: string; status: string; reply: string | null; created_at: string };
 const STATUSES = ["pending", "approved", "rejected"] as const;
 
 /** Comment approval queue. Access is checked on the server (ADMIN_EMAILS). */
@@ -78,6 +78,20 @@ export function Moderation() {
                 </Link>
               </p>
               <p className="mt-3 whitespace-pre-line break-words">{c.body}</p>
+              <form
+                className="mt-3 flex flex-col gap-2 sm:flex-row"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const reply = String(new FormData(e.currentTarget).get("reply") || "");
+                  const r = await api("/api/admin/comments", { method: "POST", body: JSON.stringify({ id: c.id, action: "reply", reply }) });
+                  toast(r.ok ? (reply.trim() ? "Reply saved. It shows under the comment." : "Reply removed.") : "That didn't work. Try again.");
+                }}
+              >
+                <textarea name="reply" className="adm-field !min-h-[44px] flex-1" rows={1} maxLength={2000} defaultValue={c.reply ?? ""} placeholder="Reply (shows under the comment, as Harsh)" aria-label="Reply" />
+                <button type="submit" className="adm-btn adm-btn-quiet shrink-0">
+                  Save reply
+                </button>
+              </form>
               <div className="mt-4 flex flex-wrap gap-2">
                 {c.status !== "approved" ? (
                   <button type="button" className="adm-btn" onClick={() => act(c.id, "approve")}>

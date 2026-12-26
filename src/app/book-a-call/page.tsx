@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getCopy, lines } from "@/lib/server/content";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { Booking } from "@/components/booking/Booking";
 
 export const metadata: Metadata = {
@@ -16,8 +18,12 @@ export default async function BookACallPage() {
   const copy = await getCopy();
   const topics = lines(copy["call.topics"]);
   return (
-    <>
-      <SectionHeader section="book-a-call" title={copy["home.call.title1"]} intro={copy["home.call.text"]} />
+    <EditablePage
+      page="book-a-call"
+      header={{ info: SECTIONS["book-a-call"], pattern: HEADER_LOOK["book-a-call"].pattern, title: copy["home.call.title1"], intro: copy["home.call.text"], titleKey: "home.call.title1", introKey: "home.call.text", }}
+      slots={{
+        body: (
+          <>
       <div className="on-offwhite">
         <div className="shell grid gap-12 pb-20 pt-20 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div className="lg:sticky lg:top-8 lg:self-start">
@@ -34,6 +40,9 @@ export default async function BookACallPage() {
           <Booking />
         </div>
       </div>
-    </>
+          </>
+        ),
+      }}
+    />
   );
 }

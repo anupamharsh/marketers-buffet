@@ -10,7 +10,9 @@ import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { CardArt } from "@/components/ui/CardArt";
 import { FormatPill, TagPill, ToolPill } from "@/components/ui/Pills";
 import { Icon } from "@/components/ui/Icon";
-import { Body, Doc, bodyHeadings } from "@/components/article/Doc";
+import { bodyHeadings } from "@/components/article/Doc";
+import { isArranged } from "@/content/arrange";
+import { ItemBody } from "@/components/article/ItemBody";
 import { Toc } from "@/components/article/Toc";
 import { ShareBar } from "@/components/article/ShareBar";
 import { TrackView } from "@/components/article/TrackView";
@@ -29,6 +31,9 @@ import { TemplateAction } from "@/components/templates/TemplateAction";
 export function BlogView({ p, site, related, preview = false }: { p: Post; site: SiteInfo; related: Post[]; preview?: boolean }) {
   const title = plain(p.title);
   const toc = bodyHeadings(p);
+  // An arranged post uses the full page width; the contents list goes above the text.
+  const arr = isArranged(p.doc);
+  const narrow = arr ? "mx-auto max-w-[680px]" : "";
   return (
     <>
       {preview ? null : <TrackView kind="blog" slug={p.slug} title={title} />}
@@ -50,11 +55,12 @@ export function BlogView({ p, site, related, preview = false }: { p: Post; site:
           </div>
         </header>
         <div className="on-offwhite">
-          <div className="shell grid gap-12 pb-16 pt-12 md:pt-16 lg:grid-cols-[200px_minmax(0,680px)] lg:gap-[clamp(48px,5vw,64px)]">
-            <aside className="lg:pt-1">
+          <div className={arr ? "shell grid gap-10 pb-16 pt-12 md:pt-16" : "shell grid gap-12 pb-16 pt-12 md:pt-16 lg:grid-cols-[200px_minmax(0,680px)] lg:gap-[clamp(48px,5vw,64px)]"}>
+            <aside className={arr ? `${narrow} w-full` : "lg:pt-1"}>
               <Toc items={toc} />
             </aside>
-            <div id="article-body" className="min-w-0">
+            <div id="article-body" className={arr ? "min-w-0" : "stk-no-left min-w-0"}>
+              <div className={narrow}>
               {p.top ? (
                 <div className="mb-10 max-w-[680px] overflow-hidden rounded-[20px]">
                   <TopPicture pic={p.top} />
@@ -76,11 +82,12 @@ export function BlogView({ p, site, related, preview = false }: { p: Post; site:
                   </ol>
                 </aside>
               ) : null}
+              </div>
               <div className="mt-10">
-                <Body item={p} page={`blog/${p.slug}`} />
+                <ItemBody item={p} page={`blog/${p.slug}`} kind="blog" slug={p.slug} category={p.tag} noRules={p.noRules} />
               </div>
               {preview ? null : (
-                <div className="max-w-[680px]">
+                <div className={`max-w-[680px] ${narrow}`}>
                   <ShareBar title={title} path={`/blog/${p.slug}`} save={<BookmarkButton kind="blog" slug={p.slug} title={title} className="shadow-[inset_0_0_0_2px_rgb(26_11_75/0.15)]" />} />
                 </div>
               )}
@@ -138,7 +145,7 @@ export function AiEdgeView({ a, related, preview = false }: { a: AiEdge; related
       title={a.title}
       line={a.line}
       date={formatDate(a.date)}
-      item={a}
+      item={{ ...a, category: a.tag }}
       preview={preview}
       pills={
         <>
@@ -233,7 +240,7 @@ export function TemplateView({ t, related, post, preview = false }: { t: Templat
                 </a>
               ) : null}
             </div>
-            {t.docAbove ? <Doc doc={t.docAbove} page={page} /> : null}
+            {t.docAbove ? <ItemBody doc={t.docAbove} page={page} kind="templates" slug={t.slug} noRules /> : null}
             <ListBlock id="inside" title="What's inside" items={t.inside} icon="check" tone="bg-mint" />
             <div className="grid gap-10 sm:grid-cols-2">
               <ListBlock id="who" title="Who it's for" items={t.whoFor} icon="user" tone="bg-lilac" />
@@ -264,7 +271,7 @@ export function TemplateView({ t, related, post, preview = false }: { t: Templat
               </section>
             ) : null}
             <ListBlock id="needs" title="What you need" items={needsOf(t)} icon="bolt" tone="bg-paleyellow" />
-            {t.docBelow ? <Doc doc={t.docBelow} page={page} /> : null}
+            {t.docBelow ? <ItemBody doc={t.docBelow} page={page} kind="templates" slug={t.slug} category={t.type} noRules={t.noRules} /> : null}
             <section aria-labelledby="rules">
               <h2 id="rules" className="h3">
                 What you may do with it

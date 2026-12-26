@@ -31,6 +31,8 @@ type Payload = {
     endTime?: string;
     attendees?: { email?: string; name?: string }[];
     metadata?: Record<string, unknown>;
+    location?: string;
+    videoCallData?: { url?: string };
     responses?: Record<string, { label?: string; value?: unknown } | undefined>;
   };
 };
@@ -59,11 +61,13 @@ export async function POST(req: Request) {
   if (status === "rescheduled" && p.rescheduleUid) {
     await q("update mb.calls set status = 'cancelled', updated_at = now() where uid = $1", [p.rescheduleUid]);
   }
+  // The video link, for "Join" in the account page (Google Meet or Cal Video).
+  const link = [p.metadata?.videoCallUrl, p.videoCallData?.url, p.location].find((v): v is string => typeof v === "string" && /^https:\/\//.test(v)) ?? null;
   await q(
-    `insert into mb.calls (uid, email, name, title, start_at, end_at, status) values ($1, lower($2), $3, $4, $5, $6, $7)
+    `insert into mb.calls (uid, email, name, title, start_at, end_at, status, join_url) values ($1, lower($2), $3, $4, $5, $6, $7, $8)
      on conflict (uid) do update set start_at = coalesce($5, mb.calls.start_at), end_at = coalesce($6, mb.calls.end_at),
-       title = coalesce($4, mb.calls.title), status = $7, updated_at = now()`,
-    [p.uid, who.email.slice(0, 254), (who.name || "").slice(0, 80), (p.title || "").slice(0, 160), p.startTime ?? null, p.endTime ?? null, status === "rescheduled" ? "booked" : status],
+       title = coalesce($4, mb.calls.title), status = $7, join_url = coalesce($8, mb.calls.join_url), updated_at = now()`,
+    [p.uid, who.email.slice(0, 254), (who.name || "").slice(0, 80), (p.title || "").slice(0, 160), p.startTime ?? null, p.endTime ?? null, status === "rescheduled" ? "booked" : status, link ? link.slice(0, 500) : null],
   );
   if (evt.triggerEvent === "BOOKING_CREATED") {
     const tick = p.responses?.newsletter;

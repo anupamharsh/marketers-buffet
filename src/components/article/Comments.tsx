@@ -5,8 +5,10 @@ import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate } from "@/lib/text";
 import type { Kind } from "@/content/types";
+import type { Face } from "@/lib/avatars";
+import { Avatar } from "@/components/ui/Avatar";
 
-type C = { id: string; name: string; position: string | null; company: string | null; body: string; created_at: string; avatar?: string | null };
+type C = { id: string; name: string; position: string | null; company: string | null; body: string; created_at: string; reply?: string | null; face?: Face | null };
 
 /**
  * Comments (handoff): name, position, company, comment; auto-filled when
@@ -36,9 +38,9 @@ export function Comments({ kind, slug, className = "mt-20" }: { kind: Kind; slug
     if (!session) return;
     api("/api/me")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { profile?: { name: string; position: string; company: string } } | null) => {
+      .then((d: { profile?: { name: string; displayName: string; position: string; company: string } } | null) => {
         if (!d?.profile) return;
-        setF((v) => ({ ...v, name: v.name || d.profile!.name, position: v.position || d.profile!.position, company: v.company || d.profile!.company }));
+        setF((v) => ({ ...v, name: v.name || d.profile!.displayName || d.profile!.name, position: v.position || d.profile!.position, company: v.company || d.profile!.company }));
       })
       .catch(() => {});
   }, [session, api]);
@@ -80,7 +82,7 @@ export function Comments({ kind, slug, className = "mt-20" }: { kind: Kind; slug
         <ol className="mt-6 grid gap-3">
           {list.map((c) => (
             <li key={c.id} className="flex gap-4 rounded-[20px] border border-indigo/14 bg-white p-5">
-              {c.avatar ? <img src={`/avatars/${c.avatar}.svg`} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full ring-[3px] ring-mint" /> : null}
+              {c.face ? <Avatar id={c.id} face={c.face} ring /> : null}
               <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2 text-[0.95rem]">
                 <span className="font-extrabold">{c.name}</span>
@@ -88,6 +90,12 @@ export function Comments({ kind, slug, className = "mt-20" }: { kind: Kind; slug
                 <span className="ml-auto text-[0.85rem] font-semibold">{formatDate(c.created_at)}</span>
               </p>
               <p className="mt-2 whitespace-pre-line break-words font-medium leading-relaxed">{c.body}</p>
+              {c.reply ? (
+                <div className="mt-3 rounded-[14px] bg-lilac/40 p-3">
+                  <p className="label">Reply from Harsh</p>
+                  <p className="mt-1 whitespace-pre-line break-words leading-relaxed">{c.reply}</p>
+                </div>
+              ) : null}
               </div>
             </li>
           ))}
@@ -105,7 +113,7 @@ export function Comments({ kind, slug, className = "mt-20" }: { kind: Kind; slug
         <form onSubmit={submit} noValidate className="mt-8 grid gap-4 rounded-[20px] border border-indigo/14 bg-white p-5 sm:p-6">
           <p className="h4">Add a comment</p>
           {session ? (
-            <p className="text-[0.95rem] font-semibold">Posting as {f.name || session.user.email}. Change your name in Account, Settings.</p>
+            <p className="text-[0.95rem] font-semibold">Posting as {f.name || session.user.email}. Change it in Account, Profile.</p>
           ) : (
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1.5 label">

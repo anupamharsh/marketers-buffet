@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Your account", robots: { index: fals
 export default function AccountPage() {
   return (
     <>
-      <PageHeader label="Account" title="Your account." />
+      <PageHeader label="Account" title="Your Account." />
       <div className="on-offwhite">
-        <div className="shell pb-20 pt-10">
+        <div className="shell pb-20 pt-8">
           <Account />
         </div>
       </div>

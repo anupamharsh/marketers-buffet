@@ -5,7 +5,9 @@ import { templateCounts } from "@/lib/server/shop";
 import { TEMPLATE_TYPES, type Format } from "@/content/types";
 import { HOW_IT_WORKS, LIST_FAQ, updatedLine } from "@/content/template-shop";
 import { formatPrice } from "@/lib/text";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { CardArt } from "@/components/ui/CardArt";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { PageEnd } from "@/components/article/PageEnd";
@@ -30,9 +32,12 @@ export default async function TemplatesPage() {
   const [templates, counts] = await Promise.all([getTemplates(), templateCounts()]);
   const featured = templates.find((t) => t.featured) ?? null;
   return (
-    <>
-      <SectionHeader section="templates" />
-      <section className="on-offwhite pad" aria-label="Templates">
+    <EditablePage
+      page="templates"
+      header={{ info: SECTIONS["templates"], pattern: HEADER_LOOK["templates"].pattern }}
+      slots={{
+        list: (
+          <section className="on-offwhite pad" aria-label="Templates">
         <div className="shell">
           <FilterGrid
             kind="templates"
@@ -88,8 +93,9 @@ export default async function TemplatesPage() {
           />
         </div>
       </section>
-
-      <section className="band on-pink pad" aria-labelledby="how-title">
+        ),
+        how: (
+          <section className="band on-pink pad" aria-labelledby="how-title">
         <div className="shell">
           <h2 id="how-title" className="h2">
             How it works
@@ -107,8 +113,9 @@ export default async function TemplatesPage() {
           </ol>
         </div>
       </section>
-
-      <section className="band on-offwhite pad" aria-labelledby="faq-title">
+        ),
+        faq: (
+          <section className="band on-offwhite pad" aria-labelledby="faq-title">
         <div className="shell">
           <h2 id="faq-title" className="h2">
             Questions people ask
@@ -116,8 +123,9 @@ export default async function TemplatesPage() {
           <Faq items={LIST_FAQ} className="mt-8" />
         </div>
       </section>
-
-      <PageEnd kind="templates" slug="index" />
-    </>
+        ),
+        end: <PageEnd kind="templates" slug="index" />,
+      }}
+    />
   );
 }

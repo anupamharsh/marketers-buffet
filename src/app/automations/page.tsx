@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { TOOLS, type ToolId } from "@/content/tools";
 import { bodyText } from "@/content";
 import { getAutomations } from "@/lib/server/content";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { PageEnd } from "@/components/article/PageEnd";
 import { AutomationCard } from "@/components/cards";
@@ -18,9 +20,12 @@ export default async function AutomationsPage() {
   const all = await getAutomations();
   const used = [...new Set(all.flatMap((a) => a.tools))] as ToolId[];
   return (
-    <>
-      <SectionHeader section="automations" />
-      <section className="on-offwhite pad" aria-label="Automations">
+    <EditablePage
+      page="automations"
+      header={{ info: SECTIONS["automations"], pattern: HEADER_LOOK["automations"].pattern }}
+      slots={{
+        list: (
+          <section className="on-offwhite pad" aria-label="Automations">
         <div className="shell">
           <FilterGrid
             kind="automations"
@@ -38,7 +43,9 @@ export default async function AutomationsPage() {
           />
         </div>
       </section>
-      <PageEnd kind="automations" slug="index" />
-    </>
+        ),
+        end: <PageEnd kind="automations" slug="index" />,
+      }}
+    />
   );
 }

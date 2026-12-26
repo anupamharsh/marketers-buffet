@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCopy } from "@/lib/server/content";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 
 export const metadata: Metadata = {
@@ -19,8 +21,12 @@ export const revalidate = 300;
 export default async function MasterclassesPage() {
   const copy = await getCopy();
   return (
-    <>
-      <SectionHeader section="masterclasses" />
+    <EditablePage
+      page="masterclasses"
+      header={{ info: SECTIONS["masterclasses"], pattern: HEADER_LOOK["masterclasses"].pattern, }}
+      slots={{
+        body: (
+          <>
       <section className="band on-offwhite pad" aria-labelledby="mc-empty">
         <div className="shell grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-center">
           <div>
@@ -50,6 +56,9 @@ export default async function MasterclassesPage() {
           </Link>
         </div>
       </section>
-    </>
+          </>
+        ),
+      }}
+    />
   );
 }

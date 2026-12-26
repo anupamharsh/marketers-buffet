@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
-import { mergeAttributes, Node } from "@tiptap/core";
+import { Extension, mergeAttributes, Node } from "@tiptap/core";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
 import { Table } from "@tiptap/extension-table";
 import type { Block } from "@/content/types";
@@ -12,6 +12,8 @@ import { renderBlock } from "@/components/article/Blocks";
 import { BlockFields } from "../BlockEditor";
 import { fail, useAdminApi } from "../kit";
 import { PictureDialog } from "../pictures/PictureDialog";
+import { StickerPicker, useStickerLib } from "../stickers/lib";
+import { STICKER_DEFAULTS, type StickerNodeAttrs } from "@/content/sticker-lib";
 
 /*
  * The writing editor's own boxes (round 2 "Formatting", the "Special" column).
@@ -413,4 +415,159 @@ export const CaptionTable = Table.extend({
   addAttributes() {
     return { ...this.parent?.(), caption: { default: "" } };
   },
+});
+
+// ── Sticker (sticker handoff): points to the library; settings for this one place ──
+function StickerView({ node, updateAttributes, deleteNode, selected }: NodeViewProps) {
+  const { lib } = useStickerLib();
+  const [open, setOpen] = useState(false);
+  const [change, setChange] = useState(false);
+  const a = node.attrs as StickerNodeAttrs;
+  const s = lib?.map[a.sticker];
+  const set = (p: Partial<StickerNodeAttrs>) => updateAttributes(p);
+  return (
+    <NodeViewWrapper className={`ed-box ${selected ? "is-selected" : ""}`} data-type="sticker" data-drag-handle>
+      <div contentEditable={false} className="flex items-start gap-3">
+        <div className="w-[96px] shrink-0" style={{ transform: `rotate(${a.tilt}deg)` }}>
+          {s ? <img src={s.src} alt="" className="w-full" draggable={false} /> : <div className="grid aspect-square place-items-center rounded-[8px] bg-lilac text-xs font-bold">{lib ? "Sticker deleted" : "…"}</div>}
+        </div>
+        <div className="grid min-w-0 flex-1 gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="ed-label">Sticker{s ? `: ${s.name}` : ""}</span>
+            <select className="ed-select" value={a.side} onChange={(e) => set({ side: e.target.value as StickerNodeAttrs["side"] })} aria-label="Where it sits" {...stop}>
+              <option value="right">Beside the text, right</option>
+              <option value="left">Beside the text, left</option>
+              <option value="between">Between paragraphs</option>
+              <option value="corner">Corner of the box above</option>
+            </select>
+            <button type="button" className="ed-mini" onClick={() => setOpen((v) => !v)}>
+              {open ? "Done" : "Settings"}
+            </button>
+            <button type="button" className="ed-mini" onClick={() => setChange(true)}>
+              Change sticker
+            </button>
+            <button type="button" className="ed-mini" onClick={() => deleteNode()} aria-label="Remove this sticker">
+              <Icon name="x" size={14} />
+            </button>
+          </div>
+          <p className="ed-hint">Attached to the block above it. {a.side === "between" ? "Sits on its own line." : "On phones it goes just after that block."}</p>
+          {open ? (
+            <div className="grid gap-2 sm:grid-cols-2" {...stop}>
+              <label className="grid gap-1 text-xs font-bold">
+                Width on a computer: {a.w}px
+                <input type="range" min={80} max={280} value={a.w} onChange={(e) => set({ w: Number(e.target.value) })} />
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                Width on a phone: {a.mw}px
+                <input type="range" min={60} max={280} value={a.mw} onChange={(e) => set({ mw: Number(e.target.value) })} />
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                Tilt: {a.tilt}°
+                <input type="range" min={-10} max={10} value={a.tilt} onChange={(e) => set({ tilt: Number(e.target.value) })} />
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                On phones
+                <select className="ed-select" value={a.ms} onChange={(e) => set({ ms: e.target.value as StickerNodeAttrs["ms"] })}>
+                  <option value="right">After the block, right</option>
+                  <option value="left">After the block, left</option>
+                  <option value="center">After the block, centred</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                Show on
+                <select className="ed-select" value={a.show} onChange={(e) => set({ show: e.target.value as StickerNodeAttrs["show"] })}>
+                  <option value="both">Computer and phone</option>
+                  <option value="desktop">Computer only</option>
+                  <option value="phone">Phone only</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                Movement
+                <select className="ed-select" value={a.move} onChange={(e) => set({ move: e.target.value as StickerNodeAttrs["move"] })}>
+                  <option value="pop">Pops in once when seen</option>
+                  <option value="wobble">Wobbles on hover</option>
+                  <option value="still">Still</option>
+                </select>
+              </label>
+              <input className="ed-input sm:col-span-2" value={a.href} placeholder="Link (optional): /templates or https://…" onChange={(e) => set({ href: e.target.value.trim() })} aria-label="Link" />
+              <label className="grid gap-1 text-xs font-bold">
+                From (India time)
+                <input type="date" className="ed-input" value={a.from} onChange={(e) => set({ from: e.target.value })} />
+              </label>
+              <label className="grid gap-1 text-xs font-bold">
+                Until
+                <input type="date" className="ed-input" value={a.until} onChange={(e) => set({ until: e.target.value })} />
+              </label>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <StickerPicker open={change} onClose={() => setChange(false)} onPick={(p) => set({ sticker: p.id })} />
+    </NodeViewWrapper>
+  );
+}
+export const StickerNode = Node.create({
+  name: "sticker",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => Object.fromEntries(Object.entries({ sticker: "", ...STICKER_DEFAULTS }).map(([k, v]) => [k, { default: v }])),
+  parseHTML: () => [{ tag: 'div[data-type="sticker"]' }],
+  renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes({ "data-type": "sticker" }, { class: HTMLAttributes.class })],
+  addNodeView: () => ReactNodeViewRenderer(StickerView),
+});
+
+// ── Free layout (Arrange view): kept on every block while writing ─────
+const LAYOUT_TYPES = ["paragraph", "heading", "bulletList", "orderedList", "taskList", "blockquote", "codeBlock", "horizontalRule", "table", "image", "prompt", "callout", "takeaways", "beforeAfter", "button", "download", "video", "columns", "details", "legacy", "sticker", "textbox", "spacer"];
+/** `lay` on blocks and `arr` on the page: set in the Arrange view, carried through Write untouched. */
+export const LayoutAttrs = Extension.create({
+  name: "layoutAttrs",
+  addGlobalAttributes: () => [
+    { types: LAYOUT_TYPES, attributes: { lay: { default: null, rendered: false, keepOnSplit: false, parseHTML: () => null } } },
+    { types: ["doc"], attributes: { arr: { default: null, rendered: false, parseHTML: () => null } } },
+  ],
+});
+
+function TextBoxView() {
+  return (
+    <NodeViewWrapper className="ed-takeaways" data-type="textbox">
+      <BoxHead label="Text box" />
+      <NodeViewContent className="ed-boxbody" />
+    </NodeViewWrapper>
+  );
+}
+/** Several paragraphs, headings or lists kept together, so they can sit beside a picture. */
+export const TextBox = Node.create({
+  name: "textbox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML: () => [{ tag: 'div[data-type="textbox"]' }],
+  renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "textbox" }), 0],
+  addNodeView: () => ReactNodeViewRenderer(TextBoxView),
+});
+
+function SpacerView({ node, updateAttributes, deleteNode, selected }: NodeViewProps) {
+  return (
+    <NodeViewWrapper className={`ed-box ${selected ? "is-selected" : ""}`} data-type="spacer" data-drag-handle>
+      <div contentEditable={false} className="flex items-center gap-3">
+        <span className="ed-label">Empty space</span>
+        <input type="range" min={8} max={400} step={8} value={node.attrs.h} onChange={(e) => updateAttributes({ h: Number(e.target.value) })} aria-label="Height" {...stop} />
+        <span className="ed-hint">{node.attrs.h}px</span>
+        <button type="button" className="ed-mini ml-auto" onClick={() => deleteNode()} aria-label="Remove this space">
+          <Icon name="x" size={14} />
+        </button>
+      </div>
+    </NodeViewWrapper>
+  );
+}
+export const Spacer = Node.create({
+  name: "spacer",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({ h: { default: 40 } }),
+  parseHTML: () => [{ tag: 'div[data-type="spacer"]' }],
+  renderHTML: () => ["div", { "data-type": "spacer" }],
+  addNodeView: () => ReactNodeViewRenderer(SpacerView),
 });

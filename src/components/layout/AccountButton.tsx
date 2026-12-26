@@ -7,6 +7,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toaster";
 import { avatarFor as pick } from "@/lib/avatars";
+import { Avatar } from "@/components/ui/Avatar";
 
 /*
  * Account button in the menu bar (round 2 "Signed in or not"):
@@ -19,17 +20,31 @@ import { avatarFor as pick } from "@/lib/avatars";
 
 export { AVATARS } from "@/lib/avatars";
 export const JUST_SIGNED_IN = "mb-just-signed-in";
+export const PROFILE_CHANGED = "mb:profile";
 
 const MENU = [
-  { href: "/account?tab=saved", label: "My library" },
+  { href: "/account?tab=library", label: "My library" },
   { href: "/account?tab=purchases", label: "Purchases" },
   { href: "/account?tab=calls", label: "Calls" },
-  { href: "/account?tab=settings", label: "Profile" },
+  { href: "/account?tab=profile", label: "Profile" },
   { href: "/account?tab=settings", label: "Settings" },
 ];
 
 export function AccountButton() {
-  const { session, ready, signOut } = useAuth();
+  const { session, ready, signOut, api } = useAuth();
+  const [mine, setMine] = useState<{ displayName: string; face: { photo: string | null; avatar: string | null; bg: string | null } } | null>(null);
+  // The profile picture and display name; the account page sends PROFILE_CHANGED after a save.
+  useEffect(() => {
+    if (!session) return setMine(null);
+    const load = () =>
+      api("/api/me/profile")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setMine(d))
+        .catch(() => {});
+    load();
+    window.addEventListener(PROFILE_CHANGED, load);
+    return () => window.removeEventListener(PROFILE_CHANGED, load);
+  }, [session, api]);
   const path = usePathname();
   const router = useRouter();
   const id = useId();
@@ -39,8 +54,8 @@ export function AccountButton() {
   const meta = (session?.user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string };
   const email = session?.user.email ?? "";
   const full = (meta.full_name || meta.name || "").trim();
-  const first = (full.split(/\s+/)[0] || email.split("@")[0].split(/[._+-]/)[0] || "there").replace(/^./, (c) => c.toUpperCase());
-  const picture = meta.avatar_url || meta.picture || "";
+  const first = mine?.displayName || (full.split(/\s+/)[0] || email.split("@")[0].split(/[._+-]/)[0] || "there").replace(/^./, (c) => c.toUpperCase());
+  const google = meta.avatar_url || meta.picture || "";
 
   useEffect(() => {
     if (!session) return;
@@ -80,9 +95,8 @@ export function AccountButton() {
   return (
     <div ref={box} className="relative shrink-0">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={`${id}-menu`} aria-label={`Your account, ${first}`} className="flex items-center gap-2 rounded-full">
-        <span className="block size-10 overflow-hidden rounded-full bg-white ring-[3px] ring-mint">
-          <img src={picture || `/avatars/${pick(session.user.id)}.svg`} alt="" width={40} height={40} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-        </span>
+        {/* Their upload, then the character they chose, then their Google picture, then a ready character. */}
+        <Avatar id={session.user.id} face={{ photo: mine?.face.photo || (!mine?.face.avatar ? google : null), avatar: mine?.face.avatar ?? pick(session.user.id), bg: mine?.face.bg }} ring />
         <span className="small hidden xl:inline">{first}</span>
       </button>
       {open ? (

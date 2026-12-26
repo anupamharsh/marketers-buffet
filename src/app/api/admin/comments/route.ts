@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const status = new URL(req.url).searchParams.get("status") || "pending";
   if (!STATUSES.has(status)) return error(400, "invalid", "Bad request");
   const rows = await q(
-    `select id, kind, slug, name, position, company, body, status, created_at from mb.comments
+    `select id, kind, slug, name, position, company, body, status, reply, created_at from mb.comments
      where status = $1 order by created_at ${status === "pending" ? "asc" : "desc"} limit 200`,
     [status],
   );
@@ -26,11 +26,17 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   if (!(await admin(req))) return error(403, "forbidden", "Not allowed.");
-  const b = await readJson<{ id?: unknown; action?: unknown }>(req);
+  const b = await readJson<{ id?: unknown; action?: unknown; reply?: unknown }>(req);
   const id = typeof b?.id === "string" && UUID.test(b.id) ? b.id : null;
   const action = typeof b?.action === "string" ? b.action : "";
   if (!id) return error(400, "invalid", "Bad request");
   switch (action) {
+    case "reply": {
+      // Shown under the comment on the site, and in the person's account.
+      const reply = typeof b?.reply === "string" ? b.reply.trim().slice(0, 2000) : "";
+      await q("update mb.comments set reply = $2, reply_at = case when $2 is null then null else now() end where id = $1", [id, reply || null]);
+      break;
+    }
     case "approve":
       await q("update mb.comments set status = 'approved' where id = $1", [id]);
       break;

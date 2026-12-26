@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { nav } from "@/content/site";
+import type { NavItem } from "@/content/page-layout";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 
 /** Phone menu (round 2): Book a Call at the top, then the same items as the desktop menu, with big tap targets. */
-export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function MobileMenu({ open, onClose, nav }: { open: boolean; onClose: () => void; nav: NavItem[] }) {
   const first = useRef<HTMLAnchorElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;

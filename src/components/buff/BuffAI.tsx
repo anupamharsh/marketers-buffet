@@ -270,7 +270,7 @@ export function BuffAI() {
       {/* The circle */}
       {!(phone && open) ? (
         <div
-          className="fixed left-0 top-0 z-[90] transition-transform duration-[1200ms] ease-in-out motion-reduce:transition-none"
+          className="roam-buff fixed left-0 top-0 z-[90] transition-transform duration-[1200ms] ease-in-out motion-reduce:transition-none"
           style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
           onPointerEnter={() => setHover(true)}
           onPointerLeave={() => setHover(false)}

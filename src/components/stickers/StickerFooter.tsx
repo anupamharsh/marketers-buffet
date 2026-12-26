@@ -5,6 +5,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { STICKER_PACKS, type FreeSticker } from "@/content/stickers";
 import { track } from "@/lib/analytics";
 import { Heading } from "@/components/ui/SectionHeader";
+import { Band, Txt } from "@/components/page/Section";
 
 /*
  * Homepage footer sticker wall (HANDOFF.md "How the homepage footer works", designs 01 and 06):
@@ -84,11 +85,11 @@ export function StickerFooter({ title, text }: { title: string; text: string }) 
   const filters = [{ id: "mix", label: view === "mix" ? "Shuffle" : "Mix" }, ...STICKER_PACKS.map((p) => ({ id: p.slug, label: p.name })), { id: "all", label: "All free ones" }];
 
   return (
-    <section className="band pattern pat-stickers on-darkpurple" aria-labelledby="footer-title">
+    <Band tone="darkpurple" pattern="pat-stickers" aria-labelledby="footer-title">
       <div className="shell pt-14 md:pt-20">
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-          <Heading id="footer-title" name="Stickers" tagline={title} />
-          <p className="max-w-[340px] text-[0.95rem]">{text}</p>
+          <Heading id="footer-title" name={<Txt slot="name" def="Stickers" />} tagline={<Txt slot="tagline" copyKey="home.footer.title" def={title} />} />
+          <Txt as="p" slot="text" copyKey="home.footer.text" def={text} className="max-w-[340px] text-[0.95rem]" />
         </div>
 
         <div role="group" aria-label="Choose stickers" className="mt-8 flex flex-wrap gap-2">
@@ -169,6 +170,6 @@ export function StickerFooter({ title, text }: { title: string; text: string }) 
           {said}
         </span>
       </div>
-    </section>
+    </Band>
   );
 }

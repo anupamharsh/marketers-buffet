@@ -2,6 +2,7 @@ import "server-only";
 import type { Doc, DocNode, Mark, MarkType } from "@/content/doc";
 import { TOOLS } from "@/content/tools";
 import { cleanBlock, str, url } from "./validate";
+import { cleanArr, cleanLay } from "@/content/arrange";
 
 /*
  * Server check for page text from the writing editor. Only the node types, attributes
@@ -99,6 +100,30 @@ const ATTRS: Record<string, (a: Obj) => Obj | null> = {
   details: (a) => ({ open: a.open === true }),
   detailsSummary: () => ({}),
   detailsContent: () => ({}),
+  // A placed sticker: points to the library by id; the picture itself is never copied here.
+  sticker: (a) => {
+    const id = str(a.sticker, 60);
+    if (!/^[\w-]{1,60}$/.test(id)) return null;
+    const n = (v: unknown, min: number, max: number, d: number) => int(v, min, max) ?? d;
+    const href = cleanHref(a.href);
+    const date = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v, 10)) ? str(v, 10) : "");
+    return {
+      sticker: id,
+      side: pick(a.side, ["right", "left", "between", "corner"] as const, "right"),
+      w: n(a.w, 80, 280, 220),
+      mw: n(a.mw, 60, 280, 150),
+      tilt: n(a.tilt, -10, 10, 4),
+      show: pick(a.show, ["both", "desktop", "phone"] as const, "both"),
+      move: pick(a.move, ["pop", "still", "wobble"] as const, "pop"),
+      href: href ?? "",
+      from: date(a.from),
+      until: date(a.until),
+      ms: pick(a.ms, ["right", "left", "center"] as const, "right"),
+    };
+  },
+  // Free layout: a text box holds several blocks as one; empty space has a height.
+  textbox: () => ({}),
+  spacer: (a) => ({ h: int(a.h, 8, 400) ?? 40 }),
   legacy: (a) => {
     const b = cleanBlock(a.block);
     return b && (b.type === "flow" || b.type === "steps" || b.type === "gallery") ? { block: b } : null;
@@ -111,9 +136,9 @@ function cell(a: Obj) {
 }
 
 /** Nodes that hold no children. */
-const LEAF = new Set(["horizontalRule", "hardBreak", "image", "beforeAfter", "button", "download", "video", "legacy"]);
+const LEAF = new Set(["horizontalRule", "hardBreak", "image", "beforeAfter", "button", "download", "video", "legacy", "sticker", "spacer"]);
 /** Nodes that must not be left empty: they get an empty paragraph. */
-const NEEDS_BLOCK = new Set(["listItem", "taskItem", "blockquote", "tableHeader", "tableCell", "callout", "takeaways", "column", "detailsContent"]);
+const NEEDS_BLOCK = new Set(["listItem", "taskItem", "blockquote", "tableHeader", "tableCell", "callout", "takeaways", "column", "detailsContent", "textbox"]);
 
 const MARKS: MarkType[] = ["bold", "italic", "underline", "strike", "code", "highlight", "link"];
 
@@ -146,6 +171,9 @@ export function cleanDoc(raw: unknown): Doc | undefined {
     const attrs = attrsOf(isObj(v.attrs) ? v.attrs : {});
     if (!attrs) return null;
     const out: DocNode = { type: v.type };
+    // Layout settings belong to the page's top-level blocks only.
+    const lay = depth === 1 && isObj(v.attrs) ? cleanLay(v.attrs.lay) : null;
+    if (lay) attrs.lay = lay;
     if (Object.keys(attrs).length) out.attrs = attrs;
     if (LEAF.has(v.type)) return out;
     const kids = (Array.isArray(v.content) ? v.content : []).map((c) => node(c, depth + 1)).filter((c): c is DocNode => c !== null);
@@ -157,5 +185,6 @@ export function cleanDoc(raw: unknown): Doc | undefined {
     return out;
   };
   const content = raw.content.map((c) => node(c, 1)).filter((c): c is DocNode => c !== null);
-  return { type: "doc", content: content.length ? content : [{ type: "paragraph" }] };
+  const arr = isObj(raw.attrs) ? cleanArr(raw.attrs.arr) : null;
+  return { type: "doc", ...(arr ? { attrs: { arr } } : {}), content: content.length ? content : [{ type: "paragraph" }] };
 }

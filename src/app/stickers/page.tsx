@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditablePage } from "@/components/page/EditablePage";
 import { STICKER_PACKS } from "@/content/stickers";
 import { ShopHeader } from "@/components/stickers/ShopHeader";
 import { ShopGrid } from "@/components/stickers/ShopGrid";
@@ -22,6 +23,10 @@ const GET = [
 /** Sticker shop (design 17): pink, all 14 packs with mood filters, then what's in every pack. */
 export default function StickersPage() {
   return (
+    <EditablePage
+      page="stickers"
+      slots={{
+        body: (
     <div data-own-header>
       <section className="band on-pink" aria-labelledby="shop-title">
         <ShopHeader back={{ href: "/", label: "Back to the homepage" }} />
@@ -53,5 +58,8 @@ export default function StickersPage() {
         </div>
       </section>
     </div>
+        ),
+      }}
+    />
   );
 }

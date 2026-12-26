@@ -3,7 +3,9 @@ import { AI_TAGS } from "@/content/types";
 import { TOOLS } from "@/content/tools";
 import { bodyText } from "@/content";
 import { getAiEdgeList } from "@/lib/server/content";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { EditablePage } from "@/components/page/EditablePage";
+import { SECTIONS } from "@/content/site";
+import { HEADER_LOOK } from "@/content/page-layout";
 import { FilterGrid } from "@/components/lists/FilterGrid";
 import { PageEnd } from "@/components/article/PageEnd";
 import { AiEdgeCard } from "@/components/cards";
@@ -18,9 +20,12 @@ export const revalidate = 300;
 export default async function AiEdgePage() {
   const all = await getAiEdgeList();
   return (
-    <>
-      <SectionHeader section="ai-edge" />
-      <section className="on-offwhite pad" aria-label="AI in Marketing experiments">
+    <EditablePage
+      page="ai-edge"
+      header={{ info: SECTIONS["ai-edge"], pattern: HEADER_LOOK["ai-edge"].pattern }}
+      slots={{
+        list: (
+          <section className="on-offwhite pad" aria-label="AI in Marketing experiments">
         <div className="shell">
           <FilterGrid
             kind="ai-edge"
@@ -38,7 +43,9 @@ export default async function AiEdgePage() {
           />
         </div>
       </section>
-      <PageEnd kind="ai-edge" slug="index" />
-    </>
+        ),
+        end: <PageEnd kind="ai-edge" slug="index" />,
+      }}
+    />
   );
 }

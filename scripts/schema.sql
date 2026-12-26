@@ -400,6 +400,121 @@ create table if not exists mb.embeddings (
 -- Newsletter page (round 2, step 6): the optional "What do you work on?" answer after signing up.
 alter table mb.people add column if not exists works_on text;
 
+-- Account page (round 2, step 7): profile, picture, links; replies to comments; call links.
+alter table mb.profiles add column if not exists display_name text;
+alter table mb.profiles add column if not exists city text;
+alter table mb.profiles add column if not exists links jsonb;
+alter table mb.profiles add column if not exists avatar text;      -- one of the 24 characters
+alter table mb.profiles add column if not exists avatar_bg text;   -- one of six site colours
+alter table mb.profiles add column if not exists photo_url text;   -- their own upload (512 px), wins over the character
+alter table mb.profiles add column if not exists photo_path text;
+alter table mb.comments add column if not exists reply text;
+alter table mb.comments add column if not exists reply_at timestamptz;
+alter table mb.calls add column if not exists join_url text;
+
+-- Page editor (round 2, step 8). One row per editable page, plus "site" for the menu and footer.
+-- data: what visitors see. draft: the working copy ({ layout, copy }) until Publish.
+create table if not exists mb.pages (
+  key text primary key,
+  data jsonb,
+  draft jsonb,
+  preview_token text unique,
+  updated_at timestamptz not null default now(),
+  updated_by text,
+  draft_at timestamptz,
+  draft_by text
+);
+create table if not exists mb.page_versions (
+  id bigserial primary key,
+  key text not null,
+  data jsonb not null,
+  name text,
+  created_at timestamptz not null default now(),
+  created_by text
+);
+create index if not exists page_versions_key_idx on mb.page_versions (key, created_at desc);
+
+-- Sticker library (sticker handoff). Placements point to a sticker by id, never to a copy of the
+-- picture, so Replace file changes every place at once. Deleted ones wait 30 days in the bin.
+create table if not exists mb.stickers (
+  id text primary key,
+  name text not null,
+  words text not null,
+  tags text[] not null default '{}',
+  src text not null,
+  path text,                 -- storage key for uploads; null for the ready ones in /public
+  width integer,
+  height integer,
+  mime text,
+  seed boolean not null default false,
+  versions jsonb not null default '[]'::jsonb,  -- last 5 files: { src, path, width, height, at }
+  deleted_at timestamptz,
+  created_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+-- One sticker on many posts.
+create table if not exists mb.sticker_rules (
+  id uuid primary key default gen_random_uuid(),
+  sticker_id text not null references mb.stickers (id) on delete cascade,
+  kind text not null check (kind in ('blog','automations','ai-edge','templates')),
+  category text,             -- one category (blog type / AI category / template type), or all
+  slugs text[],              -- a picked list instead of the whole section
+  place text not null,       -- p:1 … p:20, quote, end
+  look jsonb not null default '{}'::jsonb,
+  date_from date,
+  date_until date,
+  created_by text,
+  created_at timestamptz not null default now()
+);
+-- Views and link taps per sticker per day (no names, no IPs).
+create table if not exists mb.sticker_stats (
+  day date not null default current_date,
+  sticker_id text not null,
+  views integer not null default 0,
+  taps integer not null default 0,
+  primary key (day, sticker_id)
+);
+-- The 27 ready stickers from the handoff.
+insert into mb.stickers (id, name, words, tags, src, path, width, height, mime, seed) values
+  ('crew-nib-my-eraser-has-opinions', 'My eraser has opinions', 'Nib says: My eraser has opinions.', array['nib', 'blog'], '/stickers/crew/nib-my-eraser-has-opinions.png', null, 900, 1228, 'image/png', true),
+  ('crew-nib-version-14-obviously', 'Version 14. Obviously', 'Nib says: Version 14. Obviously.', array['nib', 'blog'], '/stickers/crew/nib-version-14-obviously.png', null, 900, 761, 'image/png', true),
+  ('crew-nib-who-wrote-this-me', 'Who wrote this? Oh. Me', 'Nib says: Who wrote this? Oh. Me.', array['nib', 'blog'], '/stickers/crew/nib-who-wrote-this-me.png', null, 900, 904, 'image/png', true),
+  ('crew-cog-wake-me-if-it-breaks', 'Wake me if it breaks', 'Cog says: Wake me if it breaks.', array['cog', 'automations'], '/stickers/crew/cog-wake-me-if-it-breaks.png', null, 900, 1269, 'image/png', true),
+  ('crew-cog-already-automated-goodnight', 'Automated. Goodnight', 'Cog says: Automated. Goodnight.', array['cog', 'automations'], '/stickers/crew/cog-already-automated-goodnight.png', null, 900, 656, 'image/png', true),
+  ('crew-cog-it-is-live-zzz', 'It’s live. Zzz', 'Cog says: It’s live. Zzz.', array['cog', 'automations'], '/stickers/crew/cog-it-is-live-zzz.png', null, 900, 1071, 'image/png', true),
+  ('crew-zed-humans-are-so-weird', 'Humans are so weird', 'Zed says: Humans are so weird.', array['zed', 'ai in marketing'], '/stickers/crew/zed-humans-are-so-weird.png', null, 900, 1295, 'image/png', true),
+  ('crew-zed-prompt-harder', 'Prompt harder', 'Zed says: Prompt harder.', array['zed', 'ai in marketing'], '/stickers/crew/zed-prompt-harder.png', null, 900, 1004, 'image/png', true),
+  ('crew-zed-is-this-a-kpi', 'Is this a KPI?', 'Zed says: Is this a KPI?', array['zed', 'ai in marketing'], '/stickers/crew/zed-is-this-a-kpi.png', null, 900, 1744, 'image/png', true),
+  ('crew-copycat-yoink', 'Yoink', 'Copycat says: Yoink.', array['copycat', 'templates'], '/stickers/crew/copycat-yoink.png', null, 900, 793, 'image/png', true),
+  ('crew-copycat-nice-mine-now', 'Nice. Mine now', 'Copycat says: Nice. Mine now.', array['copycat', 'templates'], '/stickers/crew/copycat-nice-mine-now.png', null, 900, 1098, 'image/png', true),
+  ('crew-copycat-borrowing-this-forever', 'Borrowing this. Forever', 'Copycat says: Borrowing this. Forever.', array['copycat', 'templates'], '/stickers/crew/copycat-borrowing-this-forever.png', null, 900, 1035, 'image/png', true),
+  ('crew-miss-deck-write-that-down', 'Write that down', 'Miss Deck says: Write that down.', array['miss deck', 'masterclasses'], '/stickers/crew/miss-deck-write-that-down.png', null, 900, 743, 'image/png', true),
+  ('crew-miss-deck-one-last-slide', 'One last slide', 'Miss Deck says: One last slide.', array['miss deck', 'masterclasses'], '/stickers/crew/miss-deck-one-last-slide.png', null, 900, 1032, 'image/png', true),
+  ('crew-miss-deck-sit-this-is-important', 'Sit. This is important', 'Miss Deck says: Sit. This is important.', array['miss deck', 'masterclasses'], '/stickers/crew/miss-deck-sit-this-is-important.png', null, 900, 1368, 'image/png', true),
+  ('crew-kabu-seen-not-replied', 'Seen. Not replied', 'Kabu says: Seen. Not replied.', array['kabu', 'newsletter'], '/stickers/crew/kabu-seen-not-replied.png', null, 900, 676, 'image/png', true),
+  ('crew-kabu-fly-tiny-email-fly', 'Fly, tiny email, fly', 'Kabu says: Fly, tiny email, fly.', array['kabu', 'newsletter'], '/stickers/crew/kabu-fly-tiny-email-fly.png', null, 900, 1417, 'image/png', true),
+  ('crew-kabu-spam-how-rude', 'Spam? How rude', 'Kabu says: Spam? How rude.', array['kabu', 'newsletter'], '/stickers/crew/kabu-spam-how-rude.png', null, 900, 1109, 'image/png', true),
+  ('crew-tring-you-are-on-mute', 'You’re on mute', 'Tring says: You’re on mute.', array['tring', 'book a call'], '/stickers/crew/tring-you-are-on-mute.png', null, 900, 908, 'image/png', true),
+  ('crew-tring-reality-calling', 'Ring ring. Reality calling', 'Tring says: Ring ring. Reality calling.', array['tring', 'book a call'], '/stickers/crew/tring-reality-calling.png', null, 900, 1062, 'image/png', true),
+  ('crew-tring-pick-up-it-is-destiny', 'Pick up. It’s destiny', 'Tring says: Pick up. It’s destiny.', array['tring', 'book a call'], '/stickers/crew/tring-pick-up-it-is-destiny.png', null, 900, 667, 'image/png', true),
+  ('crew-boo-kal-pakka', 'Kal pakka', 'Boo says: Kal pakka.', array['boo', 'waiting, no reply'], '/stickers/crew/boo-kal-pakka.png', null, 900, 1217, 'image/png', true),
+  ('crew-boo-approved-in-spirit', 'Approved. In spirit', 'Boo says: Approved. In spirit.', array['boo', 'waiting, no reply'], '/stickers/crew/boo-approved-in-spirit.png', null, 900, 1325, 'image/png', true),
+  ('crew-boo-no-reply', 'No reply', 'Boo says nothing. Three dots.', array['boo', 'waiting, no reply'], '/stickers/crew/boo-no-reply.png', null, 900, 796, 'image/png', true),
+  ('crew-buff-bigger-logo-no', 'Bigger logo? No', 'Buff says: Bigger logo? No.', array['buff', 'brand'], '/stickers/crew/buff-bigger-logo-no.png', null, 900, 1223, 'image/png', true),
+  ('crew-buff-no-notes-wow', 'No notes. Wow', 'Buff says: No notes. Wow.', array['buff', 'brand'], '/stickers/crew/buff-no-notes-wow.png', null, 900, 943, 'image/png', true),
+  ('crew-buff-plot-twist-it-worked', 'Plot twist: it worked', 'Buff says: Plot twist: it worked.', array['buff', 'brand'], '/stickers/crew/buff-plot-twist-it-worked.png', null, 900, 730, 'image/png', true)
+on conflict (id) do nothing;
+
+-- Layouts saved in the Arrange view ("Save my own layout").
+create table if not exists mb.doc_layouts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  pattern jsonb not null,
+  created_by text,
+  created_at timestamptz not null default now()
+);
+
 -- Belt and braces: block the public API roles from this schema entirely.
 revoke all on schema mb from anon, authenticated;
 revoke all on all tables in schema mb from anon, authenticated;

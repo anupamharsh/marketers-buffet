@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { q } from "@/lib/server/db";
+import { purgeBin } from "@/lib/server/stickers";
 
 /** Daily ping from cron-job.org so the free Supabase project never pauses. */
 export async function GET(req: Request) {
@@ -19,6 +20,8 @@ export async function GET(req: Request) {
   // Buff AI question log: 90 days (Privacy page).
   await q("delete from mb.buff_log where created_at < now() - interval '90 days'");
   // Writing editor version history: 90 days (round 2).
+  await purgeBin().catch((e) => console.error("sticker bin purge failed", e));
+  await q("delete from mb.sticker_stats where day < current_date - 400");
   await q("delete from mb.searches where created_at < now() - interval '90 days'");
   await q("delete from mb.content_versions where created_at < now() - interval '90 days'");
   return NextResponse.json({ ok: true, pingedAt: rows[0]?.pinged_at });

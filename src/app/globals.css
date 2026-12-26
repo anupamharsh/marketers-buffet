@@ -707,6 +707,548 @@
     }
   }
 
+  /* ── Stickers in posts (sticker handoff). Phones and tablets: just after the paragraph,
+     on the side chosen for phones. Wide screens: in the side space beside the paragraph,
+     so a sticker never covers words. ── */
+  .reading .stk-anchor {
+    position: relative;
+  }
+  .reading .dstk {
+    margin: 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .reading > .dstk,
+  .reading .stk-anchor > .dstk {
+    margin-top: 14px;
+  }
+  .reading .dstk-m-left {
+    justify-content: flex-start;
+  }
+  .reading .dstk-m-center,
+  .reading .dstk-between {
+    justify-content: center;
+  }
+  .dstk-pic {
+    width: min(var(--w), 200px);
+    transform: rotate(var(--tilt));
+    filter: drop-shadow(0 6px 12px rgb(26 11 75 / 0.16));
+  }
+  .dstk a {
+    display: inline-block;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .dstk-pop .dstk-pic {
+    scale: 0.8;
+    opacity: 0;
+    transition: scale 300ms ease-out, opacity 300ms ease-out;
+  }
+  .dstk-pop.dstk-in .dstk-pic {
+    scale: 1;
+    opacity: 1;
+  }
+  .dstk-wobble:hover .dstk-pic {
+    animation: dstk-wobble 0.6s ease-in-out;
+  }
+  @keyframes dstk-wobble {
+    25% {
+      transform: rotate(calc(var(--tilt) - 3deg));
+    }
+    75% {
+      transform: rotate(calc(var(--tilt) + 3deg));
+    }
+  }
+  .dstk-show-phone {
+    display: none !important;
+  }
+  @media (max-width: 767px) {
+    .dstk-pic {
+      width: var(--mw);
+    }
+    .dstk-show-desktop {
+      display: none !important;
+    }
+    .dstk-show-phone {
+      display: flex !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .reading .dstk-between .dstk-pic {
+      width: var(--w);
+    }
+  }
+  @media (min-width: 1280px) {
+    .reading .stk-anchor > .dstk-right,
+    .reading .stk-anchor > .dstk-corner,
+    .reading .stk-anchor > .dstk-left {
+      position: absolute;
+      top: 0;
+      margin: 0;
+    }
+    .reading .stk-anchor > .dstk-right {
+      left: calc(100% + 32px);
+    }
+    .reading .stk-anchor > .dstk-corner {
+      left: calc(100% - 12px);
+      top: -24px;
+    }
+    .reading .stk-anchor > .dstk-left {
+      right: calc(100% + 32px);
+    }
+    .reading .stk-anchor > .dstk-right .dstk-pic,
+    .reading .stk-anchor > .dstk-left .dstk-pic,
+    .reading .stk-anchor > .dstk-corner .dstk-pic {
+      width: min(var(--w), 220px);
+    }
+    /* The blog keeps its contents list on the left: a left sticker goes after its paragraph. */
+    .stk-no-left .reading .stk-anchor > .dstk-left {
+      position: static;
+      margin-top: 14px;
+      justify-content: flex-start;
+    }
+  }
+  @media (min-width: 1440px) {
+    .reading .stk-anchor > .dstk-right .dstk-pic,
+    .reading .stk-anchor > .dstk-left .dstk-pic,
+    .reading .stk-anchor > .dstk-corner .dstk-pic {
+      width: min(var(--w), 260px);
+    }
+  }
+
+  /* ── Free layout (sticker handoff, "Arranging everything freely"). 12 columns on
+     computers; one column on phones in the text's order. Container queries, so the
+     editor's phone view and the site behave the same. ── */
+  .arr-wrap {
+    container: arr / inline-size;
+  }
+  .reading.arr {
+    max-width: 1160px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+    font-size: clamp(1.0625rem, calc(15px + 0.35cqi), 1.1875rem);
+    counter-reset: step;
+  }
+  .reading.arr > * + * {
+    margin-top: 0;
+  }
+  .reading.arr h2 {
+    font-size: clamp(1.75rem, calc(1.2rem + 1.6cqi), 2.25rem);
+  }
+  .arr > .lay {
+    grid-column: 1 / -1;
+    min-width: 0;
+    position: relative;
+    z-index: var(--z, auto);
+    order: var(--d, 0);
+    margin-top: var(--sa, var(--sa-d, 26px));
+    margin-bottom: var(--sb, 0px);
+  }
+  .arr > .lay > :is(h2, h3, h4, p, ul, ol, figure, blockquote, aside) {
+    margin-top: 0;
+  }
+  .arr > .lay > blockquote {
+    margin-block: 0 !important;
+  }
+  .arr > .lay-k-box,
+  .arr > .lay-k-pic,
+  .arr > .lay-k-box + .lay,
+  .arr > .lay-k-pic + .lay {
+    --sa-d: 40px;
+    --sa-dp: 28px;
+  }
+  .arr > .lay-k-stk {
+    --sa-d: 14px;
+    --sa-dp: 12px;
+  }
+  .arr > .lay.lay-k-head {
+    --sa-d: 44px;
+    --sa-dp: 36px;
+  }
+  .arr > .lay-k-head + .lay {
+    --sa-d: 18px;
+    --sa-dp: 14px;
+  }
+  .arr > .lay:first-child {
+    --sa-d: 0px;
+    --sa-dp: 0px;
+  }
+  .arr > .lay-narrow,
+  .arr > .lay-text,
+  .arr > .lay-wide {
+    justify-self: center;
+    width: 100%;
+  }
+  .arr > .lay-narrow {
+    max-width: 480px;
+  }
+  .arr > .lay-text {
+    max-width: 680px;
+  }
+  .arr > .lay-wide {
+    max-width: 960px;
+  }
+  .arr > .lay-full {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+  .arr > .lay-half,
+  .arr > .lay-own {
+    grid-column: var(--c) / span var(--s);
+  }
+  .arr > .lay-free {
+    transform: translate(var(--x, 0px), var(--y, 0px));
+  }
+  .arr > .lay-bg {
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: var(--lay-bg);
+    color: var(--lay-ink, var(--color-indigo));
+  }
+  .arr > .lay-full.lay-bg {
+    border-radius: 0;
+    padding: 48px max(20px, calc(50vw - 580px));
+  }
+  .arr > .lay-bg a:not(.btn) {
+    color: inherit;
+  }
+  .lay-bg-white {
+    --lay-bg: #ffffff;
+  }
+  .lay-bg-offwhite {
+    --lay-bg: var(--color-offwhite);
+  }
+  .lay-bg-yellow {
+    --lay-bg: var(--color-yellow);
+  }
+  .lay-bg-lilac {
+    --lay-bg: var(--color-lilac);
+  }
+  .lay-bg-mint {
+    --lay-bg: var(--color-mint);
+  }
+  .lay-bg-pink {
+    --lay-bg: var(--color-pink);
+  }
+  .lay-bg-blue {
+    --lay-bg: var(--color-blue);
+    --lay-ink: #ffffff;
+  }
+  .lay-bg-indigo {
+    --lay-bg: var(--color-indigo);
+    --lay-ink: #ffffff;
+  }
+  .arr > .lay-ts-s {
+    font-size: 0.9em;
+  }
+  .arr > .lay-ts-l {
+    font-size: 1.16em;
+  }
+  .reading.arr > .lay-ts-l h2 {
+    font-size: clamp(2.25rem, calc(1.1rem + 3.2cqi), 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .arr > .lay-mk-step {
+    counter-increment: step;
+  }
+  .arr > .lay-mk-step > :is(h2, h3, h4) {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .arr > .lay-mk-step > :is(h2, h3, h4)::before {
+    content: counter(step);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    border-radius: 10px;
+    background: var(--color-blue);
+    color: #ffffff;
+    font-size: 0.72em;
+    transform: translateY(-0.12em);
+  }
+  .arr > .lay-k-stk > .dstk {
+    margin: 0;
+    justify-content: center;
+  }
+  .arr > .lay-k-stk > .dstk-right,
+  .arr > .lay-k-stk > .dstk-corner {
+    justify-content: flex-end;
+  }
+  .arr > .lay-k-stk > .dstk-left {
+    justify-content: flex-start;
+  }
+  @container arr (min-width: 700px) {
+    .arr .dstk-pic {
+      width: var(--w);
+      max-width: 100%;
+    }
+    .arr .dstk.dstk-show-phone {
+      display: none !important;
+    }
+    .arr .dstk.dstk-show-desktop {
+      display: flex !important;
+    }
+  }
+  /* Tablets: side-by-side blocks stay only while each is 300px or wider. */
+  @container arr (min-width: 700px) and (max-width: 1059px) {
+    .arr > .lay-side.lay-m2,
+    .arr > .lay-side.lay-m3 {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 100%;
+      max-width: 680px;
+      transform: none;
+    }
+  }
+  @container arr (min-width: 700px) and (max-width: 947px) {
+    .arr > .lay-side.lay-m4 {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 100%;
+      max-width: 680px;
+      transform: none;
+    }
+  }
+  @container arr (min-width: 700px) and (max-width: 753px) {
+    .arr > .lay-side.lay-m5 {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 100%;
+      max-width: 680px;
+      transform: none;
+    }
+  }
+  @container arr (max-width: 699px) {
+    .reading.arr {
+      column-gap: 0;
+    }
+    .arr > .lay {
+      grid-column: 1 / -1;
+      order: 0;
+      margin-top: var(--sap, var(--sa-dp, 22px));
+      margin-bottom: var(--sbp, 0px);
+      transform: none;
+    }
+    .arr > .lay:not(.lay-full) {
+      justify-self: center;
+      width: 100%;
+      max-width: none;
+    }
+    .arr > .lay-half,
+    .arr > .lay-own {
+      grid-column: 1 / -1;
+    }
+    .arr > .lay.lay-pw-75 {
+      width: 75%;
+    }
+    .arr > .lay.lay-pw-50 {
+      width: 50%;
+    }
+    .arr > .lay-ph-hide {
+      display: none;
+    }
+    .arr > .lay-bg {
+      padding: 22px 20px;
+    }
+    .arr > .lay-full.lay-bg {
+      padding: 32px 20px;
+    }
+    .arr .dstk-pic {
+      width: var(--mw);
+    }
+    .arr .dstk.dstk-show-desktop {
+      display: none !important;
+    }
+    .arr .dstk.dstk-show-phone {
+      display: flex !important;
+    }
+    .arr > .lay-k-stk > .dstk {
+      justify-content: flex-end;
+    }
+    .arr > .lay-k-stk > .dstk-m-left {
+      justify-content: flex-start;
+    }
+    .arr > .lay-k-stk > .dstk-m-center {
+      justify-content: center;
+    }
+  }
+  /* The Arrange view in the editor. */
+  .arr-ed .arr {
+    user-select: none;
+  }
+  .arr-ed .arr > .lay {
+    cursor: grab;
+    outline: 1.5px dashed transparent;
+    outline-offset: 4px;
+    touch-action: none;
+  }
+  .arr-ed .arr > .lay:hover {
+    outline-color: rgb(43 75 234 / 0.4);
+  }
+  .arr-ed .arr > .lay.is-flag {
+    outline: 2px dashed var(--color-orange);
+  }
+  .arr-ed .arr > .lay.is-sel {
+    outline: 2px solid var(--color-blue);
+  }
+  .arr-ed .arr > .lay.is-locked {
+    cursor: default;
+  }
+  .arr-ed .arr > .lay.is-drag {
+    opacity: 0.45;
+  }
+  .arr-ed .arr > .lay > * {
+    pointer-events: none;
+  }
+  .arr-ed .arr > .lay > .arr-h {
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    width: 12px;
+    height: 34px;
+    margin-top: -17px;
+    border: 2px solid var(--color-blue);
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: ew-resize;
+  }
+  .arr-ed .arr > .lay > .arr-h-l {
+    left: -8px;
+  }
+  .arr-ed .arr > .lay > .arr-h-r {
+    right: -8px;
+  }
+  .arr-ed .arr > .lay-full {
+    width: auto;
+    margin-left: -48px;
+    margin-right: -48px;
+  }
+  .arr-ed .arr > .lay-full.lay-bg {
+    padding-inline: 48px;
+  }
+  .arr-ed-phone .arr > .lay-full {
+    margin-left: -20px;
+    margin-right: -20px;
+  }
+  .arr-ed-phone .arr > .lay-full.lay-bg {
+    padding-inline: 20px;
+  }
+  .arr-ed .lay-empty {
+    height: 10px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(90deg, rgb(26 11 75 / 0.12) 0 8px, transparent 8px 14px);
+  }
+  .arr-guide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    pointer-events: none;
+  }
+  .arr-guide > span {
+    background: rgb(217 200 255 / 0.28);
+  }
+  /* ── Stickers anywhere and the page editor (round 2, step 8) ── */
+  .mb-first > [data-mb-sec] {
+    padding-top: clamp(112px, 12vw, 136px);
+  }
+  .stk-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .stk {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    transform: translate(-50%, -50%) rotate(var(--tilt));
+    filter: drop-shadow(0 6px 12px rgb(26 11 75 / 0.18));
+  }
+  .stk-peel,
+  .stk-link,
+  .stk-edit {
+    pointer-events: auto;
+  }
+  .stk-peel:active {
+    transform: translate(-50%, -60%) rotate(calc(var(--tilt) - 14deg)) scale(0.95);
+  }
+  [data-mb-sec]:hover .stk-wobble img {
+    animation: stk-wobble 0.7s ease-in-out;
+  }
+  @keyframes stk-wobble {
+    25% {
+      transform: rotate(-6deg);
+    }
+    75% {
+      transform: rotate(6deg);
+    }
+  }
+  .stk-phone {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .stk {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+    }
+    .stk-desktop {
+      display: none;
+    }
+    .stk-phone {
+      display: block;
+    }
+  }
+  .stk-edit {
+    cursor: grab;
+    touch-action: none;
+  }
+  .stk-on {
+    outline: 3px solid #ff6a3d;
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  .mb-editing [data-mb-sec] {
+    outline: 1px dashed transparent;
+    outline-offset: -3px;
+  }
+  .mb-editing [data-mb-sec]:hover {
+    outline-color: rgb(43 75 234 / 0.6);
+  }
+  .mb-editing [data-mb-sec].mb-sec-on {
+    outline: 3px solid #ff6a3d;
+  }
+  .mb-editing .mb-sec-hidden {
+    opacity: 0.35;
+  }
+  .mb-txt {
+    outline: none;
+    border-radius: 6px;
+    cursor: text;
+  }
+  .mb-txt:hover {
+    box-shadow: 0 0 0 2px rgb(43 75 234 / 0.45);
+  }
+  .mb-txt-on,
+  .mb-txt:focus {
+    box-shadow: 0 0 0 3px #2b4bea;
+  }
+  .mb-editing .roam-buff,
+  .mb-editing [aria-label="Cookie preferences"] {
+    display: none !important;
+  }
+
   /* ── Admin: plain and sober. Same colours, thin light lines, 10 to 16px corners ── */
   .adm-card {
     background: #ffffff;

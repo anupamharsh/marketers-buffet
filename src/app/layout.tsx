@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { getSiteLayout } from "@/lib/server/pages";
 import localFont from "next/font/local";
 import "./globals.css";
 import { site as siteDefaults } from "@/content/site";
@@ -48,7 +49,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const site = await getSite();
+  const [site, siteLayout] = await Promise.all([getSite(), getSiteLayout()]);
   return (
     <html lang="en-IN" className={manrope.variable}>
       <head>
@@ -60,11 +61,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <AuthProvider>
-          <Header />
+          <Header nav={siteLayout.nav} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
-          <Footer site={site} />
+          <Footer site={site} footer={siteLayout.footer} />
           <BuffAI />
           <CookieBanner />
           <Toaster />

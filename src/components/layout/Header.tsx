@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nav } from "@/content/site";
+import type { NavItem } from "@/content/page-layout";
+import { useEdit } from "@/components/page/store";
 import { Logo, LogoIcon, LogoTwoLine } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { openSearch, SearchPanel } from "./SearchPanel";
@@ -21,7 +22,10 @@ const LILAC_TOP: RegExp[] = [/^\/blog(\/|$)/, /^\/newsletter/];
  * Items: Blog, Automations, AI in Marketing, Templates, Masterclasses, then search,
  * Book a Call and the account button. On phones: logo, search, account, menu.
  */
-export function Header() {
+export function Header({ nav: liveNav }: { nav: NavItem[] }) {
+  // The menu can be changed in the page editor; its draft shows in the editor and on shared links.
+  const e = useEdit();
+  const nav = (e.mode !== "live" && e.site ? e.site.nav : liveNav).filter((n) => !n.hidden);
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const [small, setSmall] = useState(false);
@@ -102,7 +106,7 @@ export function Header() {
           </div>
         </div>
       </header>
-      <MobileMenu open={menu} onClose={() => setMenu(false)} />
+      <MobileMenu open={menu} onClose={() => setMenu(false)} nav={nav} />
       <SearchPanel />
     </>
   );

@@ -89,6 +89,7 @@ function writing(o: Obj, { doc = true, top = true } = {}): Writing {
   if (seoDescription) out.seoDescription = seoDescription;
   const tags = [...new Set(lines(o.tags, 12, 40).map((t) => t.replace(/^#/, "")))].filter(Boolean);
   if (tags.length) out.tags = tags;
+  if (o.noRules === true) out.noRules = true;
   return out;
 }
 

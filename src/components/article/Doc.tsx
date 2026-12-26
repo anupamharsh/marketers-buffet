@@ -10,6 +10,9 @@ import { ToolPill } from "@/components/ui/Pills";
 import { Icon } from "@/components/ui/Icon";
 import { BeforeAfter } from "./BeforeAfter";
 import { Blocks, headingsOf, renderBlock } from "./Blocks";
+import { StickerFig } from "./StickerFig";
+import type { StickerMap, StickerNodeAttrs } from "@/content/sticker-lib";
+import { isArranged, placeAll } from "@/content/arrange";
 
 /*
  * Renders page text from the writing editor (round 2). Only the node types the server
@@ -17,7 +20,9 @@ import { Blocks, headingsOf, renderBlock } from "./Blocks";
  * the older body blocks: prompt and code boxes with Copy, yellow quote, mint tip.
  */
 
-type Ctx = { page: string; id: (text: string) => string };
+/** `quiet`: drawn in the editor, so stickers count no views. */
+export type Ctx = { page: string; id: (text: string) => string; stickers: StickerMap; today: string; quiet?: boolean };
+export const docCtx = (page: string, stickers: StickerMap = {}, today = "", quiet = false): Ctx => ({ page, id: idMaker(), stickers, today, quiet });
 type A = Record<string, unknown>;
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 const caption = "mt-2 text-[0.9rem] font-semibold";
@@ -103,7 +108,7 @@ function compare(n: DocNode) {
   return { head: hc, body: bc };
 }
 
-function node(n: DocNode, key: number, c: Ctx): ReactNode {
+export function node(n: DocNode, key: number, c: Ctx): ReactNode {
   const a = (n.attrs ?? {}) as A;
   switch (n.type) {
     case "paragraph":
@@ -363,6 +368,20 @@ function node(n: DocNode, key: number, c: Ctx): ReactNode {
         </figure>
       );
     }
+    case "sticker": {
+      const at = a as unknown as StickerNodeAttrs;
+      const rec = c.stickers[at.sticker];
+      if (!rec || (at.from && c.today && at.from > c.today) || (at.until && c.today && at.until < c.today)) return null;
+      return <StickerFig key={key} a={at} s={rec} quiet={c.quiet} />;
+    }
+    case "textbox":
+      return (
+        <div key={key} className="box">
+          {kids(n, c)}
+        </div>
+      );
+    case "spacer":
+      return <div key={key} aria-hidden style={{ height: Number(a.h) || 40 }} />;
     case "legacy":
       return a.block ? renderBlock(a.block as Block, key, c.page) : null;
     default:
@@ -371,9 +390,50 @@ function node(n: DocNode, key: number, c: Ctx): ReactNode {
 }
 
 /** The page text in the 680px reading column. `page` is the analytics id for Copy buttons. */
-export function Doc({ doc, page }: { doc: DocT; page: string }) {
-  const c: Ctx = { page, id: idMaker() };
-  return <div className="reading">{doc.content.map((n, i) => node(n, i, c))}</div>;
+export function Doc({ doc, page, stickers = {}, today = "" }: { doc: DocT; page: string; stickers?: StickerMap; today?: string }) {
+  const c: Ctx = { page, id: idMaker(), stickers, today };
+  if (isArranged(doc)) return <Arranged doc={doc} c={c} />;
+  // A sticker beside the text or on a box's corner is attached to the block before it,
+  // so it moves with its paragraph when text is added above.
+  const out: ReactNode[] = [];
+  doc.content.forEach((n, i) => {
+    const el = node(n, i, c);
+    const side = n.type === "sticker" ? String(n.attrs?.side ?? "right") : "";
+    if (el && (side === "right" || side === "left" || side === "corner") && out.length) {
+      const prev = out.pop();
+      out.push(
+        <div key={`a${i}`} className="stk-anchor">
+          {prev}
+          {el}
+        </div>,
+      );
+    } else if (el) out.push(el);
+  });
+  return <div className="reading">{out}</div>;
+}
+
+/**
+ * A text arranged freely: a 12-column grid on computers, one column on phones (in the
+ * text's order, which is also what Google and screen readers read).
+ */
+function Arranged({ doc, c }: { doc: DocT; c: Ctx }) {
+  const placed = placeAll(doc);
+  return (
+    <div className="arr-wrap">
+      <div className="reading arr">
+        {doc.content.map((n, i) => {
+          const el = node(n, i, c);
+          if (!el) return null;
+          const p = placed[i];
+          return (
+            <div key={i} className={p.className} style={p.style as CSSProperties}>
+              {el}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** An item's page text: the writing editor's, or the older blocks. */
